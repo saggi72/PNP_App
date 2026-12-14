@@ -1,0 +1,14 @@
+name: feeder_jam
+layout: ../simlab_layouts/co_ban_2_nozzle.yaml
+seed: 7
+speed: 10.0
+max_placements: 3
+faults:
+  - kind: feeder_jam
+    mode: at_time
+    at_time_s: 0.0
+    target: f1
+expectations:
+  min_placements: 0
+  feeder_errors:
+    - "error: 0 jam"

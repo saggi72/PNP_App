@@ -1,0 +1,288 @@
+name: day_du_20_feeder
+seed: 11
+components:
+  - id: area
+    kind: work_area
+    size_x_mm: 500.0
+    size_y_mm: 500.0
+  - id: gantry
+    kind: gantry
+    travel_x_mm: 400.0
+    travel_y_mm: 400.0
+    max_speed_mm_s: 300.0
+    max_accel_mm_s2: 2000.0
+  - id: head
+    kind: head
+    nozzle_count: 2
+  - id: tip1
+    kind: nozzle_tip
+    tip_type: "503"
+    location: head
+    nozzle_index: 0
+  - id: tip2
+    kind: nozzle_tip
+    tip_type: "503"
+    location: head
+    nozzle_index: 1
+  - id: cam_top
+    kind: camera_top
+  - id: cam_bottom
+    kind: camera_bottom
+    x_mm: 355.0
+    y_mm: 50.0
+  - id: rail
+    kind: feeder_rail
+    x_mm: 30.0
+    y_mm: 340.0
+    slot_count: 20
+  - id: f1
+    kind: tape_feeder
+    x_mm: 30.0
+    y_mm: 340.0
+    slot: 0
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 4
+    part_code: R0603
+    package: "0603"
+    count: 500
+  - id: f2
+    kind: tape_feeder
+    x_mm: 45.0
+    y_mm: 340.0
+    slot: 1
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 4
+    part_code: C0603
+    package: "0603"
+    count: 500
+  - id: f3
+    kind: tape_feeder
+    x_mm: 60.0
+    y_mm: 340.0
+    slot: 2
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 4
+    part_code: R0805
+    package: "0805"
+    count: 500
+  - id: f4
+    kind: tape_feeder
+    x_mm: 75.0
+    y_mm: 340.0
+    slot: 3
+    rail_id: rail
+    width_mm: 12
+    pitch_mm: 4
+    part_code: C0805
+    package: "0805"
+    count: 500
+  - id: f5
+    kind: tape_feeder
+    x_mm: 90.0
+    y_mm: 340.0
+    slot: 4
+    rail_id: rail
+    width_mm: 12
+    pitch_mm: 4
+    part_code: R1206
+    package: "1206"
+    count: 500
+  - id: f6
+    kind: tape_feeder
+    x_mm: 105.0
+    y_mm: 340.0
+    slot: 5
+    rail_id: rail
+    width_mm: 12
+    pitch_mm: 4
+    part_code: C1206
+    package: "1206"
+    count: 500
+  - id: f7
+    kind: tape_feeder
+    x_mm: 120.0
+    y_mm: 340.0
+    slot: 6
+    rail_id: rail
+    width_mm: 16
+    pitch_mm: 8
+    part_code: L0805
+    package: "0805"
+    count: 500
+  - id: f8
+    kind: tape_feeder
+    x_mm: 135.0
+    y_mm: 340.0
+    slot: 7
+    rail_id: rail
+    width_mm: 16
+    pitch_mm: 8
+    part_code: L1206
+    package: "1206"
+    count: 500
+  - id: f9
+    kind: tape_feeder
+    x_mm: 150.0
+    y_mm: 340.0
+    slot: 8
+    rail_id: rail
+    width_mm: 16
+    pitch_mm: 8
+    part_code: D0805
+    package: "0805"
+    count: 500
+  - id: f10
+    kind: tape_feeder
+    x_mm: 165.0
+    y_mm: 340.0
+    slot: 9
+    rail_id: rail
+    width_mm: 16
+    pitch_mm: 8
+    part_code: D1206
+    package: "1206"
+    count: 500
+  - id: f11
+    kind: tape_feeder
+    x_mm: 180.0
+    y_mm: 340.0
+    slot: 10
+    rail_id: rail
+    width_mm: 24
+    pitch_mm: 8
+    part_code: Q_SOT23
+    package: "SOT23"
+    count: 500
+  - id: f12
+    kind: tape_feeder
+    x_mm: 195.0
+    y_mm: 340.0
+    slot: 11
+    rail_id: rail
+    width_mm: 24
+    pitch_mm: 8
+    part_code: Q_SOT89
+    package: "SOT89"
+    count: 500
+  - id: f13
+    kind: tape_feeder
+    x_mm: 210.0
+    y_mm: 340.0
+    slot: 12
+    rail_id: rail
+    width_mm: 24
+    pitch_mm: 8
+    part_code: U_SOIC8
+    package: "SOIC8"
+    count: 500
+  - id: f14
+    kind: tape_feeder
+    x_mm: 225.0
+    y_mm: 340.0
+    slot: 13
+    rail_id: rail
+    width_mm: 24
+    pitch_mm: 8
+    part_code: U_SOIC14
+    package: "SOIC14"
+    count: 500
+  - id: f15
+    kind: tape_feeder
+    x_mm: 240.0
+    y_mm: 340.0
+    slot: 14
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 2
+    part_code: R0402
+    package: "0402"
+    count: 500
+  - id: f16
+    kind: tape_feeder
+    x_mm: 255.0
+    y_mm: 340.0
+    slot: 15
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 2
+    part_code: C0402
+    package: "0402"
+    count: 500
+  - id: f17
+    kind: tape_feeder
+    x_mm: 270.0
+    y_mm: 340.0
+    slot: 16
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 2
+    part_code: R0201
+    package: "0201"
+    count: 500
+  - id: f18
+    kind: tape_feeder
+    x_mm: 285.0
+    y_mm: 340.0
+    slot: 17
+    rail_id: rail
+    width_mm: 8
+    pitch_mm: 2
+    part_code: C0201
+    package: "0201"
+    count: 500
+  - id: f19
+    kind: tape_feeder
+    x_mm: 300.0
+    y_mm: 340.0
+    slot: 18
+    rail_id: rail
+    width_mm: 12
+    pitch_mm: 4
+    part_code: LED0603
+    package: "0603"
+    count: 500
+  - id: f20
+    kind: tape_feeder
+    x_mm: 315.0
+    y_mm: 340.0
+    slot: 19
+    rail_id: rail
+    width_mm: 12
+    pitch_mm: 4
+    part_code: LED0805
+    package: "0805"
+    count: 500
+  - id: table
+    kind: pcb_table
+    x_mm: 100.0
+    y_mm: 100.0
+    board_width_mm: 200.0
+    board_height_mm: 150.0
+    fiducials:
+      - x_mm: 10.0
+        y_mm: 10.0
+      - x_mm: 190.0
+        y_mm: 140.0
+    placements:
+      - ref: R1
+        x_mm: 20.0
+        y_mm: 20.0
+      - ref: R2
+        x_mm: 40.0
+        y_mm: 20.0
+      - ref: R3
+        x_mm: 60.0
+        y_mm: 20.0
+      - ref: R4
+        x_mm: 80.0
+        y_mm: 20.0
+      - ref: R5
+        x_mm: 100.0
+        y_mm: 20.0
+  - id: pump
+    kind: vacuum_pump
+  - id: safety
+    kind: safety

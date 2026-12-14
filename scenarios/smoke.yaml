@@ -1,0 +1,9 @@
+name: smoke
+layout: ../simlab_layouts/co_ban_2_nozzle.yaml
+seed: 7
+speed: 10.0
+max_placements: 5
+faults: []
+expectations:
+  min_placements: 5
+  max_error_mm: 0.5

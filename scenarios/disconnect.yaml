@@ -1,0 +1,13 @@
+name: disconnect
+layout: ../simlab_layouts/co_ban_2_nozzle.yaml
+seed: 7
+speed: 10.0
+max_placements: 3
+faults:
+  - kind: disconnect
+    mode: after_picks
+    after_picks: 1
+expectations:
+  min_placements: 0
+  app_error_codes:
+    - E102

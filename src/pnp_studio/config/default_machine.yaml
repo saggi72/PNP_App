@@ -1,0 +1,125 @@
+# MS PnP Studio - cấu hình máy mẫu.
+# Giá trị dưới đây là mẫu, sửa lại khi chốt firmware và phần cứng thật.
+schema_version: 1
+name: MS PnP Studio demo
+safe_z_mm: -2.0
+
+axes:
+  - name: X
+    gcode_letter: X
+    soft_min_mm: 0.0
+    soft_max_mm: 400.0
+    max_feedrate_mm_s: 300.0
+    max_accel_mm_s2: 2000.0
+    home_mm: 0.0
+  - name: Y
+    gcode_letter: Y
+    soft_min_mm: 0.0
+    soft_max_mm: 400.0
+    max_feedrate_mm_s: 300.0
+    max_accel_mm_s2: 2000.0
+    home_mm: 0.0
+  - name: Z1
+    gcode_letter: Z
+    soft_min_mm: -30.0
+    soft_max_mm: 0.0
+    max_feedrate_mm_s: 50.0
+    max_accel_mm_s2: 500.0
+    home_mm: 0.0
+  - name: Z2
+    gcode_letter: U
+    soft_min_mm: -30.0
+    soft_max_mm: 0.0
+    max_feedrate_mm_s: 50.0
+    max_accel_mm_s2: 500.0
+    home_mm: 0.0
+  - name: A
+    gcode_letter: A
+    soft_min_mm: -360.0
+    soft_max_mm: 360.0
+    max_feedrate_mm_s: 180.0
+    max_accel_mm_s2: 1000.0
+    home_mm: 0.0
+  - name: B
+    gcode_letter: B
+    soft_min_mm: -360.0
+    soft_max_mm: 360.0
+    max_feedrate_mm_s: 180.0
+    max_accel_mm_s2: 1000.0
+    home_mm: 0.0
+
+nozzles:
+  - id: n1
+    z_axis: Z1
+    rotation_axis: A
+    vacuum_actuator: n1_vac
+    blow_actuator: n1_blow
+    pressure_sensor: n1_pressure
+  - id: n2
+    z_axis: Z2
+    rotation_axis: B
+    vacuum_actuator: n2_vac
+    blow_actuator: n2_blow
+    pressure_sensor: n2_pressure
+
+actuators:
+  - pump
+  - n1_vac
+  - n1_blow
+  - n2_vac
+  - n2_blow
+  - light_top
+  - light_bottom
+
+sensors:
+  - n1_pressure
+  - n2_pressure
+
+motion:
+  driver: sim
+  port: ""
+  baud: 115200
+  command_timeout_s: 5.0
+  home_timeout_s: 60.0
+  watchdog_s: 10.0
+  auto_reconnect: true
+  reconnect_interval_s: 5.0
+
+gcode:
+  ok_regex: '^ok'
+  error_regex: '^(error|!!)'
+  firmware_cmd: M115
+  home_cmd: G28
+  move_cmd: G0
+  wait_cmd: M400
+  position_cmd: M114
+  position_regex: 'X:(?P<X>-?\d+(?:\.\d+)?) Y:(?P<Y>-?\d+(?:\.\d+)?) Z:(?P<Z>-?\d+(?:\.\d+)?) U:(?P<U>-?\d+(?:\.\d+)?) A:(?P<A>-?\d+(?:\.\d+)?) B:(?P<B>-?\d+(?:\.\d+)?)'
+  estop_cmd: M112
+  actuator_on:
+    pump: 'M42 P10 S255'
+    n1_vac: 'M42 P11 S255'
+    n1_blow: 'M42 P12 S255'
+    n2_vac: 'M42 P13 S255'
+    n2_blow: 'M42 P14 S255'
+    light_top: 'M42 P15 S255'
+    light_bottom: 'M42 P16 S255'
+  actuator_off:
+    pump: 'M42 P10 S0'
+    n1_vac: 'M42 P11 S0'
+    n1_blow: 'M42 P12 S0'
+    n2_vac: 'M42 P13 S0'
+    n2_blow: 'M42 P14 S0'
+    light_top: 'M42 P15 S0'
+    light_bottom: 'M42 P16 S0'
+  sensor_cmd:
+    n1_pressure: M105
+    n2_pressure: M105
+  sensor_regex:
+    n1_pressure: 'P1:(?P<value>-?\d+(?:\.\d+)?)'
+    n2_pressure: 'P2:(?P<value>-?\d+(?:\.\d+)?)'
+
+sim:
+  speedup: 1.0
+  vacuum_on_kpa: -60.0
+  vacuum_off_kpa: 0.0
+  vacuum_ramp_s: 0.3

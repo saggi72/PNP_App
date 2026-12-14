@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pnp-studio"
+version = "0.1.0"
+description = "MS PnP Studio - control software for a custom SMD pick-and-place machine (foundation)"
+requires-python = ">=3.12"
+dependencies = [
+    "PyQt6",
+    "pydantic>=2",
+    "PyYAML",
+    "pyserial",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-qt",
+    "ruff",
+    "mypy",
+    "types-PyYAML",
+]
+sim = [
+    "pyqtgraph",
+    "opencv-python",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"pnp_studio.config" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["pnp_studio.ui.*", "pnp_simlab.ui.*", "PyQt6.*"]
+ignore_missing_imports = true
+disallow_untyped_calls = false
+# PyQt6 stubs are strict about signal arguments, parent types and event
+# handler signatures; the UI packages are covered by pytest-qt instead.
+ignore_errors = true
