@@ -61,6 +61,35 @@ def test_dashboard_updates_state(window: UnifiedWindow, qtbot: QtBot) -> None:
     assert window.dashboard_page.events.count() >= 1
 
 
+def test_dashboard_cph_and_error_rate(window: UnifiedWindow, qtbot: QtBot) -> None:
+    """CPH và tỉ lệ lỗi tính đúng từ world."""
+    from pnp_simlab.engine.world import PlacementResult
+
+    world = window.context.world
+    world.clock.advance_by(36.0)
+    world.placements.append(
+        PlacementResult(
+            ref="R1",
+            part_code="R0603",
+            target_x_mm=10.0,
+            target_y_mm=20.0,
+            actual_x_mm=10.1,
+            actual_y_mm=20.2,
+            error_mm=0.22,
+            standing=False,
+            sim_time=36.0,
+        )
+    )
+    world.events.add(36.0, "error", "mất bước")
+    world.events.add(36.0, "pick", "ok")
+    # The world clock keeps advancing in real time, so allow a small drift.
+    assert window.dashboard_page.cph() == pytest.approx(100.0, rel=0.1)
+    assert window.dashboard_page.error_rate() == pytest.approx(0.5)
+    window.dashboard_page._update_sim()
+    assert "linh kiện/giờ" in window.dashboard_page.cph_label.text()
+    assert "50.0" in window.dashboard_page.error_rate_label.text()
+
+
 def test_library_defaults_and_roundtrip(data_home: Path, qtbot: QtBot) -> None:
     page = LibraryPage()
     qtbot.addWidget(page)
