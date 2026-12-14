@@ -82,6 +82,19 @@ def test_feeder_page_lists_layout_feeders(base_layout: Layout, qtbot: QtBot) -> 
     assert "1 feeder" in page.summary.text()
 
 
+def test_feeder_page_feed_decreases_count(base_layout: Layout, qtbot: QtBot) -> None:
+    """Nút Nạp tiến băng một túi: số linh kiện còn lại giảm 1."""
+    context = SimContext(base_layout)
+    world = context.world
+    page = FeederPage(context)
+    qtbot.addWidget(page)
+    before = world.feeders["f1"].count
+    assert page.remaining("f1") == str(before)
+    assert page.feed("f1")
+    assert world.feeders["f1"].count == before - 1
+    assert page.table.item(0, 7).text() == str(before - 1)
+
+
 def test_maintenance_add_and_roundtrip(data_home: Path, qtbot: QtBot) -> None:
     page = MaintenancePage(SimContext(Layout(name="t")))
     qtbot.addWidget(page)
