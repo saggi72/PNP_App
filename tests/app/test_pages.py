@@ -162,6 +162,36 @@ def test_reports_refresh_and_export(
     assert len(files) == 1
 
 
+def test_reports_cph_chart_has_data(
+    data_home: Path, base_layout: Layout, qtbot: QtBot
+) -> None:
+    """Biểu đồ CPH có dữ liệu khi world đã đặt linh kiện."""
+    from pnp_simlab.engine.world import PlacementResult
+
+    context = SimContext(base_layout)
+    world = context.world
+    world.placements.append(
+        PlacementResult(
+            ref="R1",
+            part_code="R0603",
+            target_x_mm=10.0,
+            target_y_mm=20.0,
+            actual_x_mm=10.1,
+            actual_y_mm=20.2,
+            error_mm=0.22,
+            standing=False,
+            sim_time=36.0,
+        )
+    )
+    page = ReportsPage(context)
+    qtbot.addWidget(page)
+    page.refresh()
+    times, values = page.cph_series()
+    assert times == [36.0]
+    assert values[0] == pytest.approx(100.0)  # 1 linh kiện trong 36 s = 100 CPH
+    assert "CPH 100" in page.summary.text()
+
+
 def test_help_page_has_version(qtbot: QtBot) -> None:
     page = HelpPage()
     qtbot.addWidget(page)
