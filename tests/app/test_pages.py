@@ -160,6 +160,30 @@ def test_job_unknown_package_is_reported(
     assert page.unknown_packages() == ["KHONG_CO"]
 
 
+def test_job_import_csv(
+    data_home: Path, base_layout: Layout, cfg: MachineConfig, qtbot: QtBot, tmp_path: Path
+) -> None:
+    """Nhập job từ CSV: dòng hợp lệ vào bảng, dòng lỗi bị bỏ qua."""
+    context = SimContext(base_layout)
+    runner = JobRunner(None, context, cfg)  # type: ignore[arg-type]
+    page = JobPage(runner, context)
+    qtbot.addWidget(page)
+    csv_path = tmp_path / "job.csv"
+    csv_path.write_text(
+        "part_code,feeder_id,package,target_x,target_y,rotation\n"
+        "R0603,f1,0603,120,80,0\n"
+        "C0402,f1,0402,130,90,90\n"
+        "BAD,f1,0603,abc,90,0\n",
+        encoding="utf-8",
+    )
+    loaded, skipped = page.load_csv(csv_path)
+    assert loaded == 2
+    assert skipped == 1
+    assert page.table.rowCount() == 2
+    assert page.table.item(0, 0).text() == "R0603"
+    assert page.table.item(1, 2).text() == "0402"
+
+
 def test_run_page_shows_progress(
     base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
 ) -> None:

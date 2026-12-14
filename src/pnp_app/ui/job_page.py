@@ -1,10 +1,13 @@
 """Job page: placement list editor and the job runner that drives the machine."""
 from __future__ import annotations
 
+import csv
 import threading
+from pathlib import Path
 
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import (
+    QFileDialog,
     QHBoxLayout,
     QHeaderView,
     QMessageBox,
@@ -115,10 +118,13 @@ class JobPage(QWidget):
         self.btn_add.clicked.connect(self.add_row)
         self.btn_remove = QPushButton("Xóa dòng", self)
         self.btn_remove.clicked.connect(self.remove_row)
+        self.btn_import = QPushButton("Nhập CSV", self)
+        self.btn_import.clicked.connect(self.import_csv)
         self.btn_run = QPushButton("Chạy job", self)
         self.btn_run.clicked.connect(self.start_job)
         buttons.addWidget(self.btn_add)
         buttons.addWidget(self.btn_remove)
+        buttons.addWidget(self.btn_import)
         buttons.addStretch(1)
         buttons.addWidget(self.btn_run)
         layout.addLayout(buttons)
@@ -151,6 +157,50 @@ class JobPage(QWidget):
         row = self.table.currentRow()
         if row >= 0:
             self.table.removeRow(row)
+
+    def load_csv(self, path: Path) -> tuple[int, int]:
+        """Load placements from a CSV file; returns (loaded, skipped) counts.
+
+        Columns: part_code, feeder_id, package, target_x, target_y, rotation.
+        A header row is detected and skipped; malformed rows are skipped.
+        """
+        loaded = 0
+        skipped = 0
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            for row_index, row in enumerate(csv.reader(handle)):
+                if len(row) < 5:
+                    skipped += 1
+                    continue
+                try:
+                    part_code = row[0].strip()
+                    feeder_id = row[1].strip()
+                    package = row[2].strip()
+                    target_x = float(row[3])
+                    target_y = float(row[4])
+                    rotation = float(row[5]) if len(row) > 5 and row[5].strip() else 0.0
+                except ValueError:
+                    if row_index == 0:
+                        continue  # header row
+                    skipped += 1
+                    continue
+                if not part_code:
+                    skipped += 1
+                    continue
+                self.add_row(part_code, feeder_id, package, target_x, target_y, rotation)
+                loaded += 1
+        return loaded, skipped
+
+    def import_csv(self) -> None:
+        """Pick a CSV file and load its placements into the table."""
+        path, _ = QFileDialog.getOpenFileName(self, "Nhập job từ CSV", "", "CSV (*.csv)")
+        if not path:
+            return
+        loaded, skipped = self.load_csv(Path(path))
+        QMessageBox.information(
+            self,
+            "Job",
+            f"Đã nhập {loaded} dòng" + (f", bỏ qua {skipped} dòng lỗi" if skipped else ""),
+        )
 
     def steps(self) -> list[dict[str, float | str]]:
         """Read the table into job steps, resolving feeder positions from the layout."""
