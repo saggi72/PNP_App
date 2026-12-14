@@ -107,6 +107,18 @@ def test_maintenance_add_and_roundtrip(data_home: Path, qtbot: QtBot) -> None:
     assert page2.entries()[0][1] == "Tra dầu ray X"
 
 
+def test_maintenance_export_csv(data_home: Path, qtbot: QtBot) -> None:
+    """Nhật ký bảo trì xuất được CSV và đọc lại đúng nội dung."""
+    page = MaintenancePage(SimContext(Layout(name="t")))
+    qtbot.addWidget(page)
+    page.add_entry("Thay nozzle 503", "sau 100k linh kiện")
+    path = page.export_csv()
+    assert path.is_file()
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "Thời điểm,Hành động,Ghi chú"
+    assert "Thay nozzle 503" in lines[1]
+
+
 def test_calibration_roundtrip(data_home: Path, base_layout: Layout, qtbot: QtBot) -> None:
     window = UnifiedWindow(base_layout)
     qtbot.addWidget(window)
