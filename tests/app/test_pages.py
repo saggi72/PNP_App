@@ -1,0 +1,191 @@
+"""Tests of the sidebar pages: dashboard, library, feeder, job, run, reports..."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from PyQt6.QtWidgets import QLabel, QMessageBox
+from pytestqt.qtbot import QtBot
+
+from pnp_app.ui.calibration_page import CalibrationPage, calibration_path
+from pnp_app.ui.feeder_page import FeederPage
+from pnp_app.ui.help_page import HelpPage
+from pnp_app.ui.job_page import JobPage, JobRunner
+from pnp_app.ui.library_page import LibraryPage, library_path
+from pnp_app.ui.maintenance_page import MaintenancePage, maintenance_path
+from pnp_app.ui.reports_page import ReportsPage
+from pnp_app.ui.run_page import RunPage
+from pnp_app.ui.unified_window import UnifiedWindow
+from pnp_simlab.model.config_bridge import layout_to_config
+from pnp_simlab.model.layout import Layout
+from pnp_simlab.servers.line_server import SimContext
+from pnp_studio.config.schema import MachineConfig
+
+
+@pytest.fixture()
+def data_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("PNP_STUDIO_HOME", str(tmp_path))
+    # The pages confirm saves with a modal box; close it without blocking.
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
+    return tmp_path
+
+
+@pytest.fixture()
+def cfg(base_layout: Layout) -> MachineConfig:
+    return layout_to_config(base_layout)
+
+
+@pytest.fixture()
+def window(qtbot: QtBot, base_layout: Layout) -> UnifiedWindow:
+    main = UnifiedWindow(base_layout)
+    qtbot.addWidget(main)
+    return main
+
+
+def test_all_sidebar_pages_are_real(window: UnifiedWindow) -> None:
+    """Không còn trang 'Sắp có': mọi mục thanh bên là widget thật."""
+    assert window.pages.count() == window.sidebar.count() == 11
+    for index in range(window.pages.count()):
+        assert window.pages.widget(index) is not None
+
+
+def test_sidebar_width_fits_labels(window: UnifiedWindow) -> None:
+    assert window.sidebar.minimumWidth() >= 170
+
+
+def test_dashboard_updates_state(window: UnifiedWindow, qtbot: QtBot) -> None:
+    window.controller.connect()
+    qtbot.waitUntil(
+        lambda: "Đã kết nối" in window.dashboard_page.state_label.text(), timeout=5000
+    )
+    assert window.dashboard_page.events.count() >= 1
+
+
+def test_library_defaults_and_roundtrip(data_home: Path, qtbot: QtBot) -> None:
+    page = LibraryPage()
+    qtbot.addWidget(page)
+    names = [row[0] for row in page.packages()]
+    assert "0603" in names
+    page.add_row("TEST", 1.0, 2.0, 0.5)
+    page.save()
+    assert library_path().is_file()
+    page2 = LibraryPage()
+    qtbot.addWidget(page2)
+    assert ("TEST", 1.0, 2.0, 0.5) in page2.packages()
+
+
+def test_feeder_page_lists_layout_feeders(base_layout: Layout, qtbot: QtBot) -> None:
+    page = FeederPage(SimContext(base_layout))
+    qtbot.addWidget(page)
+    assert page.table.rowCount() == 1
+    assert page.table.item(0, 0).text() == "f1"
+    assert "1 feeder" in page.summary.text()
+
+
+def test_maintenance_add_and_roundtrip(data_home: Path, qtbot: QtBot) -> None:
+    page = MaintenancePage(SimContext(Layout(name="t")))
+    qtbot.addWidget(page)
+    page.add_entry("Tra dầu ray X", "lần 1")
+    assert page.entries()[0][1] == "Tra dầu ray X"
+    page.save()
+    assert maintenance_path().is_file()
+    page2 = MaintenancePage(SimContext(Layout(name="t")))
+    qtbot.addWidget(page2)
+    assert page2.entries()[0][1] == "Tra dầu ray X"
+
+
+def test_calibration_roundtrip(data_home: Path, base_layout: Layout, qtbot: QtBot) -> None:
+    window = UnifiedWindow(base_layout)
+    qtbot.addWidget(window)
+    page = CalibrationPage(window.controller, window.context)
+    qtbot.addWidget(page)
+    page.spins["nozzle1_offset_x_mm"].setValue(1.25)
+    page.save()
+    assert calibration_path().is_file()
+    page2 = CalibrationPage(window.controller, window.context)
+    qtbot.addWidget(page2)
+    assert page2.values()["nozzle1_offset_x_mm"] == pytest.approx(1.25)
+
+
+def test_job_steps_resolve_feeder(
+    base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
+) -> None:
+    context = SimContext(base_layout)
+    runner = JobRunner(None, context, cfg)  # type: ignore[arg-type]
+    page = JobPage(runner, context)
+    qtbot.addWidget(page)
+    page.add_row("R0603", "f1", "0603", 120.0, 80.0)
+    steps = page.steps()
+    assert steps[0]["feeder_x"] == pytest.approx(40.0)
+    assert steps[0]["feeder_y"] == pytest.approx(340.0)
+    assert steps[0]["target_x"] == pytest.approx(120.0)
+    assert steps[0]["package"] == "0603"
+
+
+def test_job_unknown_package_is_reported(
+    data_home: Path, base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
+) -> None:
+    """Package không có trong thư viện bị chặn trước khi chạy job."""
+    context = SimContext(base_layout)
+    runner = JobRunner(None, context, cfg)  # type: ignore[arg-type]
+    page = JobPage(runner, context)
+    qtbot.addWidget(page)
+    page.add_row("R0603", "f1", "0603", 120.0, 80.0)
+    page.add_row("X1", "f1", "KHONG_CO", 130.0, 90.0)
+    assert page.unknown_packages() == ["KHONG_CO"]
+
+
+def test_run_page_shows_progress(
+    base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
+) -> None:
+    context = SimContext(base_layout)
+    runner = JobRunner(None, context, cfg)  # type: ignore[arg-type]
+    page = RunPage(runner, lambda: None)
+    qtbot.addWidget(page)
+    runner.progress.emit(0, 2, "Nhặt R0603")
+    assert "1/2" in page.status.text()
+    runner.finished.emit(True, "Xong 2 linh kiện")
+    assert page.progress.value() == 100
+
+
+def test_reports_refresh_and_export(
+    data_home: Path, base_layout: Layout, qtbot: QtBot
+) -> None:
+    context = SimContext(base_layout)
+    _ = context.world  # the app builds the world at startup
+    page = ReportsPage(context)
+    qtbot.addWidget(page)
+    page.refresh()
+    assert "0 linh kiện" in page.summary.text()
+    page.export_csv()
+    files = list((data_home / "reports").glob("report_*.csv"))
+    assert len(files) == 1
+
+
+def test_help_page_has_version(qtbot: QtBot) -> None:
+    page = HelpPage()
+    qtbot.addWidget(page)
+    labels = [child.text() for child in page.findChildren(QLabel)]
+    assert any("0.1.0" in text for text in labels)
+
+
+def test_sidebar_items_have_icons_and_tooltips(window: UnifiedWindow) -> None:
+    """Mỗi mục thanh bên có icon và tooltip mô tả — giao diện thân thiện hơn."""
+    for index in range(window.sidebar.count()):
+        item = window.sidebar.item(index)
+        assert not item.icon().isNull()
+        assert item.toolTip()
+
+
+def test_dashboard_open_simlab_switches_page(window: UnifiedWindow) -> None:
+    window.dashboard_page.btn_simlab.click()
+    assert window.pages.currentWidget() is window.simlab_page
+
+
+def test_theme_applied(window: UnifiedWindow) -> None:
+    """Theme dùng chung được áp cho ứng dụng (stylesheet không rỗng)."""
+    from PyQt6.QtWidgets import QApplication
+
+    app = QApplication.instance()
+    assert app is not None
+    assert "QListWidget#sidebar" in app.styleSheet()

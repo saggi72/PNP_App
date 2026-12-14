@@ -1,0 +1,218 @@
+"""Job page: placement list editor and the job runner that drives the machine."""
+from __future__ import annotations
+
+import threading
+
+from PyQt6.QtCore import QObject, pyqtSignal
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QHeaderView,
+    QMessageBox,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pnp_app.ui.library_page import LibraryPage
+from pnp_simlab.model.components import TapeFeeder
+from pnp_simlab.servers.line_server import SimContext
+from pnp_studio.config.schema import MachineConfig
+from pnp_studio.services.machine_controller import MachineController
+
+COLUMNS = ("Linh kiện", "Feeder", "Package", "Đích X (mm)", "Đích Y (mm)", "Xoay (°)")
+MOVE_TIMEOUT_S = 30.0
+IO_TIMEOUT_S = 5.0
+
+
+class JobRunner(QObject):
+    """Runs a pick-and-place job in a background thread through the controller."""
+
+    progress = pyqtSignal(int, int, str)
+    finished = pyqtSignal(bool, str)
+
+    def __init__(
+        self,
+        controller: MachineController,
+        context: SimContext,
+        cfg: MachineConfig,
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.controller = controller
+        self.context = context
+        self.cfg = cfg
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def running(self) -> bool:
+        """True while a job thread is alive."""
+        return self._thread is not None and self._thread.is_alive()
+
+    def start(self, steps: list[dict[str, float | str]]) -> None:
+        """Start the job; ignored when one is already running."""
+        if self.running():
+            return
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._run, args=(steps,), daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        """Ask the running job to stop after the current step."""
+        self._stop.set()
+
+    def _run(self, steps: list[dict[str, float | str]]) -> None:
+        total = len(steps)
+        vacuum = self.cfg.nozzles[0].vacuum_actuator
+        try:
+            for index, step in enumerate(steps):
+                if self._stop.is_set():
+                    self.finished.emit(False, "Đã dừng")
+                    return
+                part = str(step["part_code"])
+                self.progress.emit(index, total, f"Nhặt {part} tại feeder {step['feeder_id']}")
+                self.controller.move_to(
+                    {"X": float(step["feeder_x"]), "Y": float(step["feeder_y"])}
+                ).result(timeout=MOVE_TIMEOUT_S)
+                self.controller.set_actuator(vacuum, True).result(timeout=IO_TIMEOUT_S)
+                self.progress.emit(
+                    index,
+                    total,
+                    f"Đặt {part} tại ({float(step['target_x']):.1f}, {float(step['target_y']):.1f})",
+                )
+                self.controller.move_to(
+                    {"X": float(step["target_x"]), "Y": float(step["target_y"])}
+                ).result(timeout=MOVE_TIMEOUT_S)
+                self.controller.set_actuator(vacuum, False).result(timeout=IO_TIMEOUT_S)
+            self.finished.emit(True, f"Xong {total} linh kiện")
+        except Exception as exc:  # noqa: BLE001 - the job must always report back
+            self.finished.emit(False, str(exc))
+
+
+class JobPage(QWidget):
+    """Editable placement list; the run button starts the shared job runner."""
+
+    def __init__(
+        self,
+        runner: JobRunner,
+        context: SimContext,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.runner = runner
+        self.context = context
+        self._build_ui()
+
+    def _build_ui(self) -> None:
+        layout = QVBoxLayout(self)
+        self.table = QTableWidget(0, len(COLUMNS), self)
+        self.table.setHorizontalHeaderLabels(COLUMNS)
+        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        layout.addWidget(self.table, 1)
+        buttons = QHBoxLayout()
+        self.btn_add = QPushButton("Thêm", self)
+        self.btn_add.clicked.connect(self.add_row)
+        self.btn_remove = QPushButton("Xóa dòng", self)
+        self.btn_remove.clicked.connect(self.remove_row)
+        self.btn_run = QPushButton("Chạy job", self)
+        self.btn_run.clicked.connect(self.start_job)
+        buttons.addWidget(self.btn_add)
+        buttons.addWidget(self.btn_remove)
+        buttons.addStretch(1)
+        buttons.addWidget(self.btn_run)
+        layout.addLayout(buttons)
+
+    def add_row(
+        self,
+        part_code: str = "R0603",
+        feeder_id: str = "",
+        package: str = "0603",
+        target_x: float = 100.0,
+        target_y: float = 100.0,
+        rotation: float = 0.0,
+    ) -> None:
+        """Append one placement row."""
+        row = self.table.rowCount()
+        self.table.insertRow(row)
+        values = (
+            part_code,
+            feeder_id,
+            package,
+            f"{target_x:g}",
+            f"{target_y:g}",
+            f"{rotation:g}",
+        )
+        for column, value in enumerate(values):
+            self.table.setItem(row, column, QTableWidgetItem(str(value)))
+
+    def remove_row(self) -> None:
+        """Remove the selected row."""
+        row = self.table.currentRow()
+        if row >= 0:
+            self.table.removeRow(row)
+
+    def steps(self) -> list[dict[str, float | str]]:
+        """Read the table into job steps, resolving feeder positions from the layout."""
+        feeders = {
+            component.id: component
+            for component in self.context.layout.components
+            if isinstance(component, TapeFeeder)
+        }
+        result: list[dict[str, float | str]] = []
+        for row in range(self.table.rowCount()):
+            try:
+                part_code = self.table.item(row, 0).text().strip()
+                feeder_id = self.table.item(row, 1).text().strip()
+                package = self.table.item(row, 2).text().strip()
+                target_x = float(self.table.item(row, 3).text())
+                target_y = float(self.table.item(row, 4).text())
+            except (AttributeError, ValueError):
+                continue
+            feeder = feeders.get(feeder_id)
+            result.append(
+                {
+                    "part_code": part_code,
+                    "feeder_id": feeder_id,
+                    "package": package,
+                    "feeder_x": feeder.x_mm if feeder is not None else 0.0,
+                    "feeder_y": feeder.y_mm if feeder is not None else 0.0,
+                    "target_x": target_x,
+                    "target_y": target_y,
+                }
+            )
+        return result
+
+    def library_packages(self) -> set[str]:
+        """Package names known by the component library."""
+        library = LibraryPage()
+        try:
+            return {name for name, _width, _length, _height in library.packages()}
+        finally:
+            library.deleteLater()
+
+    def unknown_packages(self) -> list[str]:
+        """Packages used by the job that the library does not know."""
+        known = self.library_packages()
+        return sorted(
+            {str(step["package"]) for step in self.steps() if str(step["package"]) not in known}
+        )
+
+    def start_job(self) -> None:
+        """Validate and start the job runner."""
+        if self.runner.running():
+            QMessageBox.information(self, "Job", "Job đang chạy")
+            return
+        steps = self.steps()
+        if not steps:
+            QMessageBox.information(self, "Job", "Chưa có dòng nào trong job")
+            return
+        unknown = self.unknown_packages()
+        if unknown:
+            QMessageBox.warning(
+                self,
+                "Job",
+                "Package chưa có trong thư viện: " + ", ".join(unknown),
+            )
+            return
+        self.runner.start(steps)
