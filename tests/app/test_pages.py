@@ -161,6 +161,26 @@ def test_calibration_roundtrip(data_home: Path, base_layout: Layout, qtbot: QtBo
     assert page2.values()["nozzle1_offset_x_mm"] == pytest.approx(1.25)
 
 
+def test_calibration_auto_measure(
+    data_home: Path, base_layout: Layout, qtbot: QtBot
+) -> None:
+    """Đo tự động: đặt đầu máy lên fiducial đầu tiên, bù lệch đo được trong ±2 mm."""
+    window = UnifiedWindow(base_layout)
+    qtbot.addWidget(window)
+    page = CalibrationPage(window.controller, window.context)
+    qtbot.addWidget(page)
+    world = window.context.world
+    # base_layout: bàn (100,100) 250x200, board 200x150 → gốc board (125,125);
+    # fiducial đầu tiên (10,10) → tọa độ máy (135,135).
+    world.axes["X"] = 135.0
+    world.axes["Y"] = 135.0
+    result = page.measure_offset()
+    assert result is not None
+    dx, dy = result
+    assert abs(dx) < 2.0
+    assert abs(dy) < 2.0
+
+
 def test_job_steps_resolve_feeder(
     base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
 ) -> None:
