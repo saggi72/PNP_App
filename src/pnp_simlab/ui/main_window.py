@@ -29,6 +29,7 @@ from pnp_simlab.ui.property_editor import PropertyEditor
 from pnp_simlab.ui.results_view import ResultsView
 from pnp_simlab.ui.run_panel import RunPanel
 from pnp_simlab.ui.trace_view import TraceView
+from pnp_simlab.ui.view3d_widget import View3DWidget
 from pnp_studio.config.store import load_config, save_config
 
 STATUS_MS = 200
@@ -43,7 +44,9 @@ class MainWindow(QMainWindow):
         self.resize(1400, 900)
         self.scene = CanvasScene(self)
         self.view = CanvasView(self.scene, self)
-        self.setCentralWidget(self.view)
+        self.center_tabs = QTabWidget(self)
+        self.center_tabs.addTab(self.view, "Mặt bằng 2D")
+        self.setCentralWidget(self.center_tabs)
         self.palette = PaletteWidget(self)
         self.properties = PropertyEditor(self)
         self.properties.set_undo_stack(self.scene.undo_stack)
@@ -56,6 +59,8 @@ class MainWindow(QMainWindow):
         self.camera_view = CameraView(self.context, self)
         self.plots_view = PlotsView(self.context, self)
         self.results_view = ResultsView(self.context, self)
+        self.view3d = View3DWidget(layout if layout is not None else Layout(name="moi"), self)
+        self.center_tabs.addTab(self.view3d, "3D")
         self._build_docks()
         self._build_toolbar()
         self._build_status_bar()
@@ -152,9 +157,15 @@ class MainWindow(QMainWindow):
         self.action_validate.triggered.connect(self._revalidate)
         self.scene.selectionChanged.connect(self._selection_changed)
         self.scene.layout_changed.connect(self._revalidate)
+        self.scene.layout_changed.connect(self._schedule_view3d_rebuild)
         self.properties.changed.connect(self._revalidate)
         self.scene.undo_stack.indexChanged.connect(self.properties.refresh_values)
         self.run_panel.servers_changed.connect(self._servers_changed)
+        self.view3d.component_selected.connect(self._select_in_canvas)
+        self._view3d_timer = QTimer(self)
+        self._view3d_timer.setSingleShot(True)
+        self._view3d_timer.setInterval(300)
+        self._view3d_timer.timeout.connect(self._rebuild_view3d)
 
     def _servers_changed(self, active: bool) -> None:
         self.ports_label.setText(self.run_panel.ports_text() if active else "Server: tắt")
@@ -174,6 +185,7 @@ class MainWindow(QMainWindow):
             self.status_label.setText("Đã tắt server vì layout thay đổi — bật lại khi sẵn sàng")
         self._revalidate()
         self._fit_canvas()
+        self.view3d.rebuild(self.scene.layout)
 
     def new_layout(self) -> None:
         """Start an empty layout."""
@@ -237,6 +249,22 @@ class MainWindow(QMainWindow):
                 component = candidate
                 break
         self.properties.set_component(component)
+        self.view3d.select_component(component.id if component is not None else None)
+
+    def _select_in_canvas(self, name: str) -> None:
+        """Select the 2D item of a component picked in the 3D view."""
+        for item in self.scene.items():
+            component = getattr(item, "component", None)
+            if component is not None and component.id == name:
+                self.scene.clearSelection()
+                item.setSelected(True)
+                return
+
+    def _schedule_view3d_rebuild(self) -> None:
+        self._view3d_timer.start()
+
+    def _rebuild_view3d(self) -> None:
+        self.view3d.rebuild(self.scene.layout)
 
     def _revalidate(self) -> None:
         issues = validate_layout(self.scene.layout)
@@ -253,6 +281,7 @@ class MainWindow(QMainWindow):
         self.camera_view.stop()
         self.plots_view.stop()
         self.results_view.stop()
+        self.view3d.close()
         super().closeEvent(event)
 
 

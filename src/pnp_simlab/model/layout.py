@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -14,6 +15,7 @@ class Layout(BaseModel):
 
     name: str = "layout"
     seed: int = 1
+    camera_render: Literal["2d", "3d"] = "2d"
     components: list[Component] = Field(default_factory=list)
 
     def save(self, path: Path) -> None:
