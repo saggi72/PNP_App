@@ -26,6 +26,8 @@ dev = [
 sim = [
     "pyqtgraph",
     "opencv-python",
+    "pyvista",
+    "pyvistaqt",
 ]
 
 [tool.setuptools.packages.find]

@@ -62,6 +62,17 @@ class MainWindow(QMainWindow):
         self._connect()
         self.scene.set_layout(layout if layout is not None else Layout(name="moi"))
         self._revalidate()
+        QTimer.singleShot(0, self._fit_canvas)
+
+    def showEvent(self, event: object) -> None:
+        super().showEvent(event)
+        self._fit_canvas()
+
+    def _fit_canvas(self) -> None:
+        """Zoom the canvas so the whole work area is visible."""
+        self.view.fitInView(
+            self.scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio
+        )
 
     def _build_docks(self) -> None:
         palette_dock = QDockWidget("Linh kiện", self)
@@ -79,7 +90,10 @@ class MainWindow(QMainWindow):
         self.bottom_tabs.addTab(self.issues, "Kiểm tra")
         bottom_dock = QDockWidget("Bảng dưới", self)
         bottom_dock.setWidget(self.bottom_tabs)
+        bottom_dock.setMaximumHeight(320)
         self.addDockWidget(Qt.DockWidgetArea.BottomDockWidgetArea, bottom_dock)
+        self.resizeDocks([bottom_dock], [260], Qt.Orientation.Vertical)
+        self.resizeDocks([palette_dock, properties_dock], [220, 300], Qt.Orientation.Horizontal)
 
     def _build_toolbar(self) -> None:
         toolbar = QToolBar("Chính", self)
@@ -159,6 +173,7 @@ class MainWindow(QMainWindow):
             self.run_panel.btn_server.setChecked(False)
             self.status_label.setText("Đã tắt server vì layout thay đổi — bật lại khi sẵn sàng")
         self._revalidate()
+        self._fit_canvas()
 
     def new_layout(self) -> None:
         """Start an empty layout."""
