@@ -102,7 +102,7 @@ Ghi chú:
 | R2.4 | Trang Cài đặt: PIN băm, sao lưu/khôi phục zip an toàn, ngưỡng bảo trì, giao diện | ĐẠT | `d28f5dc` |
 | R2.6 | Dựng lại bảng trục ngay khi đổi hồ sơ khác bộ trục | ĐẠT | `6117ece` |
 | R2.5 | Camera: nguồn SimLab/USB/ảnh tĩnh, xem trực tiếp luồng nền, quét fiducial bằng ảnh | ĐẠT | `4784b76` |
-| R2.8 | Rà soát mã từ `0524a26` | ĐẠT (xem ghi chú) | R2.8 |
+| R2.8 | Rà soát mã từ `0524a26` | ĐẠT (xem ghi chú) | `64178ce` |
 
 Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 
@@ -124,3 +124,4 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
   < 0,5 s); tắt camera chờ luồng camera tối đa 2 s. Ba test kiểm "không có gì xảy ra" dùng
   `qtbot.wait(300)` (không có điều kiện để chờ) — giữ nguyên. Lệnh `G91` gõ tay ở console không được
   theo dõi khi kiểm giới hạn mềm.
+| R2.9 | Dọn: hash P6, README mới, CI timeout, ghi chú shapely/gen_models | ĐẠT | R2.9 |

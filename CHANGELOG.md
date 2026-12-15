@@ -156,3 +156,5 @@
 - Rà soát: listener console lỗi không còn làm hỏng lệnh máy; ghi dữ liệu người dùng nguyên tử
   (lịch sử lỗi, hiệu chuẩn, thư viện, bảo trì); .pos/.csv giới hạn 20 MB và báo lỗi rõ; nhắc đổi PIN
   1234 khi mở khóa. Chi tiết trong `docs/CHAY_DEM_LOG.md`.
+- README viết lại theo app thống nhất (hồ sơ máy, driver G-code, trang Vận hành, cách chạy/test); CI có
+  giới hạn thời gian; ghi chú cài lại shapely cho `gen_models.py` trên Python 3.13.

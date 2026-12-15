@@ -3,7 +3,7 @@
 Tài liệu bàn giao cho dev: mô tả kiến trúc, API từng gói, hợp đồng dữ liệu, luồng chính,
 điểm mở rộng và các bẫy kỹ thuật. Đọc kèm mã nguồn; mọi đường dẫn tính từ gốc repo.
 
-Cập nhật: 2026-12-15 · 640 test đạt (1 skip) · ruff sạch · mypy sạch (134 file).
+Cập nhật: 2026-12-15 · 698 test đạt (1 skip, ~3 phút) · ruff sạch · mypy sạch (139 file).
 
 ---
 
@@ -58,7 +58,10 @@ python -m pnp_app [--layout PATH]     # mặc định simlab_layouts/co_ban_2_no
 - `pnp_app/ui/tools_page.py` + `pnp_app/machine_tools.py` — console G-code, macro, vị trí đã lưu.
 - `pnp_app/alignment.py`, `panelize.py`, `kicad_pos.py`, `run_options.py` — căn chỉnh fiducial,
   panel N×M, nhập KiCad .pos, tùy chọn chạy (khô, từng bước, từ dòng N, kiểm tra chân không).
-- Chưa làm: quản lý nozzle, trang Cài đặt, camera trực tiếp (xem `docs/CHAY_DEM_LOG.md`).
+- `pnp_app/nozzles.py` (tip, thay tip, nhật ký), `pnp_app/camera.py` (nguồn camera, tìm fiducial),
+  `pnp_app/backup.py` (sao lưu zip an toàn), `pnp_app/pin.py` (PIN băm), `pnp_app/ui/settings_page.py`.
+- An toàn máy thật: kiểm giới hạn mềm/NaN trong `GcodeMotionDriver.move` và `send_raw`, xả `ok` cũ,
+  `MachineController.speed_limit` + `connect_guard` (xác nhận "máy thật" lần đầu, 20 % tốc độ).
 
 ### 2.1b Module vận hành (P3/P4, 2026-12-15)
 
@@ -379,6 +382,12 @@ dùng khi layout đặt `camera_render: "3d"`); `shapes.py` — hình vẽ cho �
 ## 5. `tools/pnp_models` — Sinh mô hình 3D
 
 ### 5.1 CLI — `gen_models.py`
+
+> **Lưu ý Python 3.13:** `gen_models.py` cần `shapely`. `.venv` hiện có của máy dev mang bản build
+> cp312 của shapely nên lỗi khi import trên 3.13; sửa bằng
+> `.venv\Scripts\python.exe -m pip install --force-reinstall --no-cache-dir shapely` (PyPI có bánh xe
+> cp313 từ shapely 2.0.6; CI cài mới nên không gặp lỗi). Bộ model theo hồ sơ máy dùng
+> `tools/pnp_models/profile_models.py`, chỉ cần trimesh.
 
 ```powershell
 python tools/pnp_models/gen_models.py --group G1 --check --preview
