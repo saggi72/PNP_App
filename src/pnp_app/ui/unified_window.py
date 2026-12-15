@@ -13,6 +13,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
+    QComboBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -29,7 +30,7 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.error_history import ErrorHistory
-from pnp_app.hal.simlab_driver import SimLabMotionDriver
+from pnp_app.machine_setup import build_machine, ensure_simlab_profile
 from pnp_app.maintenance_schedule import reminder_text
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.readiness import Readiness
@@ -43,17 +44,18 @@ from pnp_app.ui.labels import CONNECTED_STATES, STATE_COLORS, STATE_LABELS
 from pnp_app.ui.library_page import LibraryPage
 from pnp_app.ui.maintenance_page import MaintenancePage
 from pnp_app.ui.prep_page import PrepPage
+from pnp_app.ui.profile_page import ProfilePage
 from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
 from pnp_app.ui.sidebar import SIDEBAR_GROUPS, GroupedSidebar
 from pnp_app.ui.touch import make_touch_friendly
-from pnp_simlab.model.config_bridge import layout_to_config
 from pnp_simlab.model.layout import Layout
 from pnp_simlab.servers.line_server import SimContext
 from pnp_simlab.ui.simlab_page import SimLabPage
-from pnp_studio.config.schema import MachineConfig
-from pnp_studio.core.errors import ERROR_CATALOG, ErrorCode
+from pnp_studio.config.profile import SIMLAB_PROFILE_NAME, MachineProfile
+from pnp_studio.config.profile_store import ProfileStore
+from pnp_studio.core.errors import ERROR_CATALOG, ErrorCode, PnpError
 from pnp_studio.core.events import EventBus
 from pnp_studio.services.machine_controller import MachineController
 from pnp_studio.ui.machine_page import MachinePage
@@ -65,6 +67,7 @@ SIDEBAR_ITEMS: list[tuple[str, str]] = [
 ]
 
 MAINTENANCE_CHECK_MS = 60_000
+PROFILE_SWITCH_TIMEOUT_S = 10.0
 
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
@@ -89,9 +92,11 @@ class UnifiedWindow(QMainWindow):
         # Build the world now so the SimLab run panel timer starts ticking it;
         # the machine page drives this same world directly.
         _ = self.context.world
-        self.cfg: MachineConfig = layout_to_config(layout)
+        self.profile_store = ProfileStore()
+        ensure_simlab_profile(self.profile_store, self.context)
+        self.profile = self._startup_profile()
+        self.driver, self.cfg = build_machine(self.profile, self.context)
         self.bus = EventBus()
-        self.driver = SimLabMotionDriver(self.context)
         self.controller = MachineController(self.driver, self.cfg, self.bus)
         self.bridge = QtEventBridge(self.bus, self)
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
@@ -142,10 +147,13 @@ class UnifiedWindow(QMainWindow):
         self.maintenance_page = MaintenancePage(self.context, self.pages)
         self.reports_page = ReportsPage(self.context, self.pages)
         self.help_page = HelpPage(self.pages, history=self.error_history)
+        self.profile_page = ProfilePage(self.profile_store, self.pages)
+        self.profile_page.set_active(self.profile.name)
         page_widgets = {
             "Bảng điều khiển": self.dashboard_page,
             "Chuẩn bị chạy": self.prep_page,
             "Máy": self.machine_page,
+            "Hồ sơ máy": self.profile_page,
             "SimLab": self.simlab_page,
             "Hiệu chuẩn": self.calibration_page,
             "Thư viện": self.library_page,
@@ -163,6 +171,9 @@ class UnifiedWindow(QMainWindow):
         self.job_page.confirm = self._confirm
         self.prep_page.confirm = self._confirm
         self.run_page.confirm = self._confirm
+        self.profile_page.confirm = self._confirm
+        self.profile_page.activate_requested.connect(self.request_profile)
+        self.profile_page.profiles_changed.connect(self._fill_profile_combo)
         self.prep_page.navigate.connect(self.open_page)
         self.prep_page.readiness_changed.connect(self._on_readiness)
         self._on_readiness(self.prep_page.readiness)
@@ -233,6 +244,68 @@ class UnifiedWindow(QMainWindow):
         if self.font_button.isChecked() != enabled:
             self.font_button.setChecked(enabled)
 
+    def _startup_profile(self) -> MachineProfile:
+        """The last used profile, or SimLab when it is missing or broken."""
+        name = self.prefs.active_profile or SIMLAB_PROFILE_NAME
+        try:
+            return self.profile_store.load(name)
+        except PnpError:
+            return self.profile_store.load(SIMLAB_PROFILE_NAME)
+
+    def _fill_profile_combo(self) -> None:
+        self.profile_combo.blockSignals(True)
+        self.profile_combo.clear()
+        self.profile_combo.addItems(self.profile_store.names())
+        self.profile_combo.setCurrentText(self.profile.name)
+        self.profile_combo.blockSignals(False)
+
+    def request_profile(self, name: str) -> bool:
+        """Switch profile after confirmation; refused while a job runs or the machine moves."""
+        if name == self.profile.name:
+            return False
+        if self.job_runner.running() or self.controller.state.value not in (
+            "DISCONNECTED",
+            "CONNECTED",
+            "IDLE",
+        ):
+            self.message_label.setText(self.tr("Không đổi hồ sơ khi máy đang chạy hoặc đang lỗi"))
+            self._fill_profile_combo()
+            return False
+        if not self._confirm(
+            "Đổi hồ sơ máy",
+            f"Đổi sang hồ sơ {name!r}? Máy sẽ được ngắt kết nối an toàn (tắt van) trước.",
+        ):
+            self._fill_profile_combo()
+            return False
+        return self.switch_profile(name)
+
+    def switch_profile(self, name: str) -> bool:
+        """Disconnect safely, rebuild driver and configuration, remember the choice."""
+        try:
+            profile = self.profile_store.load(name)
+        except PnpError as exc:
+            self.message_label.setText(str(exc))
+            self._fill_profile_combo()
+            return False
+        driver, cfg = build_machine(profile, self.context)
+        try:
+            self.controller.reconfigure(driver, cfg).result(timeout=PROFILE_SWITCH_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001 - report and keep the old profile
+            self.message_label.setText(f"Không đổi được hồ sơ: {exc}")
+            self._fill_profile_combo()
+            return False
+        same_axes = [a.name for a in cfg.axes] == [a.name for a in self.cfg.axes]
+        self.profile, self.driver, self.cfg = profile, driver, cfg
+        self.job_runner.cfg = cfg
+        self.prefs.active_profile = name
+        save_prefs(self.prefs)
+        self.profile_page.set_active(name)
+        self._fill_profile_combo()
+        self.connection_label.setText(f"Driver: {profile.driver} · {name}")
+        note = "" if same_axes else " — khởi động lại app để cập nhật bảng trục"
+        self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
+        return True
+
     def _save_operator(self) -> None:
         name = self.operator_edit.text().strip()
         if name != self.prefs.operator_name:
@@ -286,6 +359,7 @@ class UnifiedWindow(QMainWindow):
         """Show only the pages the current role may open."""
         engineer = role is Role.ENGINEER
         self.run_page.set_allow_override(engineer)
+        self.profile_combo.setEnabled(engineer)
         for row in range(self.sidebar.count()):
             item = self.sidebar.item(row)
             item.setHidden(not self.access.can_open(item.text()))
@@ -315,7 +389,7 @@ class UnifiedWindow(QMainWindow):
 
     def _build_status_bar(self) -> None:
         bar = self.statusBar()
-        self.connection_label = QLabel(self.tr("Driver: sim"), bar)
+        self.connection_label = QLabel(f"Driver: {self.profile.driver} · {self.profile.name}", bar)
         self.state_label = QLabel(self.tr("Chưa kết nối"), bar)
         self.message_label = QLabel(self.tr("Sẵn sàng"), bar)
         self.sim_label = QLabel("t=0.00s", bar)
@@ -349,6 +423,15 @@ class UnifiedWindow(QMainWindow):
         spacer = QWidget(toolbar)
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)
+        self.profile_combo = QComboBox(self)
+        self.profile_combo.setMinimumSize(180, 48)
+        self.profile_combo.setToolTip(self.tr("Hồ sơ máy đang dùng (Kỹ sư mới đổi được)"))
+        self._fill_profile_combo()
+        self.profile_combo.activated.connect(
+            lambda _i: self.request_profile(self.profile_combo.currentText())
+        )
+        toolbar.addWidget(QLabel(self.tr("Máy:"), self))
+        toolbar.addWidget(self.profile_combo)
         operator_label = QLabel(self.tr("Người vận hành:"), self)
         self.operator_edit = QLineEdit(self.prefs.operator_name, self)
         self.operator_edit.setPlaceholderText(self.tr("Nhập tên"))

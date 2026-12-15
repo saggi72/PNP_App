@@ -50,6 +50,7 @@ SIDEBAR_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
         "Kỹ thuật",
         [
             ("Máy", "Kết nối, home, jog và điều khiển van, cảm biến."),
+            ("Hồ sơ máy", "Hồ sơ máy PnP: driver, cổng serial, firmware, trục, nozzle, van."),
             ("SimLab", "Bàn giả lập: mặt bằng 2D, view 3D, engine và server."),
         ],
     ),
@@ -68,6 +69,7 @@ SIDEBAR_GLYPHS: dict[str, str] = {
     "Bảo trì": "✚",
     "Báo cáo": "▦",
     "Máy": "⚙",
+    "Hồ sơ máy": "☰",
     "SimLab": "◈",
     "Trợ giúp": "?",
 }

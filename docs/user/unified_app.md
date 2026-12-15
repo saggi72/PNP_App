@@ -29,7 +29,7 @@ Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề
 | Vận hành | Bảng điều khiển, Chuẩn bị chạy, Job, Chạy |
 | Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
 | Bảo trì & báo cáo | Bảo trì, Báo cáo |
-| Kỹ thuật | Máy, SimLab |
+| Kỹ thuật | Máy, Hồ sơ máy, SimLab |
 | Trợ giúp | Trợ giúp |
 
 Icon là ký hiệu trắng trên ô vuông bo góc, màu theo nhóm (vẽ bằng QPainter, không cần file
@@ -118,6 +118,28 @@ mục dữ liệu: thời điểm bắt đầu/kết thúc, người vận hành
 số đã đặt (gồm bỏ qua), thời gian, CPH (theo thời gian thực), số lỗi, kết quả. Trang **Báo cáo**
 có bảng *Nhật ký vận hành theo ca* (mới nhất trên cùng) và nút **Xuất nhật ký ca CSV** (tiêu đề cột
 tiếng Việt, UTF-8 có BOM để Excel đọc đúng dấu) vào thư mục `reports\`.
+
+### Hồ sơ máy (máy thật hoặc SimLab)
+
+App điều khiển **máy PnP thật**; SimLab chỉ là một driver. Mỗi máy là một **hồ sơ**
+(`%APPDATA%\MSPnPStudio\profiles\*.yaml`, `pnp_studio.config.profile.MachineProfile`):
+
+- `driver`: `sim` (world SimLab) hoặc `gcode` (máy thật qua serial)
+- `serial`: `port` (COM3…), `baud`, `flavor` (`marlin` | `duet` | `grbl`), `line_numbers`
+  (đánh số dòng + checksum cho Marlin/Duet), timeout lệnh/home, tự kết nối lại
+- `axes`: tên, chữ G-code, hành trình `min_mm`/`max_mm` (soft limit), tốc độ, gia tốc, home
+- `safe_z_mm`, `nozzles` (trục Z/R, offset X/Y, van hút/thổi, cảm biến áp)
+- `outputs`: lệnh bật/tắt cho từng van/bơm (ví dụ `M42 P9 S255`), `sensors`: lệnh đọc + regex có
+  nhóm `value` (ví dụ `M105 T0` / `T0:(?P<value>…)`)
+- `camera`, `frame` (kích thước khung, số feeder — dùng sinh model 3D), `speed_factor`
+
+Hồ sơ **SimLab** luôn có, sinh lại từ layout đang mở mỗi lần chạy app. Trang **Hồ sơ máy** (chỉ
+Kỹ sư): Tạo mới (từ mẫu máy 2 nozzle Marlin), Nhân bản, sửa YAML rồi **Lưu** (kiểm tra hợp lệ, bản cũ
+sao lưu vào `profiles\backups`, giữ 20 bản), Xóa (không xóa được SimLab và hồ sơ đang dùng), Nhập /
+Xuất YAML, **Dùng hồ sơ này**. Ô **Máy:** ở đầu cửa sổ chọn nhanh hồ sơ (chỉ Kỹ sư). Đổi hồ sơ: hỏi
+xác nhận, từ chối khi máy đang chạy/đang lỗi, tắt van, ngắt kết nối an toàn rồi dựng lại driver và
+cấu hình (`MachineController.reconfigure`). App khởi động theo hồ sơ dùng lần cuối. Nếu hồ sơ mới
+có bộ trục khác, bảng trục trên giao diện cập nhật sau khi khởi động lại app.
 
 ## 3. Trang Máy
 

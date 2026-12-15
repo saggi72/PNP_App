@@ -127,6 +127,39 @@ class MachineController:
         """Disconnect from the machine; runs in the worker thread."""
         return self._submit(self._do_disconnect)
 
+    @property
+    def driver(self) -> MotionDriver:
+        """The motion driver in use."""
+        return self._driver
+
+    @property
+    def config(self) -> MachineConfig:
+        """The machine configuration in use."""
+        return self._cfg
+
+    def reconfigure(self, driver: MotionDriver, cfg: MachineConfig) -> Future[None]:
+        """Swap driver and configuration (new machine profile); runs in the worker thread.
+
+        Allowed only while disconnected, connected or idle: outputs are switched
+        off and the old driver is disconnected safely before the swap.
+        """
+        return self._submit(lambda: self._do_reconfigure(driver, cfg))
+
+    def _do_reconfigure(self, driver: MotionDriver, cfg: MachineConfig) -> None:
+        state = self._sm.state
+        if state not in (MachineState.DISCONNECTED, MachineState.CONNECTED, MachineState.IDLE):
+            raise PnpError(ErrorCode.INVALID_STATE, f"reconfigure from {state}")
+        self._cancel_reconnect()
+        if state is not MachineState.DISCONNECTED:
+            self._turn_off_outputs()
+            try:
+                self._driver.disconnect()
+            except PnpError:
+                logger.warning("old driver did not disconnect cleanly", exc_info=True)
+            self._sm.transition(MachineState.DISCONNECTED)
+        self._driver = driver
+        self._cfg = cfg
+
     def home(self) -> Future[None]:
         """Run the homing sequence; runs in the worker thread."""
         return self._submit(self._do_home)

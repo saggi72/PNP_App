@@ -95,3 +95,10 @@
 - **Nhật ký vận hành theo ca** (`pnp_app.shift_log`): ô tên người vận hành ở đầu cửa sổ; mỗi job
   ghi vào `shift_log.csv` (thời điểm, người, vai trò, số linh kiện, thời gian, CPH, lỗi, kết quả);
   trang Báo cáo hiển thị và xuất CSV.
+- **Hồ sơ máy** (`pnp_studio.config.profile`, `profile_store`): mô tả máy PnP thật (driver sim/gcode,
+  serial, firmware marlin/duet/grbl, trục, soft limit, safe-Z, nozzle + offset, van/cảm biến dạng
+  lệnh G-code, camera, khung/feeder, tốc độ) → `to_machine_config()`; lưu từng file trong
+  `profiles\`, sao lưu + migration như store cấu hình; tên file an toàn trên Windows (tránh
+  `aux/con/nul/com1…`). Hồ sơ SimLab sinh từ layout. Trang **Hồ sơ máy** (Kỹ sư) + ô chọn hồ sơ ở
+  đầu cửa sổ; `MachineController.reconfigure` tắt van, ngắt kết nối rồi đổi driver/cấu hình; nhớ
+  hồ sơ cuối. Bảng lệnh firmware `pnp_studio.hal.dialects`.

@@ -21,6 +21,7 @@ class UiPrefs:
     dark_theme: bool = False
     large_font: bool = False
     operator_name: str = ""
+    active_profile: str = ""
     maintenance_warn_ratio: float = DEFAULT_MAINTENANCE_WARN_RATIO
 
     @property
@@ -43,7 +44,7 @@ def _coerce(name: str, value: Any, default: Any) -> Any:
         except (TypeError, ValueError):
             return default
         return ratio if 0.0 <= ratio <= 1.0 else default
-    return str(value).strip()[:40] if name == "operator_name" else str(value)
+    return str(value).strip()[:40] if name == "operator_name" else str(value).strip()
 
 
 def load_prefs(path: Path | None = None) -> UiPrefs:
