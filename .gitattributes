@@ -1,0 +1,8 @@
+* text=auto
+
+*.glb binary
+*.stl binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.ico binary
