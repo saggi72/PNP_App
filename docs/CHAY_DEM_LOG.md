@@ -36,3 +36,33 @@ Kế hoạch: [KE_HOACH_CHAY_DEM.md](KE_HOACH_CHAY_DEM.md). Chạy liên tục, 
 - Commit các thay đổi còn lại của phiên trước (3D, mô hình, app thống nhất, giao diện).
 - Chạy `/security-review` trước phát hành.
 - Các tính năng lớn: job từ CAD/BOM, feeder kiểm tra băng, biểu đồ năng suất nâng cao.
+
+---
+
+# Log chạy đêm — 2026-12-15 (P3 trình bày, P4 quy trình vận hành)
+
+| Task | Nội dung | Kết quả | Commit |
+|---|---|---|---|
+| P3.1 | Thanh bên nhóm theo vai trò + icon ký hiệu | ĐẠT | `aa7d82b` |
+| P3.2 | Chip trạng thái máy lớn + khối vị trí trục ở đầu cửa sổ | ĐẠT | `40c0e7b` |
+| P3.3 | Màn cảm ứng 48 px + tùy chọn Chữ lớn (lưu `ui_prefs.yaml`) | ĐẠT | `422d1fd` |
+| P3.4 | Chế độ tối + công tắc, màu trạng thái theo theme, test tương phản | ĐẠT | `edd7cbd` |
+| P3.5 | Hộp lỗi "Xem hướng dẫn" + lịch sử lỗi | ĐẠT | `e95fa22` |
+| P4.1 | Wizard Chuẩn bị chạy, khóa nút Bắt đầu, Kỹ sư bỏ qua có xác nhận | ĐẠT | `35da690` |
+| P4.2 | Nhắc bảo trì trên Bảng điều khiển (ngưỡng 10 %) | ĐẠT | `1bda612` |
+| P4.3 | Nhật ký vận hành theo ca + xuất CSV ở Báo cáo | ĐẠT | `ebb0239` |
+
+Ghi chú:
+
+- **P3.1:** tiêu đề nhóm vẽ bằng delegate (không thêm dòng) để giữ quy ước "dòng i = trang i"; số mục
+  vẫn 11 ở P3, thành 12 khi thêm "Chuẩn bị chạy" (P4.1, test cập nhật).
+- **P3.3:** phát hiện lỗi có sẵn — timer debounce dựng lại 3D của SimLab có thể bắn khi cửa sổ đang
+  hủy (RuntimeError "wrapped C/C++ object … deleted"), lộ ra khi đổi font; đã chặn trong
+  `SimLabPage._rebuild_view3d`.
+- **P3.4:** đổi `STATE_COLORS` cam `#fb8c00` → `#e65100`, xám `#888888` → `#6b7280` để chữ trắng trên
+  chip đạt ≥ 3:1.
+- **P4.2:** dữ liệu bảo trì cũ không có chu kỳ → thêm lịch riêng `maintenance_schedule.yaml`, đối chiếu
+  tên việc với cột Hành động của nhật ký.
+- **P4.1:** test bấm Home phải thay `confirm` (hộp thoại modal chặn test offscreen).
+- Thời gian chạy test tăng (~5 phút) do nhiều test dựng `UnifiedWindow` (VTK).
+

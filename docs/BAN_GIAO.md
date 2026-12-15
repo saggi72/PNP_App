@@ -3,7 +3,7 @@
 Tài liệu bàn giao cho dev: mô tả kiến trúc, API từng gói, hợp đồng dữ liệu, luồng chính,
 điểm mở rộng và các bẫy kỹ thuật. Đọc kèm mã nguồn; mọi đường dẫn tính từ gốc repo.
 
-Cập nhật: 2026-12-14 · 447 test đạt · 0 cảnh báo · ruff sạch · mypy sạch (109 file).
+Cập nhật: 2026-12-15 · 541 test đạt (1 skip) · ruff sạch · mypy sạch (118 file).
 
 ---
 
@@ -49,6 +49,29 @@ python -m pnp_app [--layout PATH]     # mặc định simlab_layouts/co_ban_2_no
 ```
 
 `main(argv)` → `Layout.load(path)` → `QApplication` → `UnifiedWindow(layout)` → `app.exec()`.
+
+### 2.1b Module vận hành (P3/P4, 2026-12-15)
+
+Lớp thuần (không Qt, mypy strict) — test trong `tests/app/`:
+
+| Module | Nội dung |
+|---|---|
+| `pnp_app/prefs.py` | `UiPrefs` (dark_theme, large_font, operator_name, maintenance_warn_ratio) ↔ `ui_prefs.yaml` |
+| `pnp_app/error_history.py` | `ErrorHistory` (200 lỗi gần nhất, `error_history.yaml`), `ErrorRecord` |
+| `pnp_app/readiness.py` | `evaluate(ReadinessInputs) -> Readiness`: 6 bước Kết nối/Home/Feeder/Hiệu chuẩn/Job/Sẵn sàng |
+| `pnp_app/maintenance_schedule.py` | `MaintenanceTask`, `task_status`, `reminder_text`; lịch ở `maintenance_schedule.yaml` |
+| `pnp_app/shift_log.py` | `JobRecord`, `make_record`, `append_record`/`load_records` (`shift_log.csv`), `export_csv` |
+
+UI (`pnp_app/ui/`): `sidebar.py` (`GroupedSidebar`, `SIDEBAR_GROUPS`, tiêu đề nhóm vẽ bằng delegate —
+mỗi dòng vẫn là một trang), `touch.py` (`make_touch_friendly`, 48 px), `prep_page.py` (`PrepPage`,
+phát `readiness_changed` → `RunPage.set_checks` khóa nút Bắt đầu; `set_allow_override` cho Kỹ sư),
+`help_page.py` (mục lỗi có anchor theo mã, `show_error(code)`, lịch sử lỗi).
+Theme: `pnp_studio/ui/theme.py` có `Palette`, `LIGHT`, `DARK`, `build_stylesheet(palette, font_scale)`,
+`apply_theme(app, palette, font_scale)` (đặt cả QPalette), `current_palette()`; màu chữ trạng thái theo
+theme qua `pnp_app.ui.labels.text_color(kind, theme)`.
+
+Bẫy: test app tự đặt `PNP_STUDIO_HOME` về thư mục tạm (`tests/app/conftest.py`, autouse) và trả theme
+về sáng sau mỗi test — đừng bỏ fixture này, nếu không test sẽ ghi vào `%APPDATA%` thật.
 
 ### 2.2 `hal/simlab_driver.py` — `SimLabMotionDriver`
 

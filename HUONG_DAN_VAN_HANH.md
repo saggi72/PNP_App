@@ -34,10 +34,18 @@ Các lần sau mở thẳng giao diện.
 └─────────────────────────────────────────────────────────────┘
 ```
 
-- **Thanh bên 10 mục**: Bảng điều khiển, Máy, Hiệu chuẩn, Thư viện, Feeder, Job, Chạy,
-  Bảo trì, Báo cáo, Trợ giúp. Mục chưa làm hiện trang "Sắp có".
-- **Thanh trạng thái**: chữ trạng thái đổi màu — xám (chưa kết nối), xanh dương (đã kết nối),
-  cam (đang home/tạm dừng), xanh lá (sẵn sàng/đang chạy), đỏ (lỗi), đỏ đậm (dừng khẩn cấp).
+- **Thanh bên theo nhóm**: *Vận hành* (Bảng điều khiển, Chuẩn bị chạy, Job, Chạy), *Chuẩn bị*
+  (Feeder, Hiệu chuẩn, Thư viện), *Bảo trì & báo cáo*, *Kỹ thuật* (Máy, SimLab), *Trợ giúp*.
+  Chế độ Vận hành chỉ thấy các nhóm có trang được phép.
+- **Đầu cửa sổ**: E-STOP, chip trạng thái máy lớn (màu theo trạng thái), khối tọa độ các trục,
+  ô **Người vận hành**, nút **A+ Chữ lớn**, nút **☾ Tối / ☀ Sáng**, nút chế độ Kỹ sư.
+- **Trước khi chạy**: mở **Chuẩn bị chạy**, làm hết 6 bước tới khi đều ✔ — nếu chưa, nút
+  **Bắt đầu** ở trang Chạy bị khóa.
+- **Khi có lỗi**: hộp lỗi có nút **Xem hướng dẫn**; mọi lỗi lưu trong *Lịch sử lỗi* (Trợ giúp,
+  hoặc nút trên Bảng điều khiển).
+- **Bảo trì**: dải cam trên Bảng điều khiển báo việc bảo trì đến hạn/sắp đến hạn; bấm để mở trang
+  Bảo trì, làm xong thì ghi vào nhật ký với tên việc (ví dụ "Vệ sinh nozzle").
+- **Nhật ký ca**: nhập tên ở ô Người vận hành; mỗi job được ghi lại, xem/xuất CSV ở trang Báo cáo.
 - **E-STOP**: bấm bất cứ lúc nào để dừng khẩn cấp.
 
 ---
