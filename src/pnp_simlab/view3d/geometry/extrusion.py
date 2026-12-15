@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pyvista as pv
@@ -70,4 +71,4 @@ def extrusion_bar(params: ExtrusionParams) -> pv.PolyData:
     points = np.array([(0.0, y, z) for y, z in section])
     faces = np.array([len(points), *range(len(points))])
     polygon = pv.PolyData(points, faces)
-    return polygon.extrude((params.length_mm, 0.0, 0.0), capping=True)
+    return cast(pv.PolyData, polygon.extrude((params.length_mm, 0.0, 0.0), capping=True))

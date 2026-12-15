@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 import pyvista as pv
 
@@ -55,4 +55,4 @@ def nozzle_tip(params: NozzleParams) -> pv.PolyData:
         resolution=24,
         capping=True,
     )
-    return body.merge(tip)
+    return cast(pv.PolyData, body.merge(tip))

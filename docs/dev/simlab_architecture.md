@@ -9,17 +9,19 @@ SimLab phục vụ test tích hợp đầu-cuối và thử giao diện app.
 ## 2. Lớp và chiều import
 
 ```
-ui → scenario, servers, emulators, render, engine, model
-scenario → servers, emulators, render, engine, model
-servers → emulators, render, engine
-emulators → engine, model
-render → engine, model
+ui → servers, emulators, engine, model, view3d, pnp_studio.config
+scenario → servers, emulators, engine, model, pnp_studio.core, pnp_studio.hal,
+           pnp_studio.services, pnp_studio.transport
+servers → emulators, engine, model
+emulators → render, engine, model
+render → view3d, engine, model
+view3d → engine, model
 engine → model
 model → pnp_studio.config, pnp_studio.core (CHỈ hai gói này của app)
 ```
 
 - App (`pnp_studio`) KHÔNG BAO GIỜ import `pnp_simlab`.
-- Ngoài `ui`, không lớp nào import PyQt6.
+- Ngoài `ui`, không lớp nào import PyQt6; `view3d` chỉ dùng numpy/pyvista, không Qt.
 - Mọi số ngẫu nhiên lấy từ một `numpy.random.Generator` tạo từ seed → cùng seed cùng kết quả.
 - Đơn vị: mm, mm/s, mm/s², độ, giây mô phỏng, kPa, µm/pixel.
 
@@ -31,17 +33,20 @@ src/pnp_simlab/
 ├── __main__.py              # gui | serve | run-scenario
 ├── model/                   # components, layout, validation, config_bridge
 ├── engine/                  # clock, kinematics, world, pickplace, faults, events
-├── render/                  # camera_render, shapes
+├── render/                  # camera_render, camera_render3d, shapes
 ├── emulators/               # gcode_firmware, feeder_bus, camera_service
 ├── servers/                 # line_server, http_server
 ├── scenario/                # scenario, runner, report
+├── view3d/                  # scene, builder, animator, collision, materials, assets,
+│                            #   recorder, geometry/
 └── ui/                      # main_window, palette, canvas, items, property_editor,
                              #   run_panel, trace_view, fault_panel, camera_view,
-                             #   plots, results_view
+                             #   plots, results_view, view3d_widget
 simlab_layouts/              # co_ban_2_nozzle.yaml, day_du_20_feeder.yaml
 scenarios/                   # smoke.yaml, feeder_jam.yaml, disconnect.yaml
+assets/models/               # mô hình CAD thật (STL/OBJ/PLY/GLB/VRML) + README quy ước
 tests/
-├── sim/                     # test của SimLab
+├── sim/                     # test của SimLab; view3d/ cho tab 3D
 └── integration/             # app ↔ SimLab
 ```
 
@@ -76,6 +81,8 @@ tests/
 - `GET /debug/state` → JSON sự thật: vị trí, actuator, linh kiện trên nozzle, feeder,
   các lần đặt. CHỈ dùng cho test, app không được dùng.
 - `POST /control/<load|start|pause|step|reset|speed|seed|fault>` với JSON.
+- Layout chọn `camera_render: "3d"` → frame render từ cảnh 3D (pyvista) thay cho OpenCV;
+  hợp đồng HTTP giữ nguyên.
 
 ## 5. Luồng dữ liệu
 
@@ -117,12 +124,42 @@ HttpServer ──► CameraService ──► CameraRenderer ──► PNG       
 - `CanvasScene`/`CanvasView`: QGraphicsView đơn vị mm, lưới, thước, zoom/pan, bám lưới,
   QUndoStack cho thêm/di chuyển/sửa thuộc tính.
 - `RunPanel`: bật/tắt server, chạy/tạm dừng/từng bước/reset, tốc độ, seed, cổng.
+- `View3DWidget` (tab **3D** cạnh **Mặt bằng 2D**): pyvista/VTK dựng máy từ layout qua
+  `view3d.builder`, `Animator` đồng bộ engine mỗi khung hình, góc nhìn chuẩn, ẩn/hiện lớp,
+  vỏ trong suốt, mặt cắt, đo khoảng cách, vệt đường đi, chụp ảnh/quay video, fps + LOD
+  tự động. Chọn linh kiện ở mặt bằng 2D → tô sáng ở 3D.
 - Trace nhận callback từ server qua Qt signal (an toàn luồng).
 
 ## 8. Test
 
-- `tests/sim/`: model, engine, emulators, servers, render, ui (pytest-qt), scenario.
+- `tests/sim/`: model, engine, emulators, servers, render, ui (pytest-qt), scenario,
+  view3d (scene, builder, animator, collision, materials, assets, recorder, geometry,
+  camera render 3D, tab 3D).
 - `tests/integration/test_app_with_simlab.py`: bật SimLab headless trong luồng, tạo
   `GcodeMotionDriver` của app với cổng socket, chạy `MachineController` connect → home →
   move_to, so với `/debug/state`; kiểm tra tự kết nối lại khi SimLab tắt rồi bật lại.
 - Chạy: `python -m pytest tests/sim tests/integration -q`.
+
+## 9. View 3D
+
+- `scene.SceneGraph`: node có tên, ma trận cục bộ 4×4 (mm, Z hướng lên), lớp hiển thị
+  (`Layer`) và danh sách `(mesh, vật liệu)`. Ma trận thế giới = tích từ gốc xuống.
+- Chuỗi động học: `base → gantry_y → beam_x → carriage_x → head → z1 → rotate_a →
+  nozzle_tip_1 → component_1` (nhánh tương tự cho nozzle 2). Chữ nozzle là A, B, C, D
+  cho chỉ số 0..3.
+- `builder.build_scene(layout)`: mỗi linh kiện thành một node theo id; hình học sinh
+  tự động từ `geometry/` hoặc nạp mô hình CAD thật qua `assets.ModelCache`
+  (STL/OBJ/PLY/GLB/VRML; cache theo đường dẫn + thời gian sửa; cảnh báo khi bounding
+  box lệch quá 5 % so với layout).
+- `animator.Animator`: chỉ đọc engine — nội suy vị trí trục giữa các snapshot, cập nhật
+  ma trận node; không dựng lại mesh mỗi khung hình; linh kiện đã đặt gộp một mesh mỗi
+  vật liệu.
+- `collision.CollisionChecker`: hộp bao đầu máy (nozzle, linh kiện trên nozzle, camera)
+  so với vật cố định; `sweep` lấy mẫu đường XY trước khi di chuyển; `report_collision`
+  ghi sự kiện `collision` vào `EventLog`.
+- `materials`: bảng PBR (màu, metallic, roughness, opacity) → tham số `add_mesh(pbr=True)`.
+- `recorder`: chụp PNG, chuỗi PNG, ghép MP4 bằng ffmpeg nếu có trong PATH.
+- `ui.view3d_widget`: nơi DUY NHẤT import PyQt6 + pyvistaqt cho tab 3D; `view3d` không
+  import Qt.
+
+Hướng dẫn dùng tab 3D: [docs/user/simlab_3d.md](../user/simlab_3d.md).

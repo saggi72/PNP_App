@@ -29,6 +29,13 @@ sim = [
     "pyvista",
     "pyvistaqt",
 ]
+models = [
+    "trimesh",
+    "shapely",
+    "mapbox-earcut",
+    "manifold3d",
+    "matplotlib",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -50,7 +57,7 @@ python_version = "3.12"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["pnp_studio.ui.*", "pnp_simlab.ui.*", "PyQt6.*"]
+module = ["pnp_studio.ui.*", "pnp_simlab.ui.*", "pnp_app.ui.*", "PyQt6.*"]
 ignore_missing_imports = true
 disallow_untyped_calls = false
 # PyQt6 stubs are strict about signal arguments, parent types and event

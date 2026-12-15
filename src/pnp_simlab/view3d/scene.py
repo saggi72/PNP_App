@@ -96,6 +96,7 @@ class SceneNode:
     local_matrix: np.ndarray = field(default_factory=lambda: np.eye(4))
     layer: Layer = Layer.FRAME
     meshes: list[tuple[Any, str]] = field(default_factory=list)
+    detail_meshes: list[tuple[Any, str]] = field(default_factory=list)
     children: list[str] = field(default_factory=list)
     visible: bool = True
 
@@ -132,6 +133,10 @@ class SceneGraph:
     def add_mesh(self, node_name: str, mesh: Any, material: str) -> None:
         """Attach a mesh with a material name to a node."""
         self.node(node_name).meshes.append((mesh, material))
+
+    def add_detail_mesh(self, node_name: str, mesh: Any, material: str) -> None:
+        """Attach a mesh that is only shown at the highest level of detail."""
+        self.node(node_name).detail_meshes.append((mesh, material))
 
     def set_local_matrix(self, name: str, matrix: np.ndarray) -> None:
         """Replace the local matrix of a node."""
@@ -172,10 +177,15 @@ class SceneGraph:
 
 
 NOZZLE_LETTERS = ("A", "B", "C", "D")
+PLACED_NODE = "placed_parts"
 
 
 def kinematic_chain(nozzle_count: int) -> list[str]:
-    """Node names of the kinematic chain, parent before child."""
+    """Node names of the kinematic chain, parent before child.
+
+    Every nozzle hangs from the head: ``head -> z1 -> rotate_a ->
+    nozzle_tip_1 -> component_1`` and the same branch for the next nozzle.
+    """
     names = ["base", "gantry_y", "beam_x", "carriage_x", "head"]
     for index in range(nozzle_count):
         letter = NOZZLE_LETTERS[index]
@@ -200,10 +210,24 @@ def add_kinematic_chain(graph: SceneGraph, nozzle_count: int) -> list[str]:
         "carriage_x": Layer.MOTION,
         "head": Layer.HEAD,
     }
-    parent: str | None = None
-    for name in names:
+    if "base" not in graph:
+        graph.add_node("base", layer=layers["base"])
+    parent = "base"
+    for name in ("gantry_y", "beam_x", "carriage_x", "head"):
         if name not in graph:
-            layer = layers.get(name, Layer.HEAD)
-            graph.add_node(name, parent=parent, layer=layer)
+            graph.add_node(name, parent=parent, layer=layers[name])
         parent = name
+    for index in range(nozzle_count):
+        letter = NOZZLE_LETTERS[index]
+        branch = [
+            f"z{index + 1}",
+            f"rotate_{letter.lower()}",
+            f"nozzle_tip_{index + 1}",
+            f"component_{index + 1}",
+        ]
+        branch_parent = "head"
+        for name in branch:
+            if name not in graph:
+                graph.add_node(name, parent=branch_parent, layer=Layer.HEAD)
+            branch_parent = name
     return names

@@ -88,6 +88,41 @@ def test_missing_file_raises(models_dir: Path) -> None:
         cache.load(ModelSource(file="missing.stl"))
 
 
+def test_load_parts_keeps_glb_materials(models_dir: Path) -> None:
+    """GLB từ trimesh giữ tên vật liệu từng node và đọc đúng trục."""
+    trimesh = pytest.importorskip("trimesh")
+    from trimesh.visual.material import PBRMaterial
+
+    scene = trimesh.Scene()
+    for name, material, offset in (
+        ("a", "plastic_black", (0.0, 0.0, 0.0)),
+        ("b", "steel_ground", (20.0, 0.0, 0.0)),
+    ):
+        box = trimesh.creation.box((10.0, 20.0, 10.0))
+        box.apply_translation(offset)
+        box.visual = trimesh.visual.TextureVisuals(
+            material=PBRMaterial(name=material, baseColorFactor=[0.5, 0.5, 0.5, 1.0])
+        )
+        scene.add_geometry(box, node_name=name, geom_name=name)
+    scene.export(models_dir / "parts.glb", file_type="glb")
+
+    cache = ModelCache(models_dir)
+    parts = cache.load_parts(ModelSource(file="parts.glb"))
+    assert [material for _mesh, material in parts] == ["plastic_black", "steel_ground"]
+    # trimesh ghi đúng trục: không xoay thêm, bounds khớp box gốc.
+    assert np.allclose(parts[0][0].bounds, [-5.0, 5.0, -10.0, 10.0, -5.0, 5.0], atol=0.01)
+    assert np.allclose(parts[1][0].bounds, [15.0, 25.0, -10.0, 10.0, -5.0, 5.0], atol=0.01)
+
+
+def test_load_parts_single_mesh_for_stl(models_dir: Path) -> None:
+    """STL trả một phần duy nhất, không có tên vật liệu."""
+    _save_box(models_dir / "box.stl")
+    cache = ModelCache(models_dir)
+    parts = cache.load_parts(ModelSource(file="box.stl"))
+    assert len(parts) == 1
+    assert parts[0][1] is None
+
+
 def test_bounds_warning(models_dir: Path) -> None:
     _save_box(models_dir / "box.stl")
     cache = ModelCache(models_dir)

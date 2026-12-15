@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pyvista as pv
@@ -71,7 +72,7 @@ def camera_module(params: CameraParams) -> pv.PolyData:
         resolution=24,
         capping=True,
     )
-    mesh = body.merge(lens)
+    mesh = cast(pv.PolyData, body.merge(lens))
     if params.ring_light:
         ring_radius = params.lens_diameter_mm / 2.0 + 2.0
         ring = _annulus(
@@ -80,5 +81,5 @@ def camera_module(params: CameraParams) -> pv.PolyData:
             params.ring_light_minor_mm * 2.0,
         )
         ring.points[:, 2] -= params.lens_length_mm / 2.0 + params.ring_light_minor_mm
-        mesh = mesh.merge(ring)
+        mesh = cast(pv.PolyData, mesh.merge(ring))
     return mesh

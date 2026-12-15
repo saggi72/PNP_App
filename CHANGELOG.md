@@ -18,4 +18,39 @@
   thời gian chuyển động tính gia tốc, E-STOP giữ nguyên vị trí, home mất thời gian thật.
 - Bảng **Giả lập** trên trang Máy (driver sim): giả lập mất kết nối, timeout, home thất bại,
   hút không đạt (E301), chỉnh tốc độ mô phỏng và nhật ký sự kiện.
-- Tài liệu: README, kiến trúc, hướng dẫn nhanh, hướng dẫn vận hành.
+- SimLab: bàn giả lập phần cứng `pnp_simlab` — kéo thả linh kiện trên mặt bằng 2D (mm),
+  kiểm tra hợp lệ layout, server motion TCP 5555 / feeder 5556 / HTTP camera 8765,
+  engine mô phỏng (đồng hồ, động học, nhặt/đặt, 18 lỗi), trace, đồ thị, kết quả,
+  kịch bản tự động `run-scenario` kèm báo cáo Markdown/JSON.
+- SimLab 3D: tab 3D dựng máy từ layout (pyvista/VTK) — đồng bộ engine, góc nhìn chuẩn,
+  ẩn/hiện lớp, vỏ trong suốt, mặt cắt, đo khoảng cách, vệt đường đi, chụp ảnh/quay video,
+  fps + LOD tự động, mô hình CAD thật (STL/OBJ/PLY/GLB/VRML), render camera 3D
+  (`camera_render: "3d"`).
+- Bộ mô hình 3D dựng sẵn `tools/pnp_models`: 69 mô hình GLB/STL cho khung, truyền động,
+  đầu máy, nozzle, camera, feeder, phụ trợ (đợt G0–G7), giao diện PyQt6, kiểm tra tự động,
+  manifest + layout snippet; nối vào SimLab qua `model_source` (giữ vật liệu từng phần),
+  script `attach_to_layout.py`, layout mẫu `co_ban_2_nozzle_glb.yaml` và
+  `co_ban_2_nozzle_full_glb.yaml`.
+- App thống nhất `pnp_app`: một cửa sổ gộp MS PnP Studio và SimLab — thanh bên Studio,
+  trang Máy điều khiển trực tiếp world của SimLab qua `SimLabMotionDriver` (không qua TCP),
+  trang SimLab chứa mặt bằng 2D, view 3D, engine và server; `SimLabPage` tách từ
+  `MainWindow` để nhúng được; `run.bat` mở app thống nhất.
+- Hoàn thiện 9 trang thanh bên (hết "Sắp có"): Bảng điều khiển, Hiệu chuẩn, Thư viện,
+  Feeder, Job (chạy gắp-đặt thật qua controller), Chạy, Bảo trì, Báo cáo (xuất CSV),
+  Trợ giúp; dữ liệu lưu trong `%APPDATA%\MSPnPStudio`; thanh bên đặt chiều rộng tối
+  thiểu để không cắt nhãn.
+- Giao diện thân thiện: theme sáng dùng chung `pnp_studio/ui/theme.py` cho cả ba cửa sổ
+  (nền xám nhạt, khung bo góc, nút chính xanh, E-STOP đỏ); icon + tooltip cho thanh bên
+  và thanh công cụ SimLab; trang Bảng điều khiển thành trang chào mừng có nút **Mở SimLab**.
+- Sửa: canvas 2D fit sau khi show; giới hạn chiều cao dock dưới.
+- Sửa nhấp nháy view 3D: vệt đường đi cập nhật dataset tại chỗ (không xóa/tạo actor mỗi
+  khung), auto-LOD cần 10 khung liên tiếp + chờ 2 giây sau mỗi lần đổi (hết dao động
+  hộp bao ↔ chi tiết, AA bật/tắt), bỏ render khi trạng thái không đổi (máy đứng yên
+  render 1 lần thay vì 50 lần/giây).
+- Chất lượng: mypy sạch toàn bộ `src` (108 file) — bọc `cast` cho các chỗ pyvista trả
+  `Any` (merge/extrude), sửa kiểu `assets.py`, `camera_render3d.py` (window_size list,
+  background_color), `__main__.py`; thêm `pnp_app.ui.*` vào miền miễn trừ mypy của UI
+  (stub PyQt6 dùng `typing.Self`/`arguments`); hết cảnh báo `stepMode=True` deprecated
+  trong `results_view.py` (đổi sang `stepMode="center"`).
+- Tài liệu: README, kiến trúc, hướng dẫn nhanh, hướng dẫn vận hành; SimLab:
+  `docs/user/simlab.md`, `docs/user/simlab_3d.md`, `docs/dev/simlab_architecture.md`.

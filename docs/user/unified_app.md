@@ -1,0 +1,82 @@
+# App thống nhất — MS PnP Studio + SimLab
+
+Một cửa sổ duy nhất: thanh bên điều khiển máy (MS PnP Studio) và bàn giả lập
+SimLab (mặt bằng 2D, view 3D, engine, server) nằm chung. Trang **Máy** điều
+khiển **trực tiếp** world của SimLab — không qua TCP, không cần bật server.
+
+## 1. Chạy
+
+```powershell
+run.bat
+# hoặc
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+# chọn layout khác
+powershell -ExecutionPolicy Bypass -File .\run.ps1 --layout simlab_layouts\co_ban_2_nozzle_glb.yaml
+```
+
+Lần đầu chạy sẽ tạo `.venv` và cài thư viện (vài phút).
+
+## 2. Thanh bên
+
+Giao diện dùng theme sáng thân thiện dùng chung cho cả ba cửa sổ (Studio, SimLab, app
+thống nhất): nền xám nhạt, khung bo góc, nút chính màu xanh, E-STOP đỏ. Mỗi mục thanh
+bên có **icon** và **tooltip** mô tả chức năng.
+
+| Mục | Nội dung |
+|---|---|
+| **Bảng điều khiển** | Trang chào mừng: trạng thái máy, vị trí trục, thời gian mô phỏng, sự kiện gần đây, nút Kết nối/Home/**Mở SimLab**/E-STOP |
+| **Máy** | Kết nối, home, jog, van, áp suất, nhật ký |
+| **SimLab** | Mặt bằng 2D, view 3D, RunPanel, Trace, Lỗi giả lập, Camera, Đồ thị, Kết quả, Kiểm tra |
+| **Hiệu chuẩn** | Bù lệch nozzle 1/2 và camera dưới; lưu vào `%APPDATA%\MSPnPStudio\calibration.yaml`; nút đưa đầu máy tới camera dưới |
+| **Thư viện** | Bảng footprint package (0201…QFP-32), thêm/xóa/sửa, lưu vào `library.yaml` |
+| **Feeder** | Danh sách feeder và thanh gá của layout hiện tại |
+| **Job** | Bảng gắp-đặt (linh kiện, feeder, đích X/Y, xoay); nút Chạy job |
+| **Chạy** | Tiến trình job: thanh phần trăm, nhật ký từng bước, nút Dừng |
+| **Bảo trì** | Bộ đếm mô phỏng (thời gian, linh kiện, lỗi) + nhật ký bảo trì lưu vào `maintenance.yaml` |
+| **Báo cáo** | Kết quả đặt linh kiện của mô phỏng, xuất CSV vào `reports\` |
+| **Trợ giúp** | Phiên bản, phím tắt, luồng cơ bản, danh sách tài liệu |
+
+Dữ liệu người dùng nằm trong `%APPDATA%\MSPnPStudio` (đổi bằng biến môi trường
+`PNP_STUDIO_HOME`).
+
+## 3. Trang Máy
+
+1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
+2. **Home** — đưa mọi trục về 0
+3. **Jog** — chọn bước (0.01 / 0.1 / 1 / 10 mm), bấm `X +`, `Y −`…
+4. **Van và cảm biến** — bật/tắt `pump`, `n1_vac`, `n1_blow`…; áp suất cập nhật mỗi 200 ms
+5. **Nhật ký** — trạng thái máy, IO, lỗi
+
+Luật an toàn giữ nguyên như Studio: chưa home thì jog bị chặn (E201); jog X/Y tự
+nâng Z lên `safe_z_mm` trước; soft limit báo E202; E-STOP chốt trạng thái và tắt
+mọi van.
+
+## 4. Trang SimLab
+
+Giống hệt bàn SimLab cũ: kéo thả linh kiện, sửa thuộc tính, chạy mô phỏng, xem
+3D, tiêm lỗi, chạy kịch bản. Nút **Sinh mô hình 3D** vẫn nằm trên thanh công cụ.
+
+Điểm khác: world được dựng ngay khi mở app và tự tick bằng timer của RunPanel,
+nên jog trên trang Máy làm đầu máy chuyển động ngay trong tab 3D.
+
+## 5. Luồng thử nhanh
+
+1. Trang **Máy** → **Kết nối** → **Home**
+2. Bấm `X +` với bước 1 mm → vị trí X tăng 1.000
+3. Chuyển trang **SimLab** → tab **3D** → đầu máy đã ở vị trí mới
+4. Quay lại **Máy**, bật `n1_vac` → áp suất hiển thị đổi
+5. Bấm **E-STOP** → trạng thái ESTOP, van tắt
+
+## 6. Vẫn chạy riêng được
+
+- Bàn SimLab riêng: `python -m pnp_simlab gui --layout ...`
+- Studio riêng: `python -m pnp_studio`
+
+## 7. Kiến trúc
+
+- `src/pnp_app/hal/simlab_driver.py` — `SimLabMotionDriver` implement `MotionDriver`
+  trên `SimContext`; ánh xạ lỗi world sang mã lỗi Studio (E202, E203, E204, E902).
+- `src/pnp_simlab/ui/simlab_page.py` — bàn SimLab dạng widget nhúng được
+  (`SimLabPage`); `MainWindow` của SimLab chỉ còn là vỏ mỏng.
+- `src/pnp_app/ui/unified_window.py` — cửa sổ thống nhất: thanh bên, `MachinePage`
+  (dùng lại từ Studio), `SimLabPage`, E-STOP, thanh trạng thái.

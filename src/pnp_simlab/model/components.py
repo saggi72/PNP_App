@@ -11,6 +11,21 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 
+class ModelSourceSpec(BaseModel):
+    """A GLB/STL model file that replaces the procedural shape of a component.
+
+    Files live in ``assets/models/`` unless an absolute path is given. The
+    transforms place the model on the component's node: scale, then rotation,
+    then translation, all around the model origin.
+    """
+
+    file: str
+    scale: float = 1.0
+    offset_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    rotation_deg: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    material_override: str | None = None
+
+
 class ComponentBase(BaseModel):
     """Common fields of every draggable component."""
 
@@ -19,6 +34,7 @@ class ComponentBase(BaseModel):
     y_mm: float = 0.0
     footprint_x_mm: float = 0.0
     footprint_y_mm: float = 0.0
+    model_source: Literal["procedural"] | ModelSourceSpec = "procedural"
 
     def bounds(self) -> tuple[float, float, float, float] | None:
         """Return (x0, y0, x1, y1) when the component occupies table space."""

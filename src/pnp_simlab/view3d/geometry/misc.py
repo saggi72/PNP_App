@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import pyvista as pv
 
@@ -143,7 +144,7 @@ def cover_shell(params: CoverParams) -> pv.PolyData:
             bounds=(-half_w, half_w, -half_d, half_d, params.height_mm - t, params.height_mm)
         ),
     ]
-    return walls[0].merge(walls[1:])
+    return cast(pv.PolyData, walls[0].merge(walls[1:]))
 
 
 def estop_button(params: EStopParams) -> pv.PolyData:
@@ -169,4 +170,4 @@ def estop_button(params: EStopParams) -> pv.PolyData:
         resolution=32,
         capping=True,
     )
-    return base.merge(head)
+    return cast(pv.PolyData, base.merge(head))

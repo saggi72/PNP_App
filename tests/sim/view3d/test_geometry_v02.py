@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from pnp_simlab.view3d.geometry.ballscrew import (
+    THREAD_DEPTH_MM,
     BallscrewParams,
     BearingBlockParams,
     CouplingParams,
@@ -13,6 +14,7 @@ from pnp_simlab.view3d.geometry.ballscrew import (
     ballscrew_shaft,
     bearing_block,
     coupling,
+    threaded_shaft,
 )
 from pnp_simlab.view3d.geometry.extrusion import ExtrusionParams, extrusion_bar
 from pnp_simlab.view3d.geometry.motors import MotorParams, stepper_motor
@@ -56,6 +58,18 @@ def test_carriage_block_bounds() -> None:
 def test_ballscrew_shaft_bounds() -> None:
     mesh = ballscrew_shaft(BallscrewParams(length_mm=300.0, diameter_mm=12.0))
     assert_bounds(mesh, (0.0, 300.0, -6.0, 6.0, -6.0, 6.0))
+
+
+def test_threaded_shaft_adds_thread() -> None:
+    params = BallscrewParams(length_mm=300.0, diameter_mm=12.0)
+    plain = ballscrew_shaft(params)
+    threaded = threaded_shaft(params)
+    assert threaded.n_points > plain.n_points
+    half = THREAD_DEPTH_MM / 2.0
+    bounds = np.array(threaded.bounds)
+    expected = np.array((-half, 300.0 + half, -6.0 - half, 6.0 + half, -6.0 - half, 6.0 + half))
+    # The thread tube is a 6-sided polygon, so its bounds stay just inside the ideal radius.
+    assert np.allclose(bounds, expected, atol=0.05), (bounds, expected)
 
 
 def test_ballscrew_nut_bounds() -> None:

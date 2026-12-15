@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 import numpy as np
 import pyvista as pv
@@ -86,4 +86,4 @@ def stepper_motor(params: MotorParams) -> pv.PolyData:
             resolution=24,
             capping=True,
         )
-    return body.merge(shaft)
+    return cast(pv.PolyData, body.merge(shaft))

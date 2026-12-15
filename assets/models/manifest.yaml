@@ -1,0 +1,4530 @@
+models:
+- id: aux/calib_plate
+  ten: Tấm hiệu chuẩn
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/calib_plate.glb
+    glb_hd: aux/calib_plate_hd.glb
+    stl: aux/calib_plate.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -50.0
+    - -50.0
+    - 0.0
+    max:
+    - 50.0
+    - 50.0
+    - 5.0
+  anchors:
+    fiducial_0:
+      pos:
+      - -40.0
+      - -40.0
+      - 5.0
+    fiducial_1:
+      pos:
+      - 40.0
+      - 40.0
+      - 5.0
+  vat_lieu:
+  - aluminum_raw
+  extra_materials: []
+  params:
+    size_mm:
+    - 100.0
+    - 100.0
+    - 5.0
+    fiducial_pitch_mm: 80.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Vị trí fiducial lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 316
+  model_source:
+    file: aux/calib_plate.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/control_box
+  ten: Hộp điện
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/control_box.glb
+    glb_hd: aux/control_box_hd.glb
+    stl: aux/control_box.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -200.0
+    - -150.0
+    - 0.0
+    max:
+    - 200.0
+    - 150.0
+    - 150.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    size_mm:
+    - 400.0
+    - 300.0
+    - 150.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước hộp lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 348
+  model_source:
+    file: aux/control_box.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/drag_chain_link
+  ten: Mắt xích dẫn cáp
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/drag_chain_link.glb
+    glb_hd: aux/drag_chain_link_hd.glb
+    stl: aux/drag_chain_link.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -15.0
+    - -10.0
+    - -10.0
+    max:
+    - 15.0
+    - 10.0
+    - 10.0
+  anchors:
+    prev_pin:
+      pos:
+      - -15.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    next_pin:
+      pos:
+      - 15.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    length_mm: 30.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước mắt xích lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 276
+  model_source:
+    file: aux/drag_chain_link.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/enclosure
+  ten: Vỏ máy
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/enclosure.glb
+    glb_hd: aux/enclosure_hd.glb
+    stl: aux/enclosure.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế
+  truc: Z hướng lên
+  chuyen_dong: none
+  simlab_node: cover
+  bbox_mm:
+    min:
+    - -120.0
+    - -100.0
+    - 0.0
+    max:
+    - 620.0
+    - 540.0
+    - 800.0
+  anchors:
+    work_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - glass_clear
+  extra_materials: []
+  params:
+    height_mm: 800.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Chiều cao vỏ 800 mm và chiều dày tấm mica lấy theo mặc định
+  tam_giac:
+    chuan: 540
+    hd: 720
+  model_source:
+    file: aux/enclosure.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/estop_button
+  ten: Nút dừng khẩn
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/estop_button.glb
+    glb_hd: aux/estop_button_hd.glb
+    stl: aux/estop_button.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -20.0
+    - -20.0
+    - 0.0
+    max:
+    - 20.0
+    - 20.0
+    - 22.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    diameter_mm: 40.0
+    height_mm: 50.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước nút lấy theo mặc định
+  tam_giac:
+    chuan: 252
+    hd: 380
+  model_source:
+    file: aux/estop_button.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/nozzle_changer_6
+  ten: Trạm thay nozzle 6 ô
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/nozzle_changer_6.glb
+    glb_hd: aux/nozzle_changer_6_hd.glb
+    stl: aux/nozzle_changer_6.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -10.0
+    - -20.0
+    - -20.0
+    max:
+    - 130.0
+    - 20.0
+    - 0.0
+  anchors:
+    slot_0:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_1:
+      pos:
+      - 20.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_2:
+      pos:
+      - 40.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_3:
+      pos:
+      - 60.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_4:
+      pos:
+      - 80.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_5:
+      pos:
+      - 100.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    slots: 6
+    slot_pitch_mm: 20.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Bước ô 20 mm lấy theo mặc định, đo lại theo trạm thật
+  tam_giac:
+    chuan: 60
+    hd: 660
+  model_source:
+    file: aux/nozzle_changer_6.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/pressure_sensor
+  ten: Cảm biến áp suất
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/pressure_sensor.glb
+    glb_hd: aux/pressure_sensor_hd.glb
+    stl: aux/pressure_sensor.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -15.0
+    - -15.0
+    - 0.0
+    max:
+    - 15.0
+    - 15.0
+    - 30.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    size_mm:
+    - 30.0
+    - 30.0
+    - 30.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước cảm biến lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 124
+  model_source:
+    file: aux/pressure_sensor.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/reject_bin
+  ten: Thùng phế
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/reject_bin.glb
+    glb_hd: aux/reject_bin_hd.glb
+    stl: aux/reject_bin.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -20.0
+    - -20.0
+    - 0.0
+    max:
+    - 20.0
+    - 20.0
+    - 30.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    size_mm:
+    - 40.0
+    - 40.0
+    - 30.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước thùng lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 124
+  model_source:
+    file: aux/reject_bin.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/solenoid_valve
+  ten: Van điện từ
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/solenoid_valve.glb
+    glb_hd: aux/solenoid_valve_hd.glb
+    stl: aux/solenoid_valve.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -30.0
+    - -15.0
+    - 0.0
+    max:
+    - 30.0
+    - 15.0
+    - 30.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    size_mm:
+    - 60.0
+    - 30.0
+    - 30.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước van lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 188
+  model_source:
+    file: aux/solenoid_valve.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/vacuum_filter
+  ten: Bộ lọc chân không
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/vacuum_filter.glb
+    glb_hd: aux/vacuum_filter_hd.glb
+    stl: aux/vacuum_filter.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -25.0
+    - -25.0
+    - 0.0
+    max:
+    - 25.0
+    - 25.0
+    - 80.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    diameter_mm: 50.0
+    height_mm: 80.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước bộ lọc lấy theo mặc định
+  tam_giac:
+    chuan: 128
+    hd: 124
+  model_source:
+    file: aux/vacuum_filter.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/vacuum_pump
+  ten: Bơm chân không màng DC
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/vacuum_pump.glb
+    glb_hd: aux/vacuum_pump_hd.glb
+    stl: aux/vacuum_pump.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -60.0
+    - -40.0
+    - 0.0
+    max:
+    - 60.0
+    - 40.0
+    - 70.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - plastic_black
+  extra_materials: []
+  params:
+    size_mm:
+    - 120.0
+    - 80.0
+    - 60.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước bơm lấy theo mặc định
+  tam_giac:
+    chuan: 188
+    hd: 316
+  model_source:
+    file: aux/vacuum_pump.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: aux/vacuum_reservoir
+  ten: Bình tích chân không
+  dot: G6
+  nhom: aux
+  files:
+    glb: aux/vacuum_reservoir.glb
+    glb_hd: aux/vacuum_reservoir_hd.glb
+    stl: aux/vacuum_reservoir.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: aux
+  bbox_mm:
+    min:
+    - -50.0
+    - -50.0
+    - 0.0
+    max:
+    - 50.0
+    - 50.0
+    - 150.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    diameter_mm: 100.0
+    height_mm: 150.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước bình lấy theo mặc định
+  tam_giac:
+    chuan: 160
+    hd: 796
+  model_source:
+    file: aux/vacuum_reservoir.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/feeder_bank
+  ten: Thanh gá feeder
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/feeder_bank.glb
+    glb_hd: feeder/feeder_bank_hd.glb
+    stl: feeder/feeder_bank.stl
+  kieu_goc: cuc_bo
+  goc: Tâm chốt slot 0 tại mặt trên
+  truc: Slot tăng theo +X
+  chuyen_dong: none
+  simlab_node: feeder_bank
+  bbox_mm:
+    min:
+    - -10.0
+    - -40.0
+    - -15.0
+    max:
+    - 310.0
+    - 40.0
+    - 0.0
+  anchors:
+    slot_0:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_1:
+      pos:
+      - 15.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_2:
+      pos:
+      - 30.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_3:
+      pos:
+      - 45.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_4:
+      pos:
+      - 60.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_5:
+      pos:
+      - 75.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_6:
+      pos:
+      - 90.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_7:
+      pos:
+      - 105.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_8:
+      pos:
+      - 120.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_9:
+      pos:
+      - 135.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_10:
+      pos:
+      - 150.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_11:
+      pos:
+      - 165.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_12:
+      pos:
+      - 180.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_13:
+      pos:
+      - 195.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_14:
+      pos:
+      - 210.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_15:
+      pos:
+      - 225.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_16:
+      pos:
+      - 240.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_17:
+      pos:
+      - 255.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_18:
+      pos:
+      - 270.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    slot_19:
+      pos:
+      - 285.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    slot_pitch_mm: 15.0
+    slots: 20
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Bề rộng thanh gá và đường kính chốt lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 1420
+  model_source:
+    file: feeder/feeder_bank.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/feeder_elec_12
+  ten: Feeder băng điện 12 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/feeder_elec_12.glb
+    glb_hd: feeder/feeder_elec_12_hd.glb
+    stl: feeder/feeder_elec_12.stl
+  kieu_goc: cuc_bo
+  goc: Tâm túi tại vị trí nhặt, ở mặt trên băng
+  truc: +Y hướng vào trong máy (chiều băng chạy), +Z lên
+  chuyen_dong: feed
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -12.0
+    - -75.0
+    - -38.0
+    max:
+    - 12.0
+    - 80.0
+    - 12.0
+  anchors:
+    pick_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    slot_pin:
+      pos:
+      - 0.0
+      - -40.0
+      - -38.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    reel_axis:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    tape_path:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      points:
+      - - 0.0
+        - -55.0
+        - 0.0
+      - - 0.0
+        - -20.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 40.0
+        - 0.0
+  vat_lieu:
+  - plastic_print
+  - plastic_black
+  - brass
+  - steel_ground
+  extra_materials:
+  - led_green
+  - led_red
+  params:
+    tape_width_mm: 12
+    body_width_mm: 24.0
+    pick_height_mm: 28.0
+    sprocket_hole_mm: 1.5
+    sprocket_pitch_mm: 4.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + EIA-481 cho băng
+  assumptions:
+  - Hình dạng thân feeder là bản nháp tham số, đo lại theo feeder thật
+  - Vị trí nút bấm, LED và connector lấy theo mặc định
+  tam_giac:
+    chuan: 832
+    hd: 976
+  model_source:
+    file: feeder/feeder_elec_12.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/feeder_elec_16
+  ten: Feeder băng điện 16 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/feeder_elec_16.glb
+    glb_hd: feeder/feeder_elec_16_hd.glb
+    stl: feeder/feeder_elec_16.stl
+  kieu_goc: cuc_bo
+  goc: Tâm túi tại vị trí nhặt, ở mặt trên băng
+  truc: +Y hướng vào trong máy (chiều băng chạy), +Z lên
+  chuyen_dong: feed
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -14.0
+    - -75.0
+    - -38.0
+    max:
+    - 14.0
+    - 80.0
+    - 12.0
+  anchors:
+    pick_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    slot_pin:
+      pos:
+      - 0.0
+      - -40.0
+      - -38.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    reel_axis:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    tape_path:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      points:
+      - - 0.0
+        - -55.0
+        - 0.0
+      - - 0.0
+        - -20.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 40.0
+        - 0.0
+  vat_lieu:
+  - plastic_print
+  - plastic_black
+  - brass
+  - steel_ground
+  extra_materials:
+  - led_green
+  - led_red
+  params:
+    tape_width_mm: 16
+    body_width_mm: 28.0
+    pick_height_mm: 28.0
+    sprocket_hole_mm: 1.5
+    sprocket_pitch_mm: 4.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + EIA-481 cho băng
+  assumptions:
+  - Hình dạng thân feeder là bản nháp tham số, đo lại theo feeder thật
+  - Vị trí nút bấm, LED và connector lấy theo mặc định
+  tam_giac:
+    chuan: 832
+    hd: 976
+  model_source:
+    file: feeder/feeder_elec_16.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/feeder_elec_24
+  ten: Feeder băng điện 24 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/feeder_elec_24.glb
+    glb_hd: feeder/feeder_elec_24_hd.glb
+    stl: feeder/feeder_elec_24.stl
+  kieu_goc: cuc_bo
+  goc: Tâm túi tại vị trí nhặt, ở mặt trên băng
+  truc: +Y hướng vào trong máy (chiều băng chạy), +Z lên
+  chuyen_dong: feed
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -18.0
+    - -75.0
+    - -38.0
+    max:
+    - 18.0
+    - 80.0
+    - 12.0
+  anchors:
+    pick_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    slot_pin:
+      pos:
+      - 0.0
+      - -40.0
+      - -38.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    reel_axis:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    tape_path:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      points:
+      - - 0.0
+        - -55.0
+        - 0.0
+      - - 0.0
+        - -20.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 40.0
+        - 0.0
+  vat_lieu:
+  - plastic_print
+  - plastic_black
+  - brass
+  - steel_ground
+  extra_materials:
+  - led_green
+  - led_red
+  params:
+    tape_width_mm: 24
+    body_width_mm: 36.0
+    pick_height_mm: 28.0
+    sprocket_hole_mm: 1.5
+    sprocket_pitch_mm: 4.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + EIA-481 cho băng
+  assumptions:
+  - Hình dạng thân feeder là bản nháp tham số, đo lại theo feeder thật
+  - Vị trí nút bấm, LED và connector lấy theo mặc định
+  tam_giac:
+    chuan: 832
+    hd: 976
+  model_source:
+    file: feeder/feeder_elec_24.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/feeder_elec_8
+  ten: Feeder băng điện 8 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/feeder_elec_8.glb
+    glb_hd: feeder/feeder_elec_8_hd.glb
+    stl: feeder/feeder_elec_8.stl
+  kieu_goc: cuc_bo
+  goc: Tâm túi tại vị trí nhặt, ở mặt trên băng
+  truc: +Y hướng vào trong máy (chiều băng chạy), +Z lên
+  chuyen_dong: feed
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -10.0
+    - -75.0
+    - -38.0
+    max:
+    - 10.0
+    - 80.0
+    - 12.0
+  anchors:
+    pick_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    slot_pin:
+      pos:
+      - 0.0
+      - -40.0
+      - -38.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    reel_axis:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    tape_path:
+      pos:
+      - 0.0
+      - -55.0
+      - 0.0
+      points:
+      - - 0.0
+        - -55.0
+        - 0.0
+      - - 0.0
+        - -20.0
+        - 0.0
+      - - 0.0
+        - 0.0
+        - 0.0
+      - - 0.0
+        - 40.0
+        - 0.0
+  vat_lieu:
+  - plastic_print
+  - plastic_black
+  - brass
+  - steel_ground
+  extra_materials:
+  - led_green
+  - led_red
+  params:
+    tape_width_mm: 8
+    body_width_mm: 20.0
+    pick_height_mm: 28.0
+    sprocket_hole_mm: 1.5
+    sprocket_pitch_mm: 4.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + EIA-481 cho băng
+  assumptions:
+  - Hình dạng thân feeder là bản nháp tham số, đo lại theo feeder thật
+  - Vị trí nút bấm, LED và connector lấy theo mặc định
+  tam_giac:
+    chuan: 832
+    hd: 976
+  model_source:
+    file: feeder/feeder_elec_8.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/reel_7in_12
+  ten: Cuộn nhựa 7 inch băng 12 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/reel_7in_12.glb
+    glb_hd: feeder/reel_7in_12_hd.glb
+    stl: feeder/reel_7in_12.stl
+  kieu_goc: cuc_bo
+  goc: Tâm cuộn
+  truc: Trục quay +X
+  chuyen_dong: reel
+  simlab_node: feeder_reel
+  bbox_mm:
+    min:
+    - -8.2
+    - -89.0
+    - -89.0
+    max:
+    - 8.2
+    - 89.0
+    - 89.0
+  anchors:
+    reel_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    hub_hole:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    tape_width_mm: 12
+    diameter_mm: 178.0
+    hub_hole_mm: 13.0
+  nguon_kich_thuoc: Cuộn 7 inch tiêu chuẩn (Ø178, lỗ trục Ø13)
+  assumptions:
+  - Đường kính băng quấn lấy theo mặc định
+  tam_giac:
+    chuan: 1920
+    hd: 2280
+  model_source:
+    file: feeder/reel_7in_12.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/reel_7in_16
+  ten: Cuộn nhựa 7 inch băng 16 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/reel_7in_16.glb
+    glb_hd: feeder/reel_7in_16_hd.glb
+    stl: feeder/reel_7in_16.stl
+  kieu_goc: cuc_bo
+  goc: Tâm cuộn
+  truc: Trục quay +X
+  chuyen_dong: reel
+  simlab_node: feeder_reel
+  bbox_mm:
+    min:
+    - -10.2
+    - -89.0
+    - -89.0
+    max:
+    - 10.2
+    - 89.0
+    - 89.0
+  anchors:
+    reel_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    hub_hole:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    tape_width_mm: 16
+    diameter_mm: 178.0
+    hub_hole_mm: 13.0
+  nguon_kich_thuoc: Cuộn 7 inch tiêu chuẩn (Ø178, lỗ trục Ø13)
+  assumptions:
+  - Đường kính băng quấn lấy theo mặc định
+  tam_giac:
+    chuan: 1920
+    hd: 2280
+  model_source:
+    file: feeder/reel_7in_16.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/reel_7in_8
+  ten: Cuộn nhựa 7 inch băng 8 mm
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/reel_7in_8.glb
+    glb_hd: feeder/reel_7in_8_hd.glb
+    stl: feeder/reel_7in_8.stl
+  kieu_goc: cuc_bo
+  goc: Tâm cuộn
+  truc: Trục quay +X
+  chuyen_dong: reel
+  simlab_node: feeder_reel
+  bbox_mm:
+    min:
+    - -6.2
+    - -89.0
+    - -89.0
+    max:
+    - 6.2
+    - 89.0
+    - 89.0
+  anchors:
+    reel_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    hub_hole:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    tape_width_mm: 8
+    diameter_mm: 178.0
+    hub_hole_mm: 13.0
+  nguon_kich_thuoc: Cuộn 7 inch tiêu chuẩn (Ø178, lỗ trục Ø13)
+  assumptions:
+  - Đường kính băng quấn lấy theo mặc định
+  tam_giac:
+    chuan: 1920
+    hd: 2280
+  model_source:
+    file: feeder/reel_7in_8.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/reel_rack
+  ten: Giá treo cuộn
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/reel_rack.glb
+    glb_hd: feeder/reel_rack_hd.glb
+    stl: feeder/reel_rack.stl
+  kieu_goc: cuc_bo
+  goc: Tâm trục treo slot 0
+  truc: Slot tăng theo +X
+  chuyen_dong: none
+  simlab_node: feeder_rack
+  bbox_mm:
+    min:
+    - -150.0
+    - -60.0
+    - -200.0
+    max:
+    - 325.0
+    - 60.0
+    - 0.0
+  anchors:
+    spindle_0:
+      pos:
+      - 0.0
+      - 0.0
+      - -60.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    base_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -200.0
+  vat_lieu:
+  - plastic_print
+  - steel_ground
+  extra_materials: []
+  params:
+    slot_pitch_mm: 15.0
+    slots: 20
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Chiều cao giá và vị trí trục treo lấy theo mặc định
+  tam_giac:
+    chuan: 1460
+    hd: 1460
+  model_source:
+    file: feeder/reel_rack.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/strip_feeder
+  ten: Feeder dải
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/strip_feeder.glb
+    glb_hd: feeder/strip_feeder_hd.glb
+    stl: feeder/strip_feeder.stl
+  kieu_goc: cuc_bo
+  goc: Điểm nhặt làn 0, túi 0
+  truc: +Y hướng vào trong máy, +Z lên
+  chuyen_dong: none
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -34.0
+    - -75.0
+    - -20.0
+    max:
+    - 34.0
+    - 75.0
+    - 0.0
+  anchors:
+    pick_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    lane_pitch:
+      pos:
+      - 12.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_print
+  extra_materials: []
+  params:
+    lanes: 4
+    body_width_mm: 68.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Bước làn 12 mm và kích thước túi lấy theo mặc định
+  tam_giac:
+    chuan: 60
+    hd: 1982
+  model_source:
+    file: feeder/strip_feeder.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/tray_holder
+  ten: Gá giữ khay JEDEC
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/tray_holder.glb
+    glb_hd: feeder/tray_holder_hd.glb
+    stl: feeder/tray_holder.stl
+  kieu_goc: cuc_bo
+  goc: Góc trước-trái vị trí khay, tại mặt trên khay
+  truc: +X sang phải, +Y vào trong, +Z lên
+  chuyen_dong: none
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - -10.000003
+    - -10.0
+    - -27.62
+    max:
+    - 332.600003
+    - 145.9
+    - -5.62
+  anchors:
+    tray_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - -7.62
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    tray_mm:
+    - 322.6
+    - 135.9
+    - 7.62
+  nguon_kich_thuoc: Khay JEDEC tiêu chuẩn + gá theo mặc định
+  assumptions:
+  - Chiều dày gá và lip giữ lấy theo mặc định
+  tam_giac:
+    chuan: 300
+    hd: 300
+  model_source:
+    file: feeder/tray_holder.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: feeder/tray_jedec
+  ten: Khay JEDEC
+  dot: G5
+  nhom: feeder
+  files:
+    glb: feeder/tray_jedec.glb
+    glb_hd: feeder/tray_jedec_hd.glb
+    stl: feeder/tray_jedec.stl
+  kieu_goc: cuc_bo
+  goc: Góc trước-trái mặt trên
+  truc: +X sang phải, +Y vào trong, +Z lên
+  chuyen_dong: none
+  simlab_node: feeder
+  bbox_mm:
+    min:
+    - 0.0
+    - 0.0
+    - -7.62
+    max:
+    - 322.6
+    - 135.9
+    - 0.0
+  anchors:
+    pocket_0_0:
+      pos:
+      - 46.085714
+      - 27.18
+      - 0.0
+    pitch_x:
+      pos:
+      - 46.085714
+      - 0.0
+      - 0.0
+    pitch_y:
+      pos:
+      - 0.0
+      - 27.18
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    width_mm: 322.6
+    depth_mm: 135.9
+    height_mm: 7.62
+    rows: 4
+    cols: 6
+  nguon_kich_thuoc: Khay JEDEC tiêu chuẩn 322.6 x 135.9 x 7.62 mm
+  assumptions:
+  - Số ô và bước ô lấy theo config, đo lại theo khay thật
+  tam_giac:
+    chuan: 60
+    hd: 1596
+  model_source:
+    file: feeder/tray_jedec.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: fixture/pcb_clamp_table
+  ten: Bàn kẹp PCB
+  dot: G6
+  nhom: fixture
+  files:
+    glb: fixture/pcb_clamp_table.glb
+    glb_hd: fixture/pcb_clamp_table_hd.glb
+    stl: fixture/pcb_clamp_table.stl
+  kieu_goc: cuc_bo
+  goc: Góc trước-trái vị trí board, tại mặt trên board
+  truc: +X sang phải, +Y vào trong, +Z lên
+  chuyen_dong: none
+  simlab_node: table
+  bbox_mm:
+    min:
+    - -20.0
+    - -20.0
+    - -40.0
+    max:
+    - 220.0
+    - 170.0
+    - 2.0
+  anchors:
+    board_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    board_center:
+      pos:
+      - 100.0
+      - 75.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - steel_black_oxide
+  - rubber_black
+  extra_materials: []
+  params:
+    max_board_mm:
+    - 200.0
+    - 150.0
+    - 1.6
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước kẹp và ray chỉnh lấy theo mặc định
+  tam_giac:
+    chuan: 780
+    hd: 1292
+  model_source:
+    file: fixture/pcb_clamp_table.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: fixture/support_pin
+  ten: Chốt đỡ board
+  dot: G6
+  nhom: fixture
+  files:
+    glb: fixture/support_pin.glb
+    glb_hd: fixture/support_pin_hd.glb
+    stl: fixture/support_pin.stl
+  kieu_goc: cuc_bo
+  goc: Tâm đáy
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: fixture
+  bbox_mm:
+    min:
+    - -5.0
+    - -5.0
+    - 0.0
+    max:
+    - 5.0
+    - 5.0
+    - 30.0
+  anchors:
+    base_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    top:
+      pos:
+      - 0.0
+      - 0.0
+      - 30.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    diameter_mm: 6.0
+    height_mm: 30.0
+  nguon_kich_thuoc: Chốt đỡ board phổ biến (mặc định)
+  assumptions:
+  - Đường kính và chiều cao chốt lấy theo mặc định
+  tam_giac:
+    chuan: 188
+    hd: 252
+  model_source:
+    file: fixture/support_pin.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/base_plate
+  ten: Tấm đế nhôm
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/base_plate.glb
+    glb_hd: frame/base_plate_hd.glb
+    stl: frame/base_plate.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế
+  truc: Z hướng lên
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - -100.0
+    - -80.0
+    - -10.0
+    max:
+    - 600.0
+    - 520.0
+    - 0.0
+  anchors:
+    work_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    width_mm: 700.0
+    depth_mm: 600.0
+    thickness_mm: 10.0
+    hole_pitch_mm: 50.0
+    work_origin_offset_mm:
+    - 100.0
+    - 80.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Lưới lỗ M5 bước 50 mm là mặc định, đo lại theo hàng thật
+  tam_giac:
+    chuan: 14360
+    hd: 14760
+  model_source:
+    file: frame/base_plate.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/corner_bracket_4040
+  ten: Ke góc 4040
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/corner_bracket_4040.glb
+    glb_hd: frame/corner_bracket_4040_hd.glb
+    stl: frame/corner_bracket_4040.stl
+  kieu_goc: cuc_bo
+  goc: Góc trong
+  truc: Hai chân theo +X và +Z
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - 0.0
+    - -20.0
+    - 0.0
+    max:
+    - 40.0
+    - 20.0
+    - 40.0
+  anchors:
+    inner_corner:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    leg_mm: 40.0
+    thickness_mm: 8.0
+  nguon_kich_thuoc: Catalog ke góc nhôm định hình 4040 phổ biến
+  assumptions:
+  - Bán kính lượn và vị trí lỗ lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 86
+    hd: 84
+  model_source:
+    file: frame/corner_bracket_4040.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/frame_base
+  ten: Cụm khung máy
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/frame_base.glb
+    glb_hd: frame/frame_base_hd.glb
+    stl: frame/frame_base.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế
+  truc: Z hướng lên
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - -110.0
+    - -90.0
+    - -120.0
+    max:
+    - 610.0
+    - 530.0
+    - 0.0
+  anchors:
+    work_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    plate_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - rubber_black
+  - steel_black_oxide
+  extra_materials: []
+  params:
+    plate_mm:
+    - 700.0
+    - 600.0
+    - 10.0
+    frame_height_mm: 80.0
+    profile: '4040'
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Vị trí chân và thanh chu vi theo mặc định, đo lại theo hàng thật
+  tam_giac:
+    chuan: 15784
+    hd: 26952
+  model_source:
+    file: frame/frame_base.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/leveling_foot
+  ten: Chân chỉnh ren M12
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/leveling_foot.glb
+    glb_hd: frame/leveling_foot_hd.glb
+    stl: frame/leveling_foot.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt tiếp đất
+  truc: +Z hướng lên
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - -30.0
+    - -30.0
+    - 0.0
+    max:
+    - 30.0
+    - 30.0
+    - 40.0
+  anchors:
+    mount_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 40.0
+  vat_lieu:
+  - rubber_black
+  - steel_black_oxide
+  extra_materials: []
+  params:
+    pad_diameter_mm: 60.0
+    pad_height_mm: 10.0
+    thread_length_mm: 30.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Ren M12 bước 1.75, đai ốc sáu cạnh 19 mm theo tiêu chuẩn
+  tam_giac:
+    chuan: 280
+    hd: 2680
+  model_source:
+    file: frame/leveling_foot.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/profile_4040_L460
+  ten: Thanh nhôm định hình 4040 dài 460 mm
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/profile_4040_L460.glb
+    glb_hd: frame/profile_4040_L460_hd.glb
+    stl: frame/profile_4040_L460.stl
+  kieu_goc: cuc_bo
+  goc: Tâm tiết diện ở đầu thanh
+  truc: Thanh chạy theo +X
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - 0.0
+    - -20.0
+    - -20.0
+    max:
+    - 460.0
+    - 20.0
+    - 20.0
+  anchors:
+    start_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_center:
+      pos:
+      - 460.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    profile: '4040'
+    length_mm: 460.0
+  nguon_kich_thuoc: Catalog nhôm định hình phổ biến (rãnh 8 cho 4040/2040, rãnh 6
+    cho 2020)
+  assumptions:
+  - Chiều dày thành và bán kính lượn góc lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 76
+    hd: 368
+  model_source:
+    file: frame/profile_4040_L460.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/profile_4040_L560
+  ten: Thanh nhôm định hình 4040 dài 560 mm
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/profile_4040_L560.glb
+    glb_hd: frame/profile_4040_L560_hd.glb
+    stl: frame/profile_4040_L560.stl
+  kieu_goc: cuc_bo
+  goc: Tâm tiết diện ở đầu thanh
+  truc: Thanh chạy theo +X
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - 0.0
+    - -20.0
+    - -20.0
+    max:
+    - 560.0
+    - 20.0
+    - 20.0
+  anchors:
+    start_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_center:
+      pos:
+      - 560.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    profile: '4040'
+    length_mm: 560.0
+  nguon_kich_thuoc: Catalog nhôm định hình phổ biến (rãnh 8 cho 4040/2040, rãnh 6
+    cho 2020)
+  assumptions:
+  - Chiều dày thành và bán kính lượn góc lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 76
+    hd: 368
+  model_source:
+    file: frame/profile_4040_L560.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/profile_4040_L600
+  ten: Thanh nhôm định hình 4040 dài 600 mm
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/profile_4040_L600.glb
+    glb_hd: frame/profile_4040_L600_hd.glb
+    stl: frame/profile_4040_L600.stl
+  kieu_goc: cuc_bo
+  goc: Tâm tiết diện ở đầu thanh
+  truc: Thanh chạy theo +X
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - 0.0
+    - -20.0
+    - -20.0
+    max:
+    - 600.0
+    - 20.0
+    - 20.0
+  anchors:
+    start_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_center:
+      pos:
+      - 600.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    profile: '4040'
+    length_mm: 600.0
+  nguon_kich_thuoc: Catalog nhôm định hình phổ biến (rãnh 8 cho 4040/2040, rãnh 6
+    cho 2020)
+  assumptions:
+  - Chiều dày thành và bán kính lượn góc lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 76
+    hd: 368
+  model_source:
+    file: frame/profile_4040_L600.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: frame/profile_4040_L700
+  ten: Thanh nhôm định hình 4040 dài 700 mm
+  dot: G1
+  nhom: frame
+  files:
+    glb: frame/profile_4040_L700.glb
+    glb_hd: frame/profile_4040_L700_hd.glb
+    stl: frame/profile_4040_L700.stl
+  kieu_goc: cuc_bo
+  goc: Tâm tiết diện ở đầu thanh
+  truc: Thanh chạy theo +X
+  chuyen_dong: none
+  simlab_node: frame
+  bbox_mm:
+    min:
+    - 0.0
+    - -20.0
+    - -20.0
+    max:
+    - 700.0
+    - 20.0
+    - 20.0
+  anchors:
+    start_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_center:
+      pos:
+      - 700.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    profile: '4040'
+    length_mm: 700.0
+  nguon_kich_thuoc: Catalog nhôm định hình phổ biến (rãnh 8 cho 4040/2040, rãnh 6
+    cho 2020)
+  assumptions:
+  - Chiều dày thành và bán kính lượn góc lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 76
+    hd: 368
+  model_source:
+    file: frame/profile_4040_L700.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/head_base
+  ten: Tấm đầu máy
+  dot: G3
+  nhom: head
+  files:
+    glb: head/head_base.glb
+    glb_hd: head/head_base_hd.glb
+    stl: head/head_base.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế, đầu máy ở home
+  truc: Z hướng lên
+  chuyen_dong: none
+  simlab_node: head
+  bbox_mm:
+    min:
+    - -70.0
+    - -40.0
+    - 45.0
+    max:
+    - 75.0
+    - 40.0
+    - 152.0
+  anchors:
+    nozzle1_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 45.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    nozzle2_axis:
+      pos:
+      - 30.0
+      - 0.0
+      - 45.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    top_cam_mount:
+      pos:
+      - -50.0
+      - 0.0
+      - 106.0
+  vat_lieu:
+  - aluminum_anodized
+  - plastic_black
+  - steel_ground
+  - nickel_terminal
+  extra_materials: []
+  params:
+    plate_mm:
+    - 120.0
+    - 80.0
+    - 8.0
+    nozzle_spacing_x_mm: 30.0
+    tip_home_height_mm: 45.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + catalog NEMA 11
+  assumptions:
+  - Vị trí van hút/thổi và cảm biến áp suất lấy theo mặc định, đo lại theo hàng thật
+  - Chiều dài ray Z đủ cho hành trình 30 mm + cụm nozzle
+  tam_giac:
+    chuan: 1432
+    hd: 2200
+  model_source:
+    file: head/head_base.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/motor_nema11_hollow
+  ten: Động cơ bước NEMA 11 trục rỗng
+  dot: G3
+  nhom: head
+  files:
+    glb: head/motor_nema11_hollow.glb
+    glb_hd: head/motor_nema11_hollow_hd.glb
+    stl: head/motor_nema11_hollow.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt bích
+  truc: Trục ra +Z
+  chuyen_dong: none
+  simlab_node: head
+  bbox_mm:
+    min:
+    - -14.1
+    - -14.1
+    - -30.0
+    max:
+    - 14.1
+    - 14.1
+    - 2.0
+  anchors:
+    bore_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  - aluminum_raw
+  - plastic_black
+  extra_materials: []
+  params:
+    model: NEMA11
+    body_mm: 30.0
+    bore_mm: 10.0
+  nguon_kich_thuoc: Catalog NEMA phổ biến (kích thước mặt bích, khoảng lỗ, gờ, trục)
+  assumptions:
+  - Đường kính lỗ xuyên tâm trục lấy mặc định 10 mm, đo lại theo hàng thật
+  tam_giac:
+    chuan: 504
+    hd: 760
+  model_source:
+    file: head/motor_nema11_hollow.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/motor_nema8_hollow
+  ten: Động cơ bước NEMA 8 trục rỗng
+  dot: G3
+  nhom: head
+  files:
+    glb: head/motor_nema8_hollow.glb
+    glb_hd: head/motor_nema8_hollow_hd.glb
+    stl: head/motor_nema8_hollow.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt bích
+  truc: Trục ra +Z
+  chuyen_dong: none
+  simlab_node: head
+  bbox_mm:
+    min:
+    - -10.15
+    - -10.15
+    - -25.0
+    max:
+    - 10.15
+    - 10.15
+    - 0.0
+  anchors:
+    bore_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  - plastic_black
+  extra_materials: []
+  params:
+    model: NEMA8
+    body_mm: 25.0
+    bore_mm: 8.0
+  nguon_kich_thuoc: Catalog NEMA phổ biến (kích thước mặt bích, khoảng lỗ, gờ, trục)
+  assumptions:
+  - Đường kính lỗ xuyên tâm trục lấy mặc định 8 mm, đo lại theo hàng thật
+  tam_giac:
+    chuan: 280
+    hd: 536
+  model_source:
+    file: head/motor_nema8_hollow.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_holder_juki
+  ten: Đầu gá nozzle Juki 500
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_holder_juki.glb
+    glb_hd: head/nozzle_holder_juki_hd.glb
+    stl: head/nozzle_holder_juki.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt dưới (chỗ cắm nozzle)
+  truc: Trục theo +Z
+  chuyen_dong: A/B
+  simlab_node: a1
+  bbox_mm:
+    min:
+    - -10.0
+    - -10.0
+    - 0.0
+    max:
+    - 10.0
+    - 10.0
+    - 25.0
+  anchors:
+    nozzle_seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+    rotation_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    diameter_mm: 16.0
+    length_mm: 25.0
+  nguon_kich_thuoc: Đầu gá nozzle Juki 500 (mặc định theo đặc tả)
+  assumptions:
+  - Đường kính và chiều dài đầu gá lấy theo config, đo lại theo hàng thật
+  tam_giac:
+    chuan: 380
+    hd: 496
+  model_source:
+    file: head/nozzle_holder_juki.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_501
+  ten: Nozzle Juki 501
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_501.glb
+    glb_hd: head/nozzle_juki_501_hd.glb
+    stl: head/nozzle_juki_501.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '501'
+    tip_outer_mm: 0.7
+    tip_inner_mm: 0.4
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 501 là ASSUMPTION — đo lại trên hàng thật
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_501.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_502
+  ten: Nozzle Juki 502
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_502.glb
+    glb_hd: head/nozzle_juki_502_hd.glb
+    stl: head/nozzle_juki_502.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '502'
+    tip_outer_mm: 0.8
+    tip_inner_mm: 0.5
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 502 là ASSUMPTION — đo lại trên hàng thật
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_502.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_503
+  ten: Nozzle Juki 503
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_503.glb
+    glb_hd: head/nozzle_juki_503_hd.glb
+    stl: head/nozzle_juki_503.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '503'
+    tip_outer_mm: 1.0
+    tip_inner_mm: 0.6
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 503 theo catalog Juki
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_503.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_504
+  ten: Nozzle Juki 504
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_504.glb
+    glb_hd: head/nozzle_juki_504_hd.glb
+    stl: head/nozzle_juki_504.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '504'
+    tip_outer_mm: 1.3
+    tip_inner_mm: 0.8
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 504 là ASSUMPTION — đo lại trên hàng thật
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_504.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_505
+  ten: Nozzle Juki 505
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_505.glb
+    glb_hd: head/nozzle_juki_505_hd.glb
+    stl: head/nozzle_juki_505.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '505'
+    tip_outer_mm: 1.6
+    tip_inner_mm: 1.0
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 505 là ASSUMPTION — đo lại trên hàng thật
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_505.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/nozzle_juki_506
+  ten: Nozzle Juki 506
+  dot: G3
+  nhom: head
+  files:
+    glb: head/nozzle_juki_506.glb
+    glb_hd: head/nozzle_juki_506_hd.glb
+    stl: head/nozzle_juki_506.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đầu tip (điểm chạm linh kiện)
+  truc: Trục theo +Z, toàn bộ Z ≥ 0
+  chuyen_dong: A/B
+  simlab_node: nozzle_tip
+  bbox_mm:
+    min:
+    - -2.0
+    - -2.0
+    - 0.0
+    max:
+    - 2.0
+    - 2.0
+    - 20.0
+  anchors:
+    tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    seat:
+      pos:
+      - 0.0
+      - 0.0
+      - 20.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    code: '506'
+    tip_outer_mm: 2.0
+    tip_inner_mm: 1.2
+    length_mm: 20.0
+  nguon_kich_thuoc: Bảng nozzle Juki trong config (503 theo catalog, còn lại ASSUMPTION)
+  assumptions:
+  - Đường kính tip 506 là ASSUMPTION — đo lại trên hàng thật
+  tam_giac:
+    chuan: 320
+    hd: 544
+  model_source:
+    file: head/nozzle_juki_506.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/rotary_vacuum_joint
+  ten: Khớp quay chân không
+  dot: G3
+  nhom: head
+  files:
+    glb: head/rotary_vacuum_joint.glb
+    glb_hd: head/rotary_vacuum_joint_hd.glb
+    stl: head/rotary_vacuum_joint.stl
+  kieu_goc: cuc_bo
+  goc: Trên trục quay
+  truc: Trục theo +Z
+  chuyen_dong: none
+  simlab_node: head
+  bbox_mm:
+    min:
+    - -8.0
+    - -8.0
+    - -10.0
+    max:
+    - 13.0
+    - 8.0
+    - 10.0
+  anchors:
+    axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - nickel_terminal
+  extra_materials: []
+  params:
+    body_diameter_mm: 16.0
+    length_mm: 20.0
+  nguon_kich_thuoc: Khớp quay chân không phổ biến (mặc định)
+  assumptions:
+  - Kích thước thân và đầu nối lấy theo cỡ phổ biến
+  tam_giac:
+    chuan: 196
+    hd: 264
+  model_source:
+    file: head/rotary_vacuum_joint.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/z_slide_1
+  ten: Cụm trượt Z1
+  dot: G3
+  nhom: head
+  files:
+    glb: head/z_slide_1.glb
+    glb_hd: head/z_slide_1_hd.glb
+    stl: head/z_slide_1.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế, trượt ở home
+  truc: Chạy theo +Z
+  chuyen_dong: Z1
+  simlab_node: z1
+  bbox_mm:
+    min:
+    - -15.4
+    - -28.5
+    - 71.62916
+    max:
+    - 15.4
+    - 25.0
+    - 121.0
+  anchors:
+    a_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 71.62916
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+  vat_lieu:
+  - aluminum_anodized
+  - steel_black_oxide
+  - nickel_terminal
+  - steel_ground
+  extra_materials: []
+  params:
+    motor: NEMA8
+    motor_body_mm: 25.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + catalog NEMA 8
+  assumptions:
+  - Kích thước tấm trượt và lò xo đệm lấy theo mặc định
+  tam_giac:
+    chuan: 1516
+    hd: 1772
+  model_source:
+    file: head/z_slide_1.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: head/z_slide_2
+  ten: Cụm trượt Z2
+  dot: G3
+  nhom: head
+  files:
+    glb: head/z_slide_2.glb
+    glb_hd: head/z_slide_2_hd.glb
+    stl: head/z_slide_2.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế, trượt ở home
+  truc: Chạy theo +Z
+  chuyen_dong: Z2
+  simlab_node: z2
+  bbox_mm:
+    min:
+    - -15.4
+    - -28.5
+    - 71.62916
+    max:
+    - 15.4
+    - 25.0
+    - 121.0
+  anchors:
+    b_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 71.62916
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+  vat_lieu:
+  - aluminum_anodized
+  - steel_black_oxide
+  - nickel_terminal
+  - steel_ground
+  extra_materials: []
+  params:
+    motor: NEMA8
+    motor_body_mm: 25.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + catalog NEMA 8
+  assumptions:
+  - Kích thước tấm trượt và lò xo đệm lấy theo mặc định
+  tam_giac:
+    chuan: 1516
+    hd: 1772
+  model_source:
+    file: head/z_slide_2.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: helper/calib_axes
+  ten: Trục hiệu chuẩn
+  dot: G0
+  nhom: helper
+  files:
+    glb: helper/calib_axes.glb
+    glb_hd: helper/calib_axes_hd.glb
+    stl: helper/calib_axes.stl
+  kieu_goc: cuc_bo
+  goc: Tâm khối lập phương tại gốc tọa độ
+  truc: +X đỏ, +Y xanh lá, +Z xanh dương
+  chuyen_dong: none
+  simlab_node: helper
+  bbox_mm:
+    min:
+    - -5.0
+    - -5.0
+    - -5.0
+    max:
+    - 30.0
+    - 30.0
+    - 30.0
+  anchors:
+    origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    x_tip:
+      pos:
+      - 30.0
+      - 0.0
+      - 0.0
+    y_tip:
+      pos:
+      - 0.0
+      - 30.0
+      - 0.0
+    z_tip:
+      pos:
+      - 0.0
+      - 0.0
+      - 30.0
+  vat_lieu:
+  - aluminum_raw
+  - helper_red
+  - helper_green
+  - helper_blue
+  extra_materials:
+  - helper_red
+  - helper_green
+  - helper_blue
+  params:
+    cube_mm: 10.0
+    arrow_length_mm: 30.0
+    arrow_shaft_radius_mm: 0.8
+    arrow_head_radius_mm: 2.2
+    arrow_head_length_mm: 6.0
+    tick_positions_mm:
+    - 10.0
+    - 20.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục G0 (kích thước kiểm tra, không theo catalog)
+  assumptions:
+  - Kích thước khối 10 mm và mũi tên 30 mm là quy ước kiểm tra, không cần đo lại
+  tam_giac:
+    chuan: 486
+    hd: 1638
+  model_source:
+    file: helper/calib_axes.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/ballscrew_nut_sfu1605
+  ten: Đai ốc bi SFU1605 + vỏ DSG16H
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/ballscrew_nut_sfu1605.glb
+    glb_hd: motion/ballscrew_nut_sfu1605_hd.glb
+    stl: motion/ballscrew_nut_sfu1605.stl
+  kieu_goc: cuc_bo
+  goc: Trên trục vít tại mặt bích
+  truc: Trục theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -35.0
+    - -25.0
+    max:
+    - 52.0
+    - 35.0
+    - 25.0
+  anchors:
+    screw_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_black_oxide
+  extra_materials: []
+  params:
+    model: SFU1605
+    body_diameter_mm: 28.0
+    flange_diameter_mm: 48.0
+    length_mm: 42.0
+  nguon_kich_thuoc: Catalog đai ốc bi SFU1605 và vỏ DSG16H
+  assumptions:
+  - Kích thước vỏ DSG16H lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 188
+    hd: 460
+  model_source:
+    file: motion/ballscrew_nut_sfu1605.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/ballscrew_shaft_sfu1605_L400
+  ten: Trục vít me SFU1605 dài 400 mm
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/ballscrew_shaft_sfu1605_L400.glb
+    glb_hd: motion/ballscrew_shaft_sfu1605_L400_hd.glb
+    stl: motion/ballscrew_shaft_sfu1605_L400.stl
+  kieu_goc: cuc_bo
+  goc: Trên trục tại mặt đầu phía động cơ
+  truc: Trục theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -8.0
+    - -8.0
+    max:
+    - 400.0
+    - 8.0
+    - 8.0
+  anchors:
+    motor_end:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    free_end:
+      pos:
+      - 400.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    model: SFU1605
+    length_mm: 400.0
+    diameter_mm: 16.0
+    pitch_mm: 5.0
+  nguon_kich_thuoc: Catalog vít me SFU1605 (Ø16, bước 5) và gối BK12/BF12
+  assumptions:
+  - Chiều dài đoạn gia công hai đầu lấy mặc định 20 mm
+  tam_giac:
+    chuan: 316
+    hd: 38552
+  model_source:
+    file: motion/ballscrew_shaft_sfu1605_L400.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/ballscrew_shaft_sfu1605_L450
+  ten: Trục vít me SFU1605 dài 450 mm
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/ballscrew_shaft_sfu1605_L450.glb
+    glb_hd: motion/ballscrew_shaft_sfu1605_L450_hd.glb
+    stl: motion/ballscrew_shaft_sfu1605_L450.stl
+  kieu_goc: cuc_bo
+  goc: Trên trục tại mặt đầu phía động cơ
+  truc: Trục theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -8.0
+    - -8.0
+    max:
+    - 450.0
+    - 8.0
+    - 8.0
+  anchors:
+    motor_end:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    free_end:
+      pos:
+      - 450.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    model: SFU1605
+    length_mm: 450.0
+    diameter_mm: 16.0
+    pitch_mm: 5.0
+  nguon_kich_thuoc: Catalog vít me SFU1605 (Ø16, bước 5) và gối BK12/BF12
+  assumptions:
+  - Chiều dài đoạn gia công hai đầu lấy mặc định 20 mm
+  tam_giac:
+    chuan: 316
+    hd: 43696
+  model_source:
+    file: motion/ballscrew_shaft_sfu1605_L450.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/carriage_HGH15CA
+  ten: Con trượt HGH15CA
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/carriage_HGH15CA.glb
+    glb_hd: motion/carriage_HGH15CA_hd.glb
+    stl: motion/carriage_HGH15CA.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt lắp trên
+  truc: Mặt lắp hướng +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -30.7
+    - -17.0
+    - -28.0
+    max:
+    - 36.7
+    - 17.0
+    - 0.0
+  anchors:
+    rail_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -28.0
+    mount_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_black_oxide
+  - rubber_black
+  extra_materials: []
+  params:
+    model: HGH15CA
+    rail: HGR15
+    width_mm: 34.0
+    height_mm: 28.0
+    length_mm: 61.4
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao từ đáy ray tới mặt trên, dài)
+  assumptions:
+  - Vị trí vú mỡ và phớt lấy gần đúng theo ảnh catalog
+  tam_giac:
+    chuan: 124
+    hd: 380
+  model_source:
+    file: motion/carriage_HGH15CA.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/carriage_MGN15H
+  ten: Con trượt MGN15H
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/carriage_MGN15H.glb
+    glb_hd: motion/carriage_MGN15H_hd.glb
+    stl: motion/carriage_MGN15H.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt lắp trên
+  truc: Mặt lắp hướng +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -29.4
+    - -16.0
+    - -16.0
+    max:
+    - 35.4
+    - 16.0
+    - 0.0
+  anchors:
+    rail_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -16.0
+    mount_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_black_oxide
+  - rubber_black
+  extra_materials: []
+  params:
+    model: MGN15H
+    rail: MGN15
+    width_mm: 32.0
+    height_mm: 16.0
+    length_mm: 58.8
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao từ đáy ray tới mặt trên, dài)
+  assumptions:
+  - Vị trí vú mỡ và phớt lấy gần đúng theo ảnh catalog
+  tam_giac:
+    chuan: 124
+    hd: 380
+  model_source:
+    file: motion/carriage_MGN15H.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/carriage_MGN7H
+  ten: Con trượt MGN7H
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/carriage_MGN7H.glb
+    glb_hd: motion/carriage_MGN7H_hd.glb
+    stl: motion/carriage_MGN7H.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt lắp trên
+  truc: Mặt lắp hướng +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -15.4
+    - -8.5
+    - -8.0
+    max:
+    - 21.4
+    - 8.5
+    - 0.0
+  anchors:
+    rail_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -8.0
+    mount_top:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - steel_black_oxide
+  - rubber_black
+  extra_materials: []
+  params:
+    model: MGN7H
+    rail: MGN7
+    width_mm: 17.0
+    height_mm: 8.0
+    length_mm: 30.8
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao từ đáy ray tới mặt trên, dài)
+  assumptions:
+  - Vị trí vú mỡ và phớt lấy gần đúng theo ảnh catalog
+  tam_giac:
+    chuan: 128
+    hd: 384
+  model_source:
+    file: motion/carriage_MGN7H.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/carriage_x
+  ten: Cụm carriage X
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/carriage_x.glb
+    glb_hd: motion/carriage_x_hd.glb
+    stl: motion/carriage_x.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế, X = 0
+  truc: Chạy theo +X (đi cùng gantry Y)
+  chuyen_dong: X
+  simlab_node: carriage_x
+  bbox_mm:
+    min:
+    - -40.0
+    - -50.0
+    - 132.0
+    max:
+    - 52.0
+    - 20.0
+    - 183.0
+  anchors:
+    head_mount:
+      pos:
+      - 0.0
+      - -35.0
+      - 163.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  - steel_black_oxide
+  extra_materials: []
+  params:
+    travel_x_mm: 450.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + catalog HIWIN
+  assumptions:
+  - Kích thước tấm carriage lấy theo mặc định, đo lại theo hàng thật
+  tam_giac:
+    chuan: 496
+    hd: 1280
+  model_source:
+    file: motion/carriage_x.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/coupling_8x10
+  ten: Khớp nối không rơ 8 x 10
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/coupling_8x10.glb
+    glb_hd: motion/coupling_8x10_hd.glb
+    stl: motion/coupling_8x10.stl
+  kieu_goc: cuc_bo
+  goc: Tâm khớp nối
+  truc: Trục theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -15.0
+    - -12.5
+    - -12.5
+    max:
+    - 15.0
+    - 12.5
+    - 12.5
+  anchors:
+    motor_side:
+      pos:
+      - -15.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    screw_side:
+      pos:
+      - 15.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    bore_motor_mm: 8.0
+    bore_screw_mm: 10.0
+    outer_mm: 25.0
+  nguon_kich_thuoc: Catalog khớp nối không rơ phổ biến
+  assumptions:
+  - Đường kính ngoài và chiều dài lấy theo cỡ khớp nối 8x10 phổ biến
+  tam_giac:
+    chuan: 256
+    hd: 368
+  model_source:
+    file: motion/coupling_8x10.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/endstop_optical
+  ten: Cảm biến khe quang
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/endstop_optical.glb
+    glb_hd: motion/endstop_optical_hd.glb
+    stl: motion/endstop_optical.stl
+  kieu_goc: cuc_bo
+  goc: Tâm khe quang
+  truc: Khe hướng +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -10.0
+    - -6.0
+    - -5.0
+    max:
+    - 10.0
+    - 6.0
+    - 6.0
+  anchors:
+    slot_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - plastic_black
+  extra_materials: []
+  params:
+    slot_width_mm: 12.0
+  nguon_kich_thuoc: Cảm biến khe quang phổ biến (mặc định)
+  assumptions:
+  - Kích thước thân lấy theo cỡ cảm biến khe quang phổ biến
+  tam_giac:
+    chuan: 168
+    hd: 212
+  model_source:
+    file: motion/endstop_optical.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/gantry_y
+  ten: Cụm gantry Y
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/gantry_y.glb
+    glb_hd: motion/gantry_y_hd.glb
+    stl: motion/gantry_y.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế, Y = 0
+  truc: Chạy theo +Y
+  chuyen_dong: Y
+  simlab_node: gantry_y
+  bbox_mm:
+    min:
+    - -280.0
+    - -50.0
+    - 110.0
+    max:
+    - 280.0
+    - 35.0
+    - 191.2
+  anchors:
+    y_nut_axis:
+      pos:
+      - 0.0
+      - 0.0
+      - 124.0
+      dir:
+      - 0.0
+      - 1.0
+      - 0.0
+    x_screw_axis:
+      pos:
+      - 0.0
+      - -15.0
+      - 158.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    x_rail_top:
+      pos:
+      - 0.0
+      - -20.0
+      - 178.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - steel_ground
+  - steel_black_oxide
+  - plastic_black
+  - aluminum_raw
+  extra_materials: []
+  params:
+    travel_x_mm: 450.0
+    travel_y_mm: 400.0
+    rail_support_height_mm: 110.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 + catalog HIWIN/NEMA
+  assumptions:
+  - Vị trí ray X và vít me X trên dầm lấy theo mặc định, đo lại theo hàng thật
+  - Chiều cao lắp ray Y lấy từ config (110 mm)
+  tam_giac:
+    chuan: 4096
+    hd: 50896
+  model_source:
+    file: motion/gantry_y.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/motor_nema17_cl
+  ten: Động cơ bước NEMA 17 closed-loop
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/motor_nema17_cl.glb
+    glb_hd: motion/motor_nema17_cl_hd.glb
+    stl: motion/motor_nema17_cl.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt bích
+  truc: Trục ra +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -21.15
+    - -21.15
+    - -55.0
+    max:
+    - 26.15
+    - 21.15
+    - 24.0
+  anchors:
+    shaft_end:
+      pos:
+      - 0.0
+      - 0.0
+      - 24.0
+  vat_lieu:
+  - aluminum_anodized
+  - aluminum_raw
+  - plastic_black
+  - steel_ground
+  extra_materials: []
+  params:
+    model: NEMA17
+    body_mm: 40.0
+    encoder_mm: 15.0
+    shaft_mm: 24.0
+  nguon_kich_thuoc: Catalog NEMA phổ biến (kích thước mặt bích, khoảng lỗ, gờ, trục)
+  assumptions:
+  - Chiều dài thân và hộp encoder lấy từ config, đo lại theo hàng thật
+  tam_giac:
+    chuan: 524
+    hd: 840
+  model_source:
+    file: motion/motor_nema17_cl.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/motor_nema23_cl
+  ten: Động cơ bước NEMA 23 closed-loop
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/motor_nema23_cl.glb
+    glb_hd: motion/motor_nema23_cl_hd.glb
+    stl: motion/motor_nema23_cl.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt bích
+  truc: Trục ra +Z
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -28.200001
+    - -28.200001
+    - -76.0
+    max:
+    - 33.2
+    - 28.200001
+    - 30.0
+  anchors:
+    shaft_end:
+      pos:
+      - 0.0
+      - 0.0
+      - 30.0
+  vat_lieu:
+  - aluminum_anodized
+  - aluminum_raw
+  - plastic_black
+  - steel_ground
+  extra_materials: []
+  params:
+    model: NEMA23
+    body_mm: 56.0
+    encoder_mm: 20.0
+    shaft_mm: 30.0
+  nguon_kich_thuoc: Catalog NEMA phổ biến (kích thước mặt bích, khoảng lỗ, gờ, trục)
+  assumptions:
+  - Chiều dài thân và hộp encoder lấy từ config, đo lại theo hàng thật
+  tam_giac:
+    chuan: 524
+    hd: 840
+  model_source:
+    file: motion/motor_nema23_cl.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/rail_HGR15_L400
+  ten: Ray dẫn hướng HGR15 dài 400 mm
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/rail_HGR15_L400.glb
+    glb_hd: motion/rail_HGR15_L400_hd.glb
+    stl: motion/rail_HGR15_L400.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy ray tại đầu ray
+  truc: Ray chạy theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -7.5
+    - 0.0
+    max:
+    - 400.0
+    - 7.5
+    - 15.0
+  anchors:
+    start_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_bottom:
+      pos:
+      - 400.0
+      - 0.0
+      - 0.0
+    top_center:
+      pos:
+      - 200.0
+      - 0.0
+      - 15.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    model: HGR15
+    length_mm: 400.0
+    hole_pitch_mm: 60.0
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao, bước lỗ theo mã ray)
+  assumptions:
+  - Đường kính lỗ bắt vít lấy theo cỡ vít phổ biến của mã ray
+  tam_giac:
+    chuan: 660
+    hd: 1228
+  model_source:
+    file: motion/rail_HGR15_L400.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/rail_MGN15_L450
+  ten: Ray dẫn hướng MGN15 dài 450 mm
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/rail_MGN15_L450.glb
+    glb_hd: motion/rail_MGN15_L450_hd.glb
+    stl: motion/rail_MGN15_L450.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy ray tại đầu ray
+  truc: Ray chạy theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -7.5
+    - 0.0
+    max:
+    - 450.0
+    - 7.5
+    - 10.0
+  anchors:
+    start_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_bottom:
+      pos:
+      - 450.0
+      - 0.0
+      - 0.0
+    top_center:
+      pos:
+      - 225.0
+      - 0.0
+      - 10.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    model: MGN15
+    length_mm: 450.0
+    hole_pitch_mm: 40.0
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao, bước lỗ theo mã ray)
+  assumptions:
+  - Đường kính lỗ bắt vít lấy theo cỡ vít phổ biến của mã ray
+  tam_giac:
+    chuan: 1160
+    hd: 2128
+  model_source:
+    file: motion/rail_MGN15_L450.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/rail_MGN7_L30
+  ten: Ray dẫn hướng MGN7 dài 30 mm
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/rail_MGN7_L30.glb
+    glb_hd: motion/rail_MGN7_L30_hd.glb
+    stl: motion/rail_MGN7_L30.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt đáy ray tại đầu ray
+  truc: Ray chạy theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - 0.0
+    - -3.5
+    - 0.0
+    max:
+    - 30.0
+    - 3.5
+    - 5.0
+  anchors:
+    start_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+    end_bottom:
+      pos:
+      - 30.0
+      - 0.0
+      - 0.0
+    top_center:
+      pos:
+      - 15.0
+      - 0.0
+      - 5.0
+  vat_lieu:
+  - steel_ground
+  extra_materials: []
+  params:
+    model: MGN7
+    length_mm: 30.0
+    hole_pitch_mm: 15.0
+  nguon_kich_thuoc: Catalog HIWIN (rộng, cao, bước lỗ theo mã ray)
+  assumptions:
+  - Đường kính lỗ bắt vít lấy theo cỡ vít phổ biến của mã ray
+  tam_giac:
+    chuan: 160
+    hd: 304
+  model_source:
+    file: motion/rail_MGN7_L30.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/support_bf12
+  ten: Gối đỡ BF12
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/support_bf12.glb
+    glb_hd: motion/support_bf12_hd.glb
+    stl: motion/support_bf12.stl
+  kieu_goc: cuc_bo
+  goc: Tâm lỗ ổ tại mặt phía vít me
+  truc: Trục lỗ theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -20.0
+    - -30.0
+    - -15.0
+    max:
+    - 0.0
+    - 30.0
+    - 15.0
+  anchors:
+    bore_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    base_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -15.0
+  vat_lieu:
+  - steel_black_oxide
+  - steel_ground
+  extra_materials: []
+  params:
+    model: BF12
+  nguon_kich_thuoc: Catalog gối đỡ BK12/BF12
+  assumptions:
+  - Chiều dày thân và vị trí lỗ chân lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 160
+    hd: 352
+  model_source:
+    file: motion/support_bf12.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: motion/support_bk12
+  ten: Gối đỡ BK12
+  dot: G2
+  nhom: motion
+  files:
+    glb: motion/support_bk12.glb
+    glb_hd: motion/support_bk12_hd.glb
+    stl: motion/support_bk12.stl
+  kieu_goc: cuc_bo
+  goc: Tâm lỗ ổ tại mặt phía vít me
+  truc: Trục lỗ theo +X
+  chuyen_dong: none
+  simlab_node: motion
+  bbox_mm:
+    min:
+    - -25.0
+    - -35.0
+    - -17.0
+    max:
+    - 0.0
+    - 35.0
+    - 17.0
+  anchors:
+    bore_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 1.0
+      - 0.0
+      - 0.0
+    base_bottom:
+      pos:
+      - 0.0
+      - 0.0
+      - -17.0
+  vat_lieu:
+  - steel_black_oxide
+  - steel_ground
+  extra_materials: []
+  params:
+    model: BK12
+  nguon_kich_thuoc: Catalog gối đỡ BK12/BF12
+  assumptions:
+  - Chiều dày thân và vị trí lỗ chân lấy gần đúng theo catalog phổ biến
+  tam_giac:
+    chuan: 160
+    hd: 352
+  model_source:
+    file: motion/support_bk12.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: preview/machine_preview
+  ten: Toàn máy ở home (chỉ để xem)
+  dot: G7
+  nhom: preview
+  files:
+    glb: preview/machine_preview.glb
+    glb_hd: preview/machine_preview_hd.glb
+    stl: preview/machine_preview.stl
+  kieu_goc: may_home
+  goc: Gốc vùng làm việc trên mặt tấm đế
+  truc: Z hướng lên
+  chuyen_dong: none
+  simlab_node: preview
+  bbox_mm:
+    min:
+    - -280.0
+    - -100.0
+    - -120.0
+    max:
+    - 620.0
+    - 540.0
+    - 800.0
+  anchors:
+    work_origin:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+  vat_lieu:
+  - aluminum_anodized
+  - aluminum_raw
+  - brass
+  - fr4_green_mask
+  - glass_clear
+  - led_green
+  - led_red
+  - nickel_terminal
+  - plastic_black
+  - plastic_print
+  - rubber_black
+  - steel_black_oxide
+  - steel_ground
+  extra_materials:
+  - led_white
+  - led_green
+  - led_red
+  params:
+    layout: co_ban_2_nozzle
+  nguon_kich_thuoc: Lắp từ các mô hình G1–G6 bằng anchors
+  assumptions:
+  - Chỉ để xem, SimLab không dùng mô hình này
+  tam_giac:
+    chuan: 31180
+    hd: 31180
+  model_source:
+    file: preview/machine_preview.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: vision/cam_bottom
+  ten: Camera dưới
+  dot: G4
+  nhom: vision
+  files:
+    glb: vision/cam_bottom.glb
+    glb_hd: vision/cam_bottom_hd.glb
+    stl: vision/cam_bottom.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt trên kính chắn
+  truc: Nhìn theo +Z
+  chuyen_dong: none
+  simlab_node: cam_bottom
+  bbox_mm:
+    min:
+    - -45.0
+    - -45.0
+    - -46.0
+    max:
+    - 45.0
+    - 45.0
+    - 0.0
+  anchors:
+    optical_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+    focus_point:
+      pos:
+      - 0.0
+      - 0.0
+      - 35.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+      virtual: 1
+  vat_lieu:
+  - glass_clear
+  - aluminum_anodized
+  - fr4_green_mask
+  extra_materials:
+  - led_white
+  params:
+    ring_light_diameter_mm: 90.0
+    glass_thickness_mm: 3.0
+    working_distance_mm: 35.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Đèn vòng Ø90 và kính chắn dày 3 mm lấy theo mặc định
+  - focus_point là anchor ảo nằm ngoài mô hình theo khoảng làm việc
+  tam_giac:
+    chuan: 1336
+    hd: 2168
+  model_source:
+    file: vision/cam_bottom.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: vision/cam_bracket_adjustable
+  ten: Gá chỉnh camera
+  dot: G4
+  nhom: vision
+  files:
+    glb: vision/cam_bracket_adjustable.glb
+    glb_hd: vision/cam_bracket_adjustable_hd.glb
+    stl: vision/cam_bracket_adjustable.stl
+  kieu_goc: cuc_bo
+  goc: Tâm mặt lắp camera
+  truc: Mặt lắp hướng +Z
+  chuyen_dong: none
+  simlab_node: vision
+  bbox_mm:
+    min:
+    - -30.0
+    - -30.0
+    - 0.0
+    max:
+    - 30.0
+    - 30.0
+    - 30.0
+  anchors:
+    camera_mount:
+      pos:
+      - 0.0
+      - 0.0
+      - 30.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  extra_materials: []
+  params:
+    plate_mm:
+    - 60.0
+    - 60.0
+    - 6.0
+    tower_height_mm: 24.0
+  nguon_kich_thuoc: Gá chỉnh camera phổ biến (mặc định)
+  assumptions:
+  - Kích thước gá và vị trí vít tinh chỉnh lấy theo mặc định
+  tam_giac:
+    chuan: 124
+    hd: 252
+  model_source:
+    file: vision/cam_bracket_adjustable.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0
+- id: vision/cam_top
+  ten: Camera trên
+  dot: G4
+  nhom: vision
+  files:
+    glb: vision/cam_top.glb
+    glb_hd: vision/cam_top_hd.glb
+    stl: vision/cam_top.stl
+  kieu_goc: cuc_bo
+  goc: Tâm quang học tại mặt trước ống kính
+  truc: Nhìn theo −Z
+  chuyen_dong: none
+  simlab_node: cam_top
+  bbox_mm:
+    min:
+    - -30.0
+    - -30.0
+    - 0.0
+    max:
+    - 30.0
+    - 30.0
+    - 29.0
+  anchors:
+    optical_center:
+      pos:
+      - 0.0
+      - 0.0
+      - 0.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+    focus_point:
+      pos:
+      - 0.0
+      - 0.0
+      - -40.0
+      dir:
+      - 0.0
+      - 0.0
+      - -1.0
+      virtual: 1
+    mount_face:
+      pos:
+      - 0.0
+      - 0.0
+      - 29.0
+      dir:
+      - 0.0
+      - 0.0
+      - 1.0
+  vat_lieu:
+  - aluminum_anodized
+  - glass_clear
+  - fr4_green_mask
+  - plastic_black
+  extra_materials:
+  - led_white
+  params:
+    board_mm:
+    - 38.0
+    - 38.0
+    ring_light_diameter_mm: 60.0
+    working_distance_mm: 40.0
+  nguon_kich_thuoc: Đặc tả bộ mô hình mục 6 (mặc định)
+  assumptions:
+  - Kích thước bo camera 38 x 38 mm và đèn vòng Ø60 lấy theo mặc định
+  - focus_point là anchor ảo nằm ngoài mô hình theo khoảng làm việc
+  tam_giac:
+    chuan: 1332
+    hd: 2164
+  model_source:
+    file: vision/cam_top.glb
+    scale: 1.0
+    offset_mm:
+    - 0.0
+    - 0.0
+    - 0.0
+    rotation_deg:
+    - 0.0
+    - 0.0
+    - 0.0

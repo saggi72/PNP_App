@@ -1,0 +1,157 @@
+# Cấu hình bộ mô hình 3D máy PNP cho MS PnP SimLab.
+# Mọi giá trị đều có comment "mặc định — sửa cho khớp layout/hàng thật".
+# Đơn vị: mm. Hệ tọa độ tay phải, Z hướng lên.
+
+project:
+  output_dir: assets/models
+  preview_dir: assets/models/preview
+  gltf_std_dir: assets/models/preview/gltf_std
+  manifest: assets/models/manifest.yaml
+  layout_snippet: assets/models/layout_snippet.yaml
+
+materials:
+  # Màu chi tiết in 3D (plastic_print) — mặc định — sửa cho khớp layout/hàng thật.
+  plastic_print_color: [0.90, 0.45, 0.10]
+
+helper:
+  calib_axes:
+    cube_mm: 10.0                 # mặc định — sửa cho khớp layout/hàng thật
+    arrow_length_mm: 30.0         # mặc định — sửa cho khớp layout/hàng thật
+    arrow_shaft_radius_mm: 0.8    # mặc định — sửa cho khớp layout/hàng thật
+    arrow_head_radius_mm: 2.2     # mặc định — sửa cho khớp layout/hàng thật
+    arrow_head_length_mm: 6.0     # mặc định — sửa cho khớp layout/hàng thật
+    tick_positions_mm: [10.0, 20.0]  # mặc định — sửa cho khớp layout/hàng thật
+
+frame:
+  base_plate:
+    width_mm: 700.0               # mặc định — sửa cho khớp layout/hàng thật
+    depth_mm: 600.0               # mặc định — sửa cho khớp layout/hàng thật
+    thickness_mm: 10.0            # mặc định — sửa cho khớp layout/hàng thật
+    hole_pitch_mm: 50.0           # mặc định — sửa cho khớp layout/hàng thật
+  work_origin_offset_mm: [100.0, 80.0]  # mặc định — sửa cho khớp layout/hàng thật
+  frame_profile: "4040"           # mặc định — sửa cho khớp layout/hàng thật
+  frame_height_mm: 80.0           # mặc định — sửa cho khớp layout/hàng thật
+  feet:
+    thread: "M12"                 # mặc định — sửa cho khớp layout/hàng thật
+    pad_diameter_mm: 60.0         # mặc định — sửa cho khớp layout/hàng thật
+    pad_height_mm: 10.0           # mặc định — sửa cho khớp layout/hàng thật
+    thread_length_mm: 30.0        # mặc định — sửa cho khớp layout/hàng thật
+  rail_support_height_mm: 110.0   # mặc định — sửa cho khớp layout/hàng thật
+  profile_lengths_mm: [700.0, 600.0, 560.0, 460.0]  # mặc định — sửa cho khớp layout/hàng thật
+
+motion:
+  travel:
+    x_mm: 450.0                   # mặc định — sửa cho khớp layout/hàng thật
+    y_mm: 400.0                   # mặc định — sửa cho khớp layout/hàng thật
+    z_mm: 30.0                    # mặc định — sửa cho khớp layout/hàng thật
+  tip_home_height_mm: 45.0        # mặc định — sửa cho khớp layout/hàng thật
+  rails_y:
+    model: "HGR15"                # mặc định — sửa cho khớp layout/hàng thật
+    count: 2                      # mặc định — sửa cho khớp layout/hàng thật
+    carriages_per_rail: 2         # mặc định — sửa cho khớp layout/hàng thật
+    carriage: "HGH15CA"           # mặc định — sửa cho khớp layout/hàng thật
+  rails_x:
+    model: "MGN15"                # mặc định — sửa cho khớp layout/hàng thật
+    count: 2                      # mặc định — sửa cho khớp layout/hàng thật
+    carriages_per_rail: 1         # mặc định — sửa cho khớp layout/hàng thật
+    carriage: "MGN15H"            # mặc định — sửa cho khớp layout/hàng thật
+  ballscrew: "SFU1605"            # mặc định — sửa cho khớp layout/hàng thật
+  supports: ["BK12", "BF12"]      # mặc định — sửa cho khớp layout/hàng thật
+  coupling: "8x10"                # mặc định — sửa cho khớp layout/hàng thật
+  motors:
+    x: "NEMA23_CL"                # mặc định — sửa cho khớp layout/hàng thật
+    y: "NEMA23_CL"                # mặc định — sửa cho khớp layout/hàng thật
+    body_mm: 56.0                 # mặc định — sửa cho khớp layout/hàng thật
+    encoder_mm: 20.0              # mặc định — sửa cho khớp layout/hàng thật
+    shaft_mm: 30.0                # mặc định — sửa cho khớp layout/hàng thật
+    nema17_body_mm: 40.0          # mặc định — sửa cho khớp layout/hàng thật
+    nema17_encoder_mm: 15.0       # mặc định — sửa cho khớp layout/hàng thật
+    nema17_shaft_mm: 24.0         # mặc định — sửa cho khớp layout/hàng thật
+
+head:
+  nozzle_count: 2                 # mặc định — sửa cho khớp layout/hàng thật
+  nozzle_spacing_x_mm: 30.0       # mặc định — sửa cho khớp layout/hàng thật
+  plate_mm: [120.0, 80.0, 8.0]    # mặc định — sửa cho khớp layout/hàng thật
+  z_axis:
+    motor: "NEMA11"               # mặc định — sửa cho khớp layout/hàng thật
+    motor_body_mm: 30.0           # mặc định — sửa cho khớp layout/hàng thật
+    rail: "MGN7"                  # mặc định — sửa cho khớp layout/hàng thật
+  rotary:
+    motor: "NEMA8"                # mặc định — sửa cho khớp layout/hàng thật
+    motor_body_mm: 25.0           # mặc định — sửa cho khớp layout/hàng thật
+  nozzle_length_mm: 20.0          # mặc định — sửa cho khớp layout/hàng thật
+  holder_diameter_mm: 16.0        # mặc định — sửa cho khớp layout/hàng thật
+  holder_length_mm: 25.0          # mặc định — sửa cho khớp layout/hàng thật
+
+vision:
+  cam_top:
+    board_mm: [38.0, 38.0]        # mặc định — sửa cho khớp layout/hàng thật
+    lens: "M12"                   # mặc định — sửa cho khớp layout/hàng thật
+    ring_light_diameter_mm: 60.0  # mặc định — sửa cho khớp layout/hàng thật
+    optical_offset_x_mm: -50.0    # mặc định — sửa cho khớp layout/hàng thật
+    working_distance_mm: 40.0     # mặc định — sửa cho khớp layout/hàng thật
+  cam_bottom:
+    ring_light_diameter_mm: 90.0  # mặc định — sửa cho khớp layout/hàng thật
+    glass_thickness_mm: 3.0       # mặc định — sửa cho khớp layout/hàng thật
+    working_distance_mm: 35.0     # mặc định — sửa cho khớp layout/hàng thật
+
+feeder:
+  slot_pitch_mm: 15.0             # mặc định — sửa cho khớp layout/hàng thật
+  bank_slots: 20                  # mặc định — sửa cho khớp layout/hàng thật
+  pick_height_mm: 28.0            # mặc định — sửa cho khớp layout/hàng thật
+  strip_lanes: 4                  # mặc định — sửa cho khớp layout/hàng thật
+  tray_pockets: [4, 6]            # mặc định — sửa cho khớp layout/hàng thật
+  tape:
+    sprocket_hole_mm: 1.5         # EIA-481
+    sprocket_pitch_mm: 4.0        # EIA-481
+    hole_to_edge_mm: 1.75         # EIA-481
+    hole_to_pocket_mm:            # EIA-481 theo bề rộng băng
+      8: 3.5
+      12: 5.5
+      16: 7.5
+      24: 11.5
+  reel:
+    diameter_7in_mm: 178.0        # cuộn 7 inch tiêu chuẩn
+    hub_hole_mm: 13.0             # cuộn 7 inch tiêu chuẩn
+
+fixture:
+  max_board_mm: [200.0, 150.0, 1.6]  # mặc định — sửa cho khớp layout/hàng thật
+  nozzle_changer_slots: 6            # mặc định — sửa cho khớp layout/hàng thật
+
+# Bảng kích thước catalog dùng cho kiểm tra tự động (mục 8.5).
+catalog:
+  rails:
+    MGN7:  {width_mm: 7.0,  height_mm: 5.0,  hole_pitch_mm: 15.0}
+    MGN12: {width_mm: 12.0, height_mm: 8.0,  hole_pitch_mm: 25.0}
+    MGN15: {width_mm: 15.0, height_mm: 10.0, hole_pitch_mm: 40.0}
+    HGR15: {width_mm: 15.0, height_mm: 15.0, hole_pitch_mm: 60.0}
+    HGR20: {width_mm: 20.0, height_mm: 17.5, hole_pitch_mm: 60.0}
+  carriages:
+    MGN7H:   {width_mm: 17.0, height_mm: 8.0,  length_mm: 30.8}
+    MGN12H:  {width_mm: 27.0, height_mm: 13.0, length_mm: 45.4}
+    MGN15H:  {width_mm: 32.0, height_mm: 16.0, length_mm: 58.8}
+    HGH15CA: {width_mm: 34.0, height_mm: 28.0, length_mm: 61.4}
+    HGH20CA: {width_mm: 44.0, height_mm: 30.0, length_mm: 77.5}
+  motors:
+    NEMA17: {square_mm: 42.3, hole_spacing_mm: 31.0, boss_diameter_mm: 22.0, shaft_diameter_mm: 5.0}
+    NEMA23: {square_mm: 56.4, hole_spacing_mm: 47.14, boss_diameter_mm: 38.1, shaft_diameter_mm: 8.0}
+    NEMA11: {square_mm: 28.2, hole_spacing_mm: 23.0, boss_diameter_mm: 22.0}
+    NEMA8:  {square_mm: 20.3, hole_spacing_mm: 16.0}
+  nozzles:
+    "501": {tip_outer_mm: 0.7, tip_inner_mm: 0.4}  # ASSUMPTION — đo lại trên hàng thật
+    "502": {tip_outer_mm: 0.8, tip_inner_mm: 0.5}  # ASSUMPTION — đo lại trên hàng thật
+    "503": {tip_outer_mm: 1.0, tip_inner_mm: 0.6}
+    "504": {tip_outer_mm: 1.3, tip_inner_mm: 0.8}  # ASSUMPTION — đo lại trên hàng thật
+    "505": {tip_outer_mm: 1.6, tip_inner_mm: 1.0}  # ASSUMPTION — đo lại trên hàng thật
+    "506": {tip_outer_mm: 2.0, tip_inner_mm: 1.2}  # ASSUMPTION — đo lại trên hàng thật
+  ballscrew:
+    SFU1605:
+      diameter_mm: 16.0
+      pitch_mm: 5.0
+      nut_body_diameter_mm: 28.0
+      nut_flange_diameter_mm: 48.0
+      nut_length_mm: 42.0
+  tray_jedec:
+    width_mm: 322.6
+    depth_mm: 135.9
+    height_mm: 7.62

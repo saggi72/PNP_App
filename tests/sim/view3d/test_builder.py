@@ -50,8 +50,14 @@ def test_work_area_position(graph: object, layout: Layout) -> None:
 
 def test_kinematic_chain_order(graph: object) -> None:
     names = kinematic_chain(2)
-    for child, parent in zip(names[1:], names[:-1], strict=True):
+    trunk = ["base", "gantry_y", "beam_x", "carriage_x", "head"]
+    for child, parent in zip(trunk[1:], trunk[:-1], strict=True):
         assert graph.node(child).parent == parent  # type: ignore[attr-defined]
+    for index in range(2):
+        branch = names[5 + index * 4 : 9 + index * 4]
+        assert graph.node(branch[0]).parent == "head"  # type: ignore[attr-defined]
+        for child, parent in zip(branch[1:], branch[:-1], strict=True):
+            assert graph.node(child).parent == parent  # type: ignore[attr-defined]
 
 
 def test_camera_top_is_child_of_head(graph: object) -> None:

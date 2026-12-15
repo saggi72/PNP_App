@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import pyvista as pv
 
@@ -62,4 +63,4 @@ def ic_tray(params: TrayParams) -> pv.PolyData:
                 )
             )
         )
-    return base.merge(pockets)
+    return cast(pv.PolyData, base.merge(pockets))

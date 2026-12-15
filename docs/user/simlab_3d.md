@@ -27,15 +27,16 @@ chuyển động đồng bộ với engine mô phỏng.
 | Vệt đường đi | Checkbox **Vệt đường đi** — vẽ đường đi của đầu máy |
 | Chụp ảnh | Nút **Chụp ảnh** — lưu PNG vào thư mục `captures/` |
 | Quay video | Nút **Quay video** — ghi chuỗi PNG; có ffmpeg trong PATH thì ghép MP4, không có thì giữ PNG và báo |
-| fps | Hiện góc phải thanh công cụ; dưới 20 fps tự hạ mức chi tiết (LOD) |
+| fps | Hiện góc phải thanh công cụ; fps thấp kéo dài tự hạ mức chi tiết (LOD) |
 
 ## 3. Mức chi tiết (LOD)
 
 - **Đơn giản** (0): hộp bao — máy yếu
-- **Chuẩn** (1): hình dạng chính — mặc định
-- **Chi tiết** (2): rãnh T, bước ren, đèn vòng, nhãn feeder
+- **Chuẩn** (1): hình dạng chính (có rãnh T, đèn vòng) — mặc định
+- **Chi tiết** (2): thêm bước ren trục vít và nhãn feeder, viền cạnh, khử răng cưa
 
-Tự hạ mức khi fps dưới 20, tự nâng khi fps trên 40.
+Tự hạ mức khi fps dưới 20 kéo dài, tự nâng khi fps trên 40 kéo dài — cần 10 khung
+liên tiếp và chờ 2 giây sau mỗi lần đổi để mô hình không nhấp nháy.
 
 ## 4. Thay bộ phận bằng mô hình CAD thật
 
@@ -58,6 +59,32 @@ Tự hạ mức khi fps dưới 20, tự nâng khi fps trên 40.
 
 4. Mở lại layout — bộ phận hiển thị bằng mô hình thật. Nếu bounding box lệch
    quá 5 % so với kích thước trong layout, nhật ký có cảnh báo.
+
+### Bộ mô hình dựng sẵn của dự án
+
+`tools/pnp_models` sinh sẵn bộ mô hình GLB/STL cho mọi bộ phận máy PNP (khung,
+truyền động, đầu máy, nozzle, camera, feeder, phụ trợ). Cách dùng **trong app**:
+
+1. Trên thanh công cụ của SimLab, bấm **Sinh mô hình 3D**
+2. Chọn đợt (hoặc nhập id mô hình), tick **Kiểm tra** / **Preview** / **Zip**
+3. Bấm **Chạy** — log hiện bên trái, ảnh preview bên phải; xong thì view 3D tự
+   dựng lại với mô hình mới
+
+File ghi vào `assets/models/`, manifest và `layout_snippet.yaml` cập nhật theo.
+Xem `assets/models/MODELS.md` để biết chi tiết từng đợt và cách sửa kích thước.
+
+Layout mẫu dùng mô hình dựng sẵn: `simlab_layouts/co_ban_2_nozzle_glb.yaml`
+(pump, safety, cam_top dùng GLB; các bộ phận khác vẫn hình thủ tục) và
+`simlab_layouts/co_ban_2_nozzle_full_glb.yaml` (7 bộ phận dùng GLB). Gắn mô
+hình vào layout có sẵn bằng script:
+
+```powershell
+python tools/pnp_models/attach_to_layout.py simlab_layouts/co_ban_2_nozzle.yaml
+```
+
+GLB do tool sinh giữ **tên vật liệu từng phần** — view 3D dùng đúng vật liệu
+đó; tên lạ tự thay bằng vật liệu mặc định của bộ phận, và `material_override`
+trong layout luôn thắng.
 
 ## 5. Xuất PCB từ KiCad
 
@@ -82,7 +109,9 @@ cần thay đổi.
 
 View 3D kiểm tra hộp bao vùng đầu máy (nozzle, linh kiện trên nozzle, camera)
 so với vật cố định (feeder, thanh gá, trạm thay nozzle, kẹp PCB, linh kiện cao
-trên board). Khi phát hiện va chạm, sự kiện `collision` ghi vào nhật ký engine.
+trên board). Phép kiểm tra chạy khi đầu máy di chuyển ngang (XY): quét đường đi
+trước khi tới đích. Khi phát hiện va chạm, sự kiện `collision` ghi vào nhật ký
+engine.
 
 ## 8. Xử lý sự cố
 

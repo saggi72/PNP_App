@@ -34,9 +34,11 @@ def main(argv: list[str] | None = None) -> int:
     from pnp_studio.hal.sim_driver import SimMotionDriver
     from pnp_studio.services.machine_controller import MachineController
     from pnp_studio.ui.main_window import MainWindow
+    from pnp_studio.ui.theme import apply_theme
 
     cfg = _load_default_config()
     app = QApplication(sys.argv)
+    apply_theme(app)
     bus = EventBus()
     driver = SimMotionDriver(cfg)
     controller = MachineController(driver, cfg, bus)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pyvista as pv
@@ -95,7 +96,7 @@ def tape_feeder(params: TapeFeederParams) -> pv.PolyData:
                 )
             )
         )
-    return body.merge([tape, *pockets])
+    return cast(pv.PolyData, body.merge([tape, *pockets]))
 
 
 def _ring_y(inner_radius: float, outer_radius: float, width: float, resolution: int = 48) -> pv.PolyData:
@@ -149,3 +150,14 @@ def strip_feeder(params: StripFeederParams) -> pv.PolyData:
             params.height_mm,
         )
     )
+
+
+def feeder_label(text: str, height_mm: float = 6.0) -> pv.PolyData:
+    """Flat 3D text label lying on the XY plane, facing +Z.
+
+    Local origin: centre of the text. Used at the highest level of detail to
+    print the feeder id on top of the tape.
+    """
+    label = pv.Text3D(text, height=height_mm)
+    label.translate((-label.center[0], -label.center[1], 0.0), inplace=True)
+    return label

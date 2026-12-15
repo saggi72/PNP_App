@@ -62,8 +62,13 @@ def test_select_component_highlights(widget: View3DWidget) -> None:
     widget.select_component("head")
     assert widget._selected == "head"
     assert all(actor.prop.show_edges for actor in widget._actors["head"])
+    assert all(
+        actor.prop.edge_color == (1.0, 0.9, 0.2) for actor in widget._actors["head"]
+    )
     widget.select_component(None)
-    assert all(not actor.prop.show_edges for actor in widget._actors["head"])
+    assert all(
+        actor.prop.edge_color == (0.0, 0.0, 0.0) for actor in widget._actors["head"]
+    )
 
 
 def test_main_window_has_3d_tab(qtbot: object, layout: Layout) -> None:
@@ -84,3 +89,81 @@ def test_selection_syncs_between_2d_and_3d(qtbot: object, layout: Layout) -> Non
     ]
     assert any(component is not None and component.id == "f1" for component in selected)
     assert window.view3d._selected == "f1"
+
+
+def test_mesh_pick_selects_component(qtbot: object, widget: View3DWidget) -> None:
+    actor = widget._actors["f1"][0]
+    with qtbot.waitSignal(widget.component_selected) as blocker:  # type: ignore[attr-defined]
+        widget._on_mesh_picked(actor)
+    assert blocker.args == ["f1"]
+    assert widget._selected == "f1"
+    assert all(actor.prop.show_edges for actor in widget._actors["f1"])
+
+
+class _FakeInteractor:
+    """Minimal stand-in for the VTK interactor in click tests."""
+
+    def __init__(self, position: tuple[int, int]) -> None:
+        self.position = position
+
+    def GetEventPosition(self) -> tuple[int, int]:
+        return self.position
+
+
+def test_click_selects_component_without_drag(
+    qtbot: object, widget: View3DWidget, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    actor = widget._actors["f1"][0]
+    monkeypatch.setattr(widget, "_pick_actor_at", lambda x, y: actor)
+    widget._on_pick_press(_FakeInteractor((100, 100)), "LeftButtonPressEvent")
+    with qtbot.waitSignal(widget.component_selected) as blocker:  # type: ignore[attr-defined]
+        widget._on_pick_release(_FakeInteractor((101, 100)), "LeftButtonReleaseEvent")
+    assert blocker.args == ["f1"]
+    assert widget._selected == "f1"
+
+
+def test_drag_does_not_select_component(
+    widget: View3DWidget, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    actor = widget._actors["f1"][0]
+    monkeypatch.setattr(widget, "_pick_actor_at", lambda x, y: actor)
+    widget._on_pick_press(_FakeInteractor((100, 100)), "LeftButtonPressEvent")
+    widget._on_pick_release(_FakeInteractor((150, 100)), "LeftButtonReleaseEvent")
+    assert widget._selected is None
+
+
+def test_release_without_press_does_nothing(widget: View3DWidget) -> None:
+    widget._on_pick_release(_FakeInteractor((100, 100)), "LeftButtonReleaseEvent")
+    assert widget._selected is None
+
+
+def test_mesh_pick_ignores_unknown_actor(widget: View3DWidget) -> None:
+    widget._on_mesh_picked(object())
+    assert widget._selected is None
+
+
+def test_measure_mode_switches_picking(widget: View3DWidget) -> None:
+    widget.set_measure_mode(True)
+    assert widget._measure_enabled
+    widget.set_measure_mode(False)
+    assert not widget._measure_enabled
+
+
+def test_rebuild_reapplies_lod_and_picking(widget: View3DWidget, layout: Layout) -> None:
+    widget.set_lod(0)
+    widget.rebuild(layout)
+    assert widget.lod == 0
+    assert widget._actors["f1"][0].mapper.dataset.n_points == 8
+    if widget.plotter.iren is not None:
+        assert widget._pick_press_observer is not None
+        assert widget._pick_release_observer is not None
+
+
+def test_main_window_animates_view3d(qtbot: object, layout: Layout) -> None:
+    window = MainWindow(layout)
+    qtbot.addWidget(window)  # type: ignore[attr-defined]
+    world = window.context.world
+    world.axes["X"] = 30.0
+    window._update_view3d()
+    head = window.view3d.graph.world_matrix("head")[:3, 3]
+    assert head[0] == pytest.approx(30.0, abs=0.01)

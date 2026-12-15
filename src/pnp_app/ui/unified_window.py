@@ -1,0 +1,243 @@
+"""Unified window: MS PnP Studio sidebar with the machine page and the SimLab bench.
+
+The machine page drives the SimLab world directly through
+:class:`pnp_app.hal.simlab_driver.SimLabMotionDriver`, so connect / home / jog /
+actuators work in-process and the 3D view follows every move.
+"""
+from __future__ import annotations
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QCloseEvent
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QStackedWidget,
+    QStyle,
+    QWidget,
+)
+
+from pnp_app.hal.simlab_driver import SimLabMotionDriver
+from pnp_app.ui.calibration_page import CalibrationPage
+from pnp_app.ui.dashboard_page import DashboardPage
+from pnp_app.ui.feeder_page import FeederPage
+from pnp_app.ui.help_page import HelpPage
+from pnp_app.ui.job_page import JobPage, JobRunner
+from pnp_app.ui.labels import CONNECTED_STATES, STATE_COLORS, STATE_LABELS
+from pnp_app.ui.library_page import LibraryPage
+from pnp_app.ui.maintenance_page import MaintenancePage
+from pnp_app.ui.reports_page import ReportsPage
+from pnp_app.ui.run_page import RunPage
+from pnp_simlab.model.config_bridge import layout_to_config
+from pnp_simlab.model.layout import Layout
+from pnp_simlab.servers.line_server import SimContext
+from pnp_simlab.ui.simlab_page import SimLabPage
+from pnp_studio.config.schema import MachineConfig
+from pnp_studio.core.errors import ERROR_CATALOG, ErrorCode
+from pnp_studio.core.events import EventBus
+from pnp_studio.services.machine_controller import MachineController
+from pnp_studio.ui.machine_page import MachinePage
+from pnp_studio.ui.qt_bridge import QtEventBridge
+from pnp_studio.ui.theme import apply_theme
+
+SIDEBAR_ITEMS: list[tuple[str, str]] = [
+    ("Bảng điều khiển", "Trang tổng quan: trạng thái máy, tiến độ job và cảnh báo."),
+    ("Máy", "Kết nối, home, jog và điều khiển van, cảm biến."),
+    ("SimLab", "Bàn giả lập: mặt bằng 2D, view 3D, engine và server."),
+    ("Hiệu chuẩn", "Hiệu chuẩn camera, nozzle offset và hệ tọa độ."),
+    ("Thư viện", "Thư viện linh kiện, footprint và package."),
+    ("Feeder", "Cấu hình feeder, vị trí và kiểm tra băng linh kiện."),
+    ("Job", "Tạo và quản lý job gắp-đặt từ file CAD/BOM."),
+    ("Chạy", "Chạy, tạm dừng và theo dõi job."),
+    ("Bảo trì", "Lịch bảo trì, kiểm tra và nhật ký máy."),
+    ("Báo cáo", "Báo cáo năng suất và lỗi."),
+    ("Trợ giúp", "Hướng dẫn sử dụng và thông tin phiên bản."),
+]
+
+SIDEBAR_MIN_WIDTH = 170
+SIDEBAR_MAX_WIDTH = 220
+
+SIDEBAR_ICONS: dict[str, QStyle.StandardPixmap] = {
+    "Bảng điều khiển": QStyle.StandardPixmap.SP_ComputerIcon,
+    "Máy": QStyle.StandardPixmap.SP_DesktopIcon,
+    "SimLab": QStyle.StandardPixmap.SP_FileDialogContentsView,
+    "Hiệu chuẩn": QStyle.StandardPixmap.SP_FileDialogDetailedView,
+    "Thư viện": QStyle.StandardPixmap.SP_DirIcon,
+    "Feeder": QStyle.StandardPixmap.SP_FileIcon,
+    "Job": QStyle.StandardPixmap.SP_FileDialogListView,
+    "Chạy": QStyle.StandardPixmap.SP_MediaPlay,
+    "Bảo trì": QStyle.StandardPixmap.SP_FileDialogInfoView,
+    "Báo cáo": QStyle.StandardPixmap.SP_FileDialogDetailedView,
+    "Trợ giúp": QStyle.StandardPixmap.SP_DialogHelpButton,
+}
+
+
+class UnifiedWindow(QMainWindow):
+    """One window: machine control on the left, the SimLab bench inside."""
+
+    def __init__(self, layout: Layout) -> None:
+        super().__init__()
+        apply_theme(QApplication.instance())
+        self._layout = layout
+        self.setWindowTitle(self.tr("MS PnP Studio — SimLab"))
+        self.resize(1500, 950)
+        self.context = SimContext(layout)
+        # Build the world now so the SimLab run panel timer starts ticking it;
+        # the machine page drives this same world directly.
+        _ = self.context.world
+        self.cfg: MachineConfig = layout_to_config(layout)
+        self.bus = EventBus()
+        self.driver = SimLabMotionDriver(self.context)
+        self.controller = MachineController(self.driver, self.cfg, self.bus)
+        self.bridge = QtEventBridge(self.bus, self)
+        self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
+        self._build_ui()
+        self.controller.start()
+        self.bridge.state_changed.connect(self._on_state_changed)
+        self.bridge.position_changed.connect(self._on_position_changed)
+        self.bridge.error_raised.connect(self._on_error)
+
+    def _build_ui(self) -> None:
+        central = QWidget(self)
+        layout = QHBoxLayout(central)
+        self.sidebar = QListWidget(central)
+        self.sidebar.setObjectName("sidebar")
+        self.sidebar.setMinimumWidth(SIDEBAR_MIN_WIDTH)
+        self.sidebar.setMaximumWidth(SIDEBAR_MAX_WIDTH)
+        for title, description in SIDEBAR_ITEMS:
+            item = QListWidgetItem(title)
+            item.setToolTip(description)
+            icon = SIDEBAR_ICONS.get(title)
+            if icon is not None:
+                item.setIcon(self.style().standardIcon(icon))
+            self.sidebar.addItem(item)
+        self.pages = QStackedWidget(central)
+        self.machine_page = MachinePage(self.controller, self.cfg, self.bridge, self.pages)
+        self.simlab_page = SimLabPage(self._layout, self.pages, context=self.context)
+        self.dashboard_page = DashboardPage(
+            self.controller, self.bridge, self.context, self.cfg, self.pages
+        )
+        self.calibration_page = CalibrationPage(self.controller, self.context, self.pages)
+        self.library_page = LibraryPage(self.pages)
+        self.feeder_page = FeederPage(self.context, self.pages)
+        self.job_page = JobPage(self.job_runner, self.context, self.pages)
+        self.run_page = RunPage(self.job_runner, self.job_page.start_job, self.pages)
+        self.maintenance_page = MaintenancePage(self.context, self.pages)
+        self.reports_page = ReportsPage(self.context, self.pages)
+        self.help_page = HelpPage(self.pages)
+        page_widgets = {
+            "Bảng điều khiển": self.dashboard_page,
+            "Máy": self.machine_page,
+            "SimLab": self.simlab_page,
+            "Hiệu chuẩn": self.calibration_page,
+            "Thư viện": self.library_page,
+            "Feeder": self.feeder_page,
+            "Job": self.job_page,
+            "Chạy": self.run_page,
+            "Bảo trì": self.maintenance_page,
+            "Báo cáo": self.reports_page,
+            "Trợ giúp": self.help_page,
+        }
+        for title, _ in SIDEBAR_ITEMS:
+            self.pages.addWidget(page_widgets[title])
+        self.sidebar.currentRowChanged.connect(self.pages.setCurrentIndex)
+        self.sidebar.setCurrentRow(1)
+        self.dashboard_page.open_simlab.connect(self._open_simlab_page)
+        layout.addWidget(self.sidebar, 1)
+        layout.addWidget(self.pages, 9)
+        self.setCentralWidget(central)
+        self._build_status_bar()
+        self._build_estop()
+        self.simlab_page.status_message.connect(self.message_label.setText)
+        self.simlab_page.sim_status.connect(self.sim_label.setText)
+
+    def _build_status_bar(self) -> None:
+        bar = self.statusBar()
+        self.connection_label = QLabel(self.tr("Driver: sim"), bar)
+        self.state_label = QLabel(self.tr("Chưa kết nối"), bar)
+        self.message_label = QLabel(self.tr("Sẵn sàng"), bar)
+        self.sim_label = QLabel("t=0.00s", bar)
+        self.position_labels: dict[str, QLabel] = {}
+        bar.addWidget(self.connection_label)
+        bar.addWidget(self.state_label)
+        bar.addWidget(self.message_label, 1)
+        for axis in self.cfg.axes:
+            label = QLabel(f"{axis.name}: 0.000", bar)
+            self.position_labels[axis.name] = label
+            bar.addPermanentWidget(label)
+        bar.addPermanentWidget(self.sim_label)
+
+    def _build_estop(self) -> None:
+        self.estop_button = QPushButton(self.tr("E-STOP"), self)
+        self.estop_button.setObjectName("danger")
+        self.estop_button.setToolTip(self.tr("Dừng khẩn cấp: chốt trạng thái và tắt mọi van"))
+        self.estop_button.clicked.connect(self._on_estop)
+        toolbar = self.addToolBar(self.tr("An toàn"))
+        toolbar.setMovable(False)
+        toolbar.addWidget(self.estop_button)
+
+    def _open_simlab_page(self) -> None:
+        """Switch the sidebar to the SimLab page."""
+        titles = [self.sidebar.item(i).text() for i in range(self.sidebar.count())]
+        self.sidebar.setCurrentRow(titles.index("SimLab"))
+
+    def _on_estop(self) -> None:
+        self.controller.estop()
+
+    def _on_state_changed(self, state: str) -> None:
+        label = STATE_LABELS.get(state, state)
+        self.state_label.setText(f"{label} ({state})")
+        color = STATE_COLORS.get(state, "#888888")
+        self.state_label.setStyleSheet(f"color: {color}; font-weight: bold;")
+        if state in CONNECTED_STATES:
+            self.connection_label.setText(self.tr("Đã kết nối"))
+        elif state == "DISCONNECTED":
+            self.connection_label.setText(self.tr("Chưa kết nối"))
+
+    def _on_position_changed(self, position: dict[str, float]) -> None:
+        for name, label in self.position_labels.items():
+            if name in position:
+                label.setText(f"{name}: {position[name]:.3f}")
+
+    def _on_error(self, code: str, detail: str) -> None:
+        """Show the error in a non-modal box; never block the event loop.
+
+        A modal dialog opened from a queued signal can fire during teardown and
+        crash the process, so the box is shown non-modally and only while the
+        window is actually visible (the machine log always keeps the error).
+        """
+        try:
+            info = ERROR_CATALOG[ErrorCode(code)]
+        except (KeyError, ValueError):
+            title = self.tr("Lỗi")
+            message = f"{code}: {detail}"
+        else:
+            title = info.title_vi
+            message = (
+                f"{info.title_vi}\n\n{self.tr('Nguyên nhân')}: {info.cause_vi}\n"
+                f"{self.tr('Cách khắc phục')}: {info.fix_vi}\n\n{detail}"
+            )
+        if not self.isVisible():
+            return
+        previous = getattr(self, "_error_box", None)
+        if previous is not None:
+            previous.close()
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Critical)
+        box.setWindowTitle(title)
+        box.setText(message)
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.show()
+        self._error_box = box
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.job_runner.stop()
+        self.controller.stop()
+        self.simlab_page.stop()
+        self.bridge.close()
+        super().closeEvent(event)

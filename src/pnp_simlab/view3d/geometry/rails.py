@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import pyvista as pv
 
@@ -53,7 +54,7 @@ def linear_rail(params: LinearRailParams) -> pv.PolyData:
             params.height_mm,
         )
     )
-    return base.merge(ridge)
+    return cast(pv.PolyData, base.merge(ridge))
 
 
 def carriage_block(params: CarriageBlockParams) -> pv.PolyData:

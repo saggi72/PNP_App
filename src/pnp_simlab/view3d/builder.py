@@ -15,10 +15,12 @@ import pyvista as pv
 from pnp_simlab.model.components import (
     CameraBottom,
     CameraTop,
+    ComponentBase,
     FeederRail,
     Gantry,
     Head,
     ICTray,
+    ModelSourceSpec,
     NozzleChanger,
     NozzleTip,
     PcbTable,
@@ -30,13 +32,19 @@ from pnp_simlab.model.components import (
     WorkArea,
 )
 from pnp_simlab.model.layout import Layout
-from pnp_simlab.view3d.geometry.ballscrew import BallscrewParams, ballscrew_shaft
+from pnp_simlab.view3d.assets import ModelCache, ModelSource
+from pnp_simlab.view3d.geometry.ballscrew import (
+    BallscrewParams,
+    ballscrew_shaft,
+    threaded_shaft,
+)
 from pnp_simlab.view3d.geometry.camera import CameraParams, camera_module
 from pnp_simlab.view3d.geometry.extrusion import ExtrusionParams, extrusion_bar
 from pnp_simlab.view3d.geometry.feeder import (
     ReelParams,
     StripFeederParams,
     TapeFeederParams,
+    feeder_label,
     reel,
     strip_feeder,
     tape_feeder,
@@ -62,6 +70,7 @@ from pnp_simlab.view3d.geometry.rails import (
     linear_rail,
 )
 from pnp_simlab.view3d.geometry.tray import TrayParams, ic_tray
+from pnp_simlab.view3d.materials import MATERIALS
 from pnp_simlab.view3d.scene import (
     Layer,
     SceneGraph,
@@ -83,6 +92,37 @@ NOZZLE_HANG_MM = 10.0
 PCB_THICKNESS_MM = 1.6
 PCB_FEATURE_HEIGHT_MM = 0.01
 PCB_FIDUCIAL_DIAMETER_MM = 1.0
+
+# Model files (GLB/STL) are read once per (path, mtime) and shared by every build.
+MODEL_CACHE = ModelCache()
+
+
+def _add_model_source(
+    graph: SceneGraph, component: ComponentBase, node_name: str, default_material: str
+) -> bool:
+    """Add the component's GLB/STL model when ``model_source`` is set.
+
+    Returns True when the model replaced the procedural shape. Each GLB node
+    keeps its own material name; unknown names fall back to ``default_material``
+    and ``material_override`` wins over both.
+    """
+    source = component.model_source
+    if not isinstance(source, ModelSourceSpec):
+        return False
+    parts = MODEL_CACHE.load_parts(
+        ModelSource(
+            file=source.file,
+            scale=source.scale,
+            offset_mm=source.offset_mm,
+            rotation_deg=source.rotation_deg,
+        )
+    )
+    for mesh, material in parts:
+        name = source.material_override or material or default_material
+        if name not in MATERIALS:
+            name = default_material
+        graph.add_mesh(node_name, mesh, name)
+    return True
 
 
 def build_scene(layout: Layout) -> SceneGraph:
@@ -176,6 +216,9 @@ def _build_gantry(graph: SceneGraph, layout: Layout) -> None:
         graph.add_mesh("gantry_y", rail, "steel_ground")
     graph.add_mesh("gantry_y", screw_y, "steel_ground")
     graph.add_mesh("gantry_y", motor_y, "steel_black_oxide")
+    graph.add_detail_mesh(
+        "gantry_y", threaded_shaft(BallscrewParams(length_mm=travel_y)).rotate_z(90.0), "steel_ground"
+    )
 
     beam = extrusion_bar(ExtrusionParams(width_mm=FRAME_PROFILE_MM, length_mm=travel_x + 100.0))
     beam.translate((-(travel_x + 100.0) / 2.0, 0.0, 0.0), inplace=True)
@@ -190,6 +233,13 @@ def _build_gantry(graph: SceneGraph, layout: Layout) -> None:
     graph.add_mesh("beam_x", rail_x, "steel_ground")
     graph.add_mesh("beam_x", screw_x, "steel_ground")
     graph.add_mesh("beam_x", motor_x, "steel_black_oxide")
+    graph.add_detail_mesh(
+        "beam_x",
+        threaded_shaft(BallscrewParams(length_mm=travel_x)).translate(
+            (-travel_x / 2.0, 0.0, FRAME_PROFILE_MM + 10.0)
+        ),
+        "steel_ground",
+    )
 
     carriage = carriage_block(CarriageBlockParams())
     carriage.translate((-20.0, 0.0, FRAME_PROFILE_MM), inplace=True)
@@ -239,6 +289,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.mount_offset_x_mm, component.mount_offset_y_mm, 0.0),
                 layer=Layer.HEAD,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(component.id, camera_module(CameraParams()), "plastic_black")
             continue
         if isinstance(component, CameraBottom):
@@ -248,6 +300,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0) @ rotation_x(180.0),
                 layer=Layer.PCB,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(component.id, camera_module(CameraParams()), "plastic_black")
             continue
         if isinstance(component, FeederRail):
@@ -257,6 +311,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.FEEDER,
             )
+            if _add_model_source(graph, component, component.id, "aluminum_anodized"):
+                continue
             graph.add_mesh(
                 component.id,
                 extrusion_bar(
@@ -272,6 +328,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0) @ rotation_z(90.0),
                 layer=Layer.FEEDER,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(
                 component.id,
                 tape_feeder(
@@ -290,6 +348,11 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 (0.0, -component.footprint_y_mm / 2.0 - 90.0, FEEDER_HEIGHT_MM), inplace=True
             )
             graph.add_mesh(component.id, reel_mesh, "plastic_black")
+            label = feeder_label(component.id)
+            label.translate(
+                (component.footprint_y_mm / 2.0, 0.0, FEEDER_HEIGHT_MM + 1.5), inplace=True
+            )
+            graph.add_detail_mesh(component.id, label, "plastic_print")
             continue
         if isinstance(component, StripFeeder):
             graph.add_node(
@@ -298,6 +361,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0) @ rotation_z(90.0),
                 layer=Layer.FEEDER,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(
                 component.id,
                 strip_feeder(
@@ -309,6 +374,11 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 ),
                 "plastic_black",
             )
+            label = feeder_label(component.id)
+            label.translate(
+                (component.footprint_y_mm / 2.0, 0.0, 20.0 + 1.5), inplace=True
+            )
+            graph.add_detail_mesh(component.id, label, "plastic_print")
             continue
         if isinstance(component, ICTray):
             graph.add_node(
@@ -317,6 +387,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.FEEDER,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(
                 component.id,
                 ic_tray(
@@ -340,6 +412,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.PCB,
             )
+            if _add_model_source(graph, component, component.id, "fr4_green_mask"):
+                continue
             graph.add_mesh(
                 component.id,
                 pcb_board(
@@ -384,6 +458,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.HEAD,
             )
+            if _add_model_source(graph, component, component.id, "aluminum_anodized"):
+                continue
             graph.add_mesh(
                 component.id,
                 nozzle_changer(
@@ -404,6 +480,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.PCB,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(
                 component.id,
                 reject_box(
@@ -422,6 +500,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.FRAME,
             )
+            if _add_model_source(graph, component, component.id, "steel_black_oxide"):
+                continue
             graph.add_mesh(component.id, vacuum_pump(PumpParams()), "steel_black_oxide")
             continue
         if isinstance(component, Safety):
@@ -431,6 +511,8 @@ def _build_components(graph: SceneGraph, layout: Layout) -> None:
                 local_matrix=translation(component.x_mm, component.y_mm, 0.0),
                 layer=Layer.FRAME,
             )
+            if _add_model_source(graph, component, component.id, "plastic_black"):
+                continue
             graph.add_mesh(component.id, estop_button(EStopParams()), "plastic_black")
             continue
 

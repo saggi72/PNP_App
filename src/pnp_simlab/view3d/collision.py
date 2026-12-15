@@ -13,13 +13,22 @@ from dataclasses import dataclass
 import numpy as np
 
 from pnp_simlab.engine.events import EventLog
-from pnp_simlab.view3d.scene import Layer, SceneGraph
+from pnp_simlab.engine.world import PlacementResult
+from pnp_simlab.view3d.geometry.nozzle import NozzleParams
+from pnp_simlab.view3d.geometry.packages import PACKAGE_SIZES_MM, package_kind_for
+from pnp_simlab.view3d.scene import PLACED_NODE, Layer, SceneGraph
 
 # mặc định — sửa khi cần đúng kích thước đầu máy thật.
 HEAD_HALF_WIDTH_MM = 60.0
 HEAD_HALF_DEPTH_MM = 30.0
 SWEEP_STEPS = 20
 COLLISION_CATEGORY = "collision"
+MOVING_ROOT = "head"
+# Khoảng hở dưới đầu nozzle: phải nhỏ hơn 12 mm (đáy nozzle 52 mm − feeder 40 mm)
+# để đầu máy ở Z = 0 vẫn không chạm feeder khi chạy ngang.
+TIP_MARGIN_MM = 5.0
+# Phủ tấm đầu máy (8 mm) và thân camera trên (25 mm).
+HEAD_TOP_MARGIN_MM = 40.0
 
 
 @dataclass(frozen=True)
@@ -69,13 +78,30 @@ def head_volume(
     )
 
 
+def _descends_from(graph: SceneGraph, name: str, ancestor: str) -> bool:
+    """True when ``name`` is ``ancestor`` or one of its descendants."""
+    current: str | None = name
+    while current is not None:
+        if current == ancestor:
+            return True
+        current = graph.node(current).parent
+    return False
+
+
 def obstacles_from_graph(graph: SceneGraph) -> list[tuple[str, Box3D]]:
-    """Fixed obstacles: feeder, PCB and head layer nodes with meshes."""
+    """Fixed obstacles: feeder, PCB and head layer nodes with meshes.
+
+    Nodes of the moving head (``head`` and everything hanging from it) and the
+    merged ``placed_parts`` node are skipped: the head would collide with
+    itself, and the merged placement mesh spans the whole board.
+    """
     obstacles: list[tuple[str, Box3D]] = []
     for node in graph.nodes():
         if node.layer not in (Layer.FEEDER, Layer.PCB, Layer.HEAD):
             continue
         if not node.meshes:
+            continue
+        if node.name == PLACED_NODE or _descends_from(graph, node.name, MOVING_ROOT):
             continue
         world = graph.world_matrix(node.name)
         for mesh, _material in node.meshes:
@@ -99,6 +125,45 @@ def obstacles_from_graph(graph: SceneGraph) -> list[tuple[str, Box3D]]:
             )
             obstacles.append((node.name, box))
     return obstacles
+
+
+def placement_obstacles(
+    placements: list[PlacementResult],
+    pcb_origin_mm: tuple[float, float] = (0.0, 0.0),
+    pcb_top_z_mm: float = 1.6,
+) -> list[tuple[str, Box3D]]:
+    """One box per placed part, sized from the package kind of its part code."""
+    obstacles: list[tuple[str, Box3D]] = []
+    for placement in placements:
+        width, depth, height = PACKAGE_SIZES_MM[package_kind_for(placement.part_code)]
+        x = pcb_origin_mm[0] + placement.actual_x_mm
+        y = pcb_origin_mm[1] + placement.actual_y_mm
+        obstacles.append(
+            (
+                placement.ref,
+                Box3D(
+                    x - width / 2.0,
+                    y - depth / 2.0,
+                    pcb_top_z_mm,
+                    x + width / 2.0,
+                    y + depth / 2.0,
+                    pcb_top_z_mm + height,
+                ),
+            )
+        )
+    return obstacles
+
+
+def head_z_range(graph: SceneGraph) -> tuple[float, float]:
+    """Z limits of the head volume: below the lowest nozzle tip to above the head."""
+    head_z = float(graph.world_matrix(MOVING_ROOT)[2, 3])
+    tip_bottoms = [
+        float(graph.world_matrix(node.name)[2, 3]) - NozzleParams().length_mm
+        for node in graph.nodes()
+        if node.name.startswith("nozzle_tip_")
+    ]
+    z_min = (min(tip_bottoms) if tip_bottoms else head_z) - TIP_MARGIN_MM
+    return z_min, head_z + HEAD_TOP_MARGIN_MM
 
 
 class CollisionChecker:

@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
+import numpy as np
 import pyvista as pv
 
 
@@ -41,6 +43,12 @@ class CouplingParams:
     diameter_mm: float = 16.0
 
 
+# mặc định — sửa khi cần đúng ren thật.
+THREAD_PITCH_MM = 5.0
+THREAD_DEPTH_MM = 1.0
+THREAD_POINTS_PER_TURN = 16
+
+
 def ballscrew_shaft(params: BallscrewParams) -> pv.PolyData:
     """Cylindrical screw shaft (thread simplified to the plain shaft).
 
@@ -55,6 +63,26 @@ def ballscrew_shaft(params: BallscrewParams) -> pv.PolyData:
         resolution=params.resolution,
         capping=True,
     )
+
+
+def threaded_shaft(params: BallscrewParams) -> pv.PolyData:
+    """Screw shaft with a helical thread (detail level of the 3D view).
+
+    Local origin: centre of the start face (x = 0). The shaft extends to
+    x = ``length_mm`` along the X axis; the thread is a tube wound around the
+    shaft surface with ``THREAD_PITCH_MM`` between turns.
+    """
+    shaft = ballscrew_shaft(params)
+    turns = params.length_mm / THREAD_PITCH_MM
+    count = max(int(turns * THREAD_POINTS_PER_TURN), 2)
+    t = np.linspace(0.0, params.length_mm, count)
+    angle = 2.0 * np.pi * t / THREAD_PITCH_MM
+    radius = params.diameter_mm / 2.0
+    points = np.column_stack([t, radius * np.cos(angle), radius * np.sin(angle)])
+    thread = pv.lines_from_points(points).tube(
+        radius=THREAD_DEPTH_MM / 2.0, n_sides=6
+    )
+    return cast(pv.PolyData, shaft.merge(thread))
 
 
 def ballscrew_nut(params: NutParams) -> pv.PolyData:

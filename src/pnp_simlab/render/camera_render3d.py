@@ -64,7 +64,7 @@ class CameraRenderer3D:
         view_angle = 2.0 * np.degrees(
             np.arctan((height * mm_per_px) / 2.0 / max(distance, 1e-3))
         )
-        plotter = pv.Plotter(off_screen=True, window_size=(width, height))
+        plotter = pv.Plotter(off_screen=True, window_size=[width, height])
         plotter.enable_lightkit()
         for node in self.graph.nodes():
             if not node.meshes or not node.visible:
@@ -77,7 +77,7 @@ class CameraRenderer3D:
                 color = get_material(material).color
                 actor = plotter.add_mesh(mesh, color=color)
                 actor.user_matrix = world_matrix
-        plotter.set_background(color="#101010")
+        plotter.background_color = pv.Color("#101010")
         vtk_camera = plotter.camera
         vtk_camera.position = tuple(position)
         vtk_camera.focal_point = (position[0], position[1], focal_z_mm)

@@ -9,6 +9,7 @@ from pnp_simlab.view3d.geometry.feeder import (
     ReelParams,
     StripFeederParams,
     TapeFeederParams,
+    feeder_label,
     pocket_centers,
     reel,
     strip_feeder,
@@ -81,6 +82,13 @@ def test_reel_bounds_and_hub_hole() -> None:
 def test_strip_feeder_bounds() -> None:
     mesh = strip_feeder(StripFeederParams(width_mm=30.0, length_mm=150.0, height_mm=20.0))
     assert_bounds(mesh, (0.0, 150.0, -15.0, 15.0, 0.0, 20.0))
+
+
+def test_feeder_label_has_geometry() -> None:
+    label = feeder_label("f1")
+    assert label.n_points > 0
+    assert label.n_faces > 0
+    assert label.bounds[5] - label.bounds[4] > 0.0
 
 
 def test_tray_bounds_and_pocket_grid() -> None:

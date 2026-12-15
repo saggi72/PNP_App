@@ -1,8 +1,8 @@
 ﻿<#
-  run.ps1 — Khởi động MS PnP Studio.
+  run.ps1 — Khởi động MS PnP Studio (app thống nhất: máy + SimLab).
   Cách dùng:
       powershell -ExecutionPolicy Bypass -File .\run.ps1
-      powershell -ExecutionPolicy Bypass -File .\run.ps1 --version
+      powershell -ExecutionPolicy Bypass -File .\run.ps1 --layout simlab_layouts\co_ban_2_nozzle.yaml
   Hoặc bấm đúp run.bat.
 #>
 $ErrorActionPreference = 'Stop'
@@ -18,9 +18,11 @@ if (-not (Test-Path $venvPy)) {
     }
     Write-Host 'Đang cài thư viện (vài phút)...' -ForegroundColor Cyan
     & $venvPy -m pip install PyQt6 "pydantic>=2" PyYAML pyserial numpy
+    & $venvPy -m pip install pyvista pyqtgraph opencv-python pyvistaqt
+    & $venvPy -m pip install trimesh shapely mapbox-earcut manifold3d matplotlib
     if ($LASTEXITCODE -ne 0) { throw 'pip install lỗi. Kiểm tra kết nối mạng rồi thử lại.' }
 }
 
 $env:PYTHONPATH = Join-Path $root 'src'
-& $venvPy -m pnp_studio @args
+& $venvPy -m pnp_app @args
 exit $LASTEXITCODE

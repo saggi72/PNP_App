@@ -22,11 +22,21 @@ from pnp_simlab.view3d.builder import (
 )
 from pnp_simlab.view3d.geometry.head import HeadPlateParams
 from pnp_simlab.view3d.geometry.nozzle import NozzleParams
-from pnp_simlab.view3d.geometry.packages import PACKAGE_SIZES_MM, PackageParams, package_body
-from pnp_simlab.view3d.scene import Layer, SceneGraph, rotation_x, rotation_z, translation
+from pnp_simlab.view3d.geometry.packages import (
+    PackageParams,
+    package_body,
+    package_kind_for,
+)
+from pnp_simlab.view3d.scene import (
+    PLACED_NODE,
+    Layer,
+    SceneGraph,
+    rotation_x,
+    rotation_z,
+    translation,
+)
 
 INTERPOLATION_TIME_S = 0.1
-PLACED_NODE = "placed_parts"
 
 
 @dataclass
@@ -39,14 +49,6 @@ class Snapshot:
     feeder_advance: dict[str, float] = field(default_factory=dict)
     placements: list[PlacementResult] = field(default_factory=list)
     sim_time: float = 0.0
-
-
-def package_kind_for(part_code: str) -> str:
-    """Map a part code such as ``R0603`` to a package kind such as ``0603``."""
-    for kind in PACKAGE_SIZES_MM:
-        if part_code.endswith(kind):
-            return kind
-    return "0603"
 
 
 class Animator:

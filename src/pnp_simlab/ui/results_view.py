@@ -29,7 +29,7 @@ class ResultsView(QWidget):
         self.histogram = pg.PlotWidget(title="Histogram sai số (mm)")
         self.histogram.showGrid(x=True, y=True, alpha=0.3)
         self.histogram_curve = self.histogram.plot(
-            stepMode=True, fillLevel=0, brush="#6080e0", pen=pg.mkPen("#a0b0ff")
+            stepMode="center", fillLevel=0, brush="#6080e0", pen=pg.mkPen("#a0b0ff")
         )
         self.goal_line = pg.InfiniteLine(
             pos=GOAL_MM, angle=90, pen=pg.mkPen("#e0c060", width=2)

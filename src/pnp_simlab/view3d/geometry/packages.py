@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, cast
 
 import pyvista as pv
 
@@ -26,6 +26,14 @@ CHIP_KINDS = {"0201", "0402", "0603", "0805", "1206"}
 PackageKind = Literal[
     "0201", "0402", "0603", "0805", "1206", "SOT-23", "SOIC", "QFN", "QFP", "BGA"
 ]
+
+
+def package_kind_for(part_code: str) -> str:
+    """Map a part code such as ``R0603`` to a package kind such as ``0603``."""
+    for kind in PACKAGE_SIZES_MM:
+        if part_code.endswith(kind):
+            return kind
+    return "0603"
 
 
 @dataclass(frozen=True)
@@ -64,4 +72,4 @@ def package_body(params: PackageParams) -> pv.PolyData:
     right = pv.Box(
         bounds=(width / 2.0 - terminal, width / 2.0, -depth / 2.0, depth / 2.0, 0.0, height)
     )
-    return body.merge([left, right])
+    return cast(pv.PolyData, body.merge([left, right]))

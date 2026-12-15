@@ -17,5 +17,8 @@ venv/
 # Overnight runner data
 .overnight/
 
+# Model tool build artifacts
+pnp_models_*.zip
+
 # IDE
 .idea/

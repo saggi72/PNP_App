@@ -33,6 +33,8 @@ Cần cài nhóm phụ thuộc `sim` (pyqtgraph, opencv-python):
 - **Phải**: bảng thuộc tính của linh kiện đang chọn. Sửa giá trị là áp dụng ngay
   và có thể hoàn tác. Kiểm tra hợp lệ chạy lại tự động sau mỗi thay đổi.
 - **Dưới**: tab **Kiểm tra** liệt kê mọi vấn đề kèm cách sửa cụ thể.
+- **Tab 3D** (cạnh **Mặt bằng 2D**): dựng mô hình máy từ layout và chuyển động theo
+  engine — xem [simlab_3d.md](simlab_3d.md).
 
 Quy tắc hợp lệ chính:
 

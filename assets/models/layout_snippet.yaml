@@ -1,0 +1,759 @@
+aux/calib_plate:
+  file: aux/calib_plate.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/control_box:
+  file: aux/control_box.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/drag_chain_link:
+  file: aux/drag_chain_link.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/enclosure:
+  file: aux/enclosure.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/estop_button:
+  file: aux/estop_button.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/nozzle_changer_6:
+  file: aux/nozzle_changer_6.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/pressure_sensor:
+  file: aux/pressure_sensor.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/reject_bin:
+  file: aux/reject_bin.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/solenoid_valve:
+  file: aux/solenoid_valve.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/vacuum_filter:
+  file: aux/vacuum_filter.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/vacuum_pump:
+  file: aux/vacuum_pump.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+aux/vacuum_reservoir:
+  file: aux/vacuum_reservoir.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/feeder_bank:
+  file: feeder/feeder_bank.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/feeder_elec_12:
+  file: feeder/feeder_elec_12.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/feeder_elec_16:
+  file: feeder/feeder_elec_16.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/feeder_elec_24:
+  file: feeder/feeder_elec_24.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/feeder_elec_8:
+  file: feeder/feeder_elec_8.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/reel_7in_12:
+  file: feeder/reel_7in_12.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/reel_7in_16:
+  file: feeder/reel_7in_16.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/reel_7in_8:
+  file: feeder/reel_7in_8.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/reel_rack:
+  file: feeder/reel_rack.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/strip_feeder:
+  file: feeder/strip_feeder.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/tray_holder:
+  file: feeder/tray_holder.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+feeder/tray_jedec:
+  file: feeder/tray_jedec.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+fixture/pcb_clamp_table:
+  file: fixture/pcb_clamp_table.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+fixture/support_pin:
+  file: fixture/support_pin.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/base_plate:
+  file: frame/base_plate.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/corner_bracket_4040:
+  file: frame/corner_bracket_4040.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/frame_base:
+  file: frame/frame_base.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/leveling_foot:
+  file: frame/leveling_foot.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/profile_4040_L460:
+  file: frame/profile_4040_L460.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/profile_4040_L560:
+  file: frame/profile_4040_L560.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/profile_4040_L600:
+  file: frame/profile_4040_L600.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+frame/profile_4040_L700:
+  file: frame/profile_4040_L700.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/head_base:
+  file: head/head_base.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/motor_nema11_hollow:
+  file: head/motor_nema11_hollow.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/motor_nema8_hollow:
+  file: head/motor_nema8_hollow.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_holder_juki:
+  file: head/nozzle_holder_juki.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_501:
+  file: head/nozzle_juki_501.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_502:
+  file: head/nozzle_juki_502.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_503:
+  file: head/nozzle_juki_503.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_504:
+  file: head/nozzle_juki_504.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_505:
+  file: head/nozzle_juki_505.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/nozzle_juki_506:
+  file: head/nozzle_juki_506.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/rotary_vacuum_joint:
+  file: head/rotary_vacuum_joint.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/z_slide_1:
+  file: head/z_slide_1.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+head/z_slide_2:
+  file: head/z_slide_2.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+helper/calib_axes:
+  file: helper/calib_axes.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/ballscrew_nut_sfu1605:
+  file: motion/ballscrew_nut_sfu1605.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/ballscrew_shaft_sfu1605_L400:
+  file: motion/ballscrew_shaft_sfu1605_L400.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/ballscrew_shaft_sfu1605_L450:
+  file: motion/ballscrew_shaft_sfu1605_L450.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/carriage_HGH15CA:
+  file: motion/carriage_HGH15CA.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/carriage_MGN15H:
+  file: motion/carriage_MGN15H.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/carriage_MGN7H:
+  file: motion/carriage_MGN7H.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/carriage_x:
+  file: motion/carriage_x.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/coupling_8x10:
+  file: motion/coupling_8x10.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/endstop_optical:
+  file: motion/endstop_optical.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/gantry_y:
+  file: motion/gantry_y.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/motor_nema17_cl:
+  file: motion/motor_nema17_cl.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/motor_nema23_cl:
+  file: motion/motor_nema23_cl.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/rail_HGR15_L400:
+  file: motion/rail_HGR15_L400.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/rail_MGN15_L450:
+  file: motion/rail_MGN15_L450.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/rail_MGN7_L30:
+  file: motion/rail_MGN7_L30.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/support_bf12:
+  file: motion/support_bf12.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+motion/support_bk12:
+  file: motion/support_bk12.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+preview/machine_preview:
+  file: preview/machine_preview.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+vision/cam_bottom:
+  file: vision/cam_bottom.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+vision/cam_bracket_adjustable:
+  file: vision/cam_bracket_adjustable.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0
+vision/cam_top:
+  file: vision/cam_top.glb
+  scale: 1.0
+  offset_mm:
+  - 0.0
+  - 0.0
+  - 0.0
+  rotation_deg:
+  - 0.0
+  - 0.0
+  - 0.0

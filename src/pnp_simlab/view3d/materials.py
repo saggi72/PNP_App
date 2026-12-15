@@ -57,6 +57,15 @@ MATERIALS: dict[str, Material] = {
     "rubber_black": Material(
         "rubber_black", (0.03, 0.03, 0.03), metallic=0.00, roughness=0.95
     ),
+    # Vật liệu phụ của bộ mô hình tools/pnp_models (đặc tả mục 4).
+    "brass": Material("brass", (0.85, 0.65, 0.30), metallic=1.00, roughness=0.35),
+    "led_white": Material("led_white", (1.00, 1.00, 1.00), metallic=0.00, roughness=0.30),
+    "led_red": Material("led_red", (1.00, 0.10, 0.10), metallic=0.00, roughness=0.30),
+    "led_green": Material("led_green", (0.10, 1.00, 0.20), metallic=0.00, roughness=0.30),
+    "label_white": Material("label_white", (0.95, 0.95, 0.95), metallic=0.00, roughness=0.50),
+    "helper_red": Material("helper_red", (0.90, 0.10, 0.10), metallic=0.00, roughness=0.60),
+    "helper_green": Material("helper_green", (0.10, 0.80, 0.10), metallic=0.00, roughness=0.60),
+    "helper_blue": Material("helper_blue", (0.10, 0.20, 0.90), metallic=0.00, roughness=0.60),
 }
 
 

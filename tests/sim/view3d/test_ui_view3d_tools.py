@@ -8,7 +8,7 @@ import pytest
 import pyvista as pv
 
 from pnp_simlab.model.layout import Layout
-from pnp_simlab.ui.view3d_widget import View3DWidget, measure_distance
+from pnp_simlab.ui.view3d_widget import LOD_SAMPLES, View3DWidget, measure_distance
 from pnp_simlab.view3d.scene import Layer
 
 LAYOUT_PATH = Path(__file__).resolve().parents[3] / "simlab_layouts" / "co_ban_2_nozzle.yaml"
@@ -72,11 +72,41 @@ def test_trails_accumulate_and_clear(widget: View3DWidget) -> None:
 def test_fps_and_auto_lod(widget: View3DWidget) -> None:
     widget.fps = 10.0
     widget.set_lod(2)
-    widget._auto_lod()
+    for _ in range(LOD_SAMPLES):
+        widget._auto_lod()
     assert widget.lod == 0
+    widget._last_lod_change = 0.0  # bỏ qua thời gian chờ chống nhấp nháy
+    widget.fps = 60.0
+    for _ in range(LOD_SAMPLES):
+        widget._auto_lod()
+    assert widget.lod == 2
+
+
+def test_auto_lod_needs_stable_fps(widget: View3DWidget) -> None:
+    """Một khung hình chậm không được đổi LOD — tránh mô hình nhấp nháy."""
+    widget.set_lod(2)
+    widget.fps = 10.0
+    widget._auto_lod()
+    assert widget.lod == 2
     widget.fps = 60.0
     widget._auto_lod()
     assert widget.lod == 2
+
+
+def test_trail_updates_in_place(widget: View3DWidget) -> None:
+    """Vệt đường đi cập nhật dataset tại chỗ, không xóa/tạo lại actor mỗi khung."""
+    widget.add_trail_point(1, 0.0, 0.0, 100.0)
+    widget.add_trail_point(1, 10.0, 0.0, 100.0)
+    actor = widget._trail_actors[1]
+    widget.add_trail_point(1, 20.0, 0.0, 100.0)
+    assert widget._trail_actors[1] is actor
+    assert actor.mapper.dataset.n_points == 3
+
+
+def test_trail_ignores_tiny_moves(widget: View3DWidget) -> None:
+    widget.add_trail_point(1, 0.0, 0.0, 100.0)
+    widget.add_trail_point(1, 0.1, 0.0, 100.0)
+    assert len(widget._trails[1]) == 1
 
 
 def test_set_lod_clamps(widget: View3DWidget) -> None:
@@ -84,6 +114,34 @@ def test_set_lod_clamps(widget: View3DWidget) -> None:
     assert widget.lod == 2
     widget.set_lod(-1)
     assert widget.lod == 0
+
+
+def test_lod_zero_swaps_to_bounding_boxes(widget: View3DWidget) -> None:
+    actor = widget._actors["f1"][0]
+    original = widget._actor_meshes[actor]
+    widget.set_lod(0)
+    box = actor.mapper.dataset
+    assert box.n_points == 8
+    assert np.allclose(box.bounds, original.bounds)
+    widget.set_lod(1)
+    assert actor.mapper.dataset is original
+
+
+def test_lod_two_shows_detail_meshes(widget: View3DWidget) -> None:
+    detail = [actor for actor, level in widget._actor_detail.items() if level == 2]
+    assert detail
+    widget.set_lod(1)
+    assert all(not actor.visibility for actor in detail)
+    widget.set_lod(2)
+    assert all(actor.visibility for actor in detail)
+
+
+def test_lod_keeps_selection_highlight(widget: View3DWidget) -> None:
+    widget.select_component("head")
+    widget.set_lod(0)
+    assert all(actor.prop.show_edges for actor in widget._actors["head"])
+    widget.select_component(None)
+    assert all(not actor.prop.show_edges for actor in widget._actors["head"])
 
 
 def test_update_from_world_animates(qtbot: object) -> None:
