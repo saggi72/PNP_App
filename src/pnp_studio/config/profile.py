@@ -69,6 +69,15 @@ class ProfileNozzle(BaseModel):
     pressure_sensor: str
 
 
+class NozzleTip(BaseModel):
+    """An exchangeable nozzle tip and the packages it can pick (glob patterns, empty = any)."""
+
+    id: str = Field(min_length=1)
+    tip_type: str = ""
+    diameter_mm: Annotated[float, Field(gt=0)] = 0.5
+    packages: list[str] = Field(default_factory=list)
+
+
 class OutputSpec(BaseModel):
     """G-code lines switching an output (valve, pump, light) on and off."""
 
@@ -126,6 +135,7 @@ class MachineProfile(BaseModel):
     frame: FrameSpec = Field(default_factory=FrameSpec)
     speed_factor: Annotated[float, Field(gt=0, le=1.0)] = 1.0
     blow_pulse_ms: Annotated[int, Field(ge=10, le=5000)] = 100
+    tips: list[NozzleTip] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_references(self) -> MachineProfile:
@@ -260,7 +270,19 @@ def profile_from_config(
             )
             for name in cfg.sensors
         },
+        tips=default_tips(),
     )
+
+
+def default_tips() -> list[NozzleTip]:
+    """A common Juki-style tip set; edit the patterns to match the real library."""
+    return [
+        NozzleTip(id="N08", tip_type="Juki 502", diameter_mm=0.8, packages=["0201", "0402", "0603"]),
+        NozzleTip(id="N14", tip_type="Juki 503", diameter_mm=1.4,
+                  packages=["0603", "0805", "1206", "SOT*", "SOD*"]),
+        NozzleTip(id="N24", tip_type="Juki 504", diameter_mm=2.4,
+                  packages=["SOIC*", "SOP*", "QFN*", "QFP*", "TQFP*", "LQFP*", "IC_*"]),
+    ]
 
 
 def example_gcode_profile(name: str = "Máy PnP thật", flavor: Flavor = "marlin") -> MachineProfile:
@@ -310,4 +332,5 @@ def example_gcode_profile(name: str = "Máy PnP thật", flavor: Flavor = "marli
         },
         camera=CameraSpec(top=True, bottom=True, bottom_x_mm=200.0, bottom_y_mm=20.0),
         frame=FrameSpec(size_x_mm=600.0, size_y_mm=600.0, feeder_count=16),
+        tips=default_tips(),
     )

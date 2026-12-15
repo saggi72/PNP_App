@@ -240,6 +240,18 @@ Trang **Console & vị trí**:
   (xác nhận; controller tự nâng Z an toàn), **Lưu vị trí hiện tại…**, **Xóa vị trí**. Lưu trong
   `machine_tools\<hồ sơ>.yaml`.
 
+### Quản lý nozzle tip
+
+- Hồ sơ máy có bảng **tips** (`id`, `tip_type`, `diameter_mm`, `packages` — mẫu glob như `SOIC*`,
+  rỗng = mọi package). Hồ sơ mới mặc định bộ N08/N14/N24 (sửa theo thư viện thật).
+- Trang **Console & vị trí** → khung **Đầu hút (nozzle tip)**: chọn nozzle, xem tip đang gắn, chọn tip
+  mới, **Thay nozzle…** (xác nhận, đi lần lượt qua các vị trí đã lưu ở ô "Bước thay", mặc định
+  "Thay nozzle", qua controller ở luồng nền) hoặc **Chỉ ghi nhận** khi thay tay. Tip đang gắn lưu
+  trong `machine_tools\<hồ sơ>.yaml` (`mounted`, `change_steps`); mỗi lần thay ghi
+  `nozzle_changes.csv` (thời gian, hồ sơ, nozzle, tip cũ/mới, người vận hành).
+- **Chạy job** bị chặn khi tip trên nozzle 1 không gắp được package nào đó trong job (thông báo liệt
+  kê package). Chưa ghi nhận tip nào thì không chặn. Logic thuần: `pnp_app.nozzles`.
+
 ### Job: nhập KiCad, panel, căn chỉnh fiducial
 
 - **Nhập .pos KiCad**: đọc file `.pos` (ASCII, mm hoặc inch) hoặc CSV của KiCad, lấy mặt trên;

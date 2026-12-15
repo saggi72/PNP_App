@@ -138,3 +138,7 @@
   gọi `setStyleSheet` toàn app sau mỗi test, phải tô lại mọi widget cũ chưa xóa (cửa sổ đã đóng nhưng
   chưa `deleteLater`). Nay chỉ trả theme khi test có đổi và xóa thật widget đã đóng sau mỗi test.
   `PNP_TEST_SHUFFLE=<seed>` xáo thứ tự test để kiểm độc lập. Không cần tắt 3D.
+- Quản lý nozzle tip: bảng tip trong hồ sơ (mẫu package glob), tip đang gắn theo nozzle, quy trình
+  thay dựng từ vị trí đã lưu (xác nhận, chạy qua controller), nhật ký `nozzle_changes.csv`, chặn chạy
+  job khi tip không hợp package. Không có dữ liệu cơ khí thật nên quy trình là danh sách vị trí cấu
+  hình được (chưa điều khiển khóa/kẹp tip).

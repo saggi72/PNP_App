@@ -4,9 +4,10 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
+    QComboBox,
     QGroupBox,
     QHBoxLayout,
     QInputDialog,
@@ -26,12 +27,15 @@ from pnp_app.machine_tools import (
     load_tools,
     save_tools,
 )
+from pnp_app.nozzles import ChangePlan, append_change
 from pnp_app.ui.safety import Confirm, always_confirm
+from pnp_studio.config.profile import NozzleTip
 from pnp_studio.hal.gcode_driver import GcodeMotionDriver
 from pnp_studio.services.machine_controller import MachineController
 
 MAX_LOG_LINES = 2000
 HISTORY_SIZE = 100
+CHANGE_MOVE_TIMEOUT_S = 60.0
 
 
 class ToolsPage(QWidget):
@@ -39,6 +43,7 @@ class ToolsPage(QWidget):
 
     line_logged = pyqtSignal(str, str)
     reply_ready = pyqtSignal(str)
+    tip_changed = pyqtSignal(str, str, str)
 
     def __init__(
         self, controller: MachineController, profile_name: str, parent: QWidget | None = None
@@ -53,7 +58,10 @@ class ToolsPage(QWidget):
         self._history_index = 0
         self._driver: GcodeMotionDriver | None = None
         self.current_position: Callable[[], dict[str, float]] = controller.driver.get_position
+        self.operator_name: Callable[[], str] = str
+        self.tips: dict[str, NozzleTip] = {}
         self._build_ui()
+        self.tip_changed.connect(self._record_tip)
         self.line_logged.connect(self._append_log)
         self.reply_ready.connect(self.status.setText)
         self.attach_driver()
@@ -111,6 +119,119 @@ class ToolsPage(QWidget):
             button.setMinimumHeight(48)
             positions.addWidget(button)
         layout.addWidget(positions_box, 2)
+        layout.addWidget(self._build_nozzle_box(), 2)
+
+    def _build_nozzle_box(self) -> QGroupBox:
+        box = QGroupBox("Đầu hút (nozzle tip)", self)
+        column = QVBoxLayout(box)
+        self.nozzle_combo = QComboBox(box)
+        self.nozzle_combo.currentTextChanged.connect(lambda _t: self.refresh_nozzles())
+        self.tip_combo = QComboBox(box)
+        self.mounted_label = QLabel("", box)
+        self.mounted_label.setWordWrap(True)
+        self.steps_edit = QLineEdit(box)
+        self.steps_edit.setToolTip("Các vị trí đã lưu đi qua khi thay tip, cách nhau bởi dấu ;")
+        self.steps_edit.editingFinished.connect(self._save_steps)
+        self.btn_change_tip = QPushButton("Thay nozzle…", box)
+        self.btn_change_tip.clicked.connect(lambda: self.change_tip(self.tip_combo.currentText()))
+        self.btn_mark_tip = QPushButton("Chỉ ghi nhận (không chạy máy)", box)
+        self.btn_mark_tip.clicked.connect(
+            lambda: self.change_tip(self.tip_combo.currentText(), move=False)
+        )
+        column.addWidget(QLabel("Nozzle:", box))
+        column.addWidget(self.nozzle_combo)
+        column.addWidget(self.mounted_label)
+        column.addWidget(QLabel("Tip mới:", box))
+        column.addWidget(self.tip_combo)
+        column.addWidget(QLabel("Bước thay (vị trí đã lưu):", box))
+        column.addWidget(self.steps_edit)
+        for button in (self.btn_change_tip, self.btn_mark_tip):
+            button.setMinimumHeight(48)
+            column.addWidget(button)
+        column.addStretch(1)
+        return box
+
+    # -- nozzle tips ----------------------------------------------------------------
+    def set_tips(self, nozzles: list[str], tips: list[NozzleTip]) -> None:
+        """Nozzles and tip set of the active profile."""
+        self.tips = {tip.id: tip for tip in tips}
+        self.nozzle_combo.blockSignals(True)
+        self.nozzle_combo.clear()
+        self.nozzle_combo.addItems(nozzles)
+        self.nozzle_combo.blockSignals(False)
+        self.tip_combo.clear()
+        for tip in tips:
+            self.tip_combo.addItem(tip.id)
+            index = self.tip_combo.count() - 1
+            fits = ", ".join(tip.packages) or "mọi package"
+            self.tip_combo.setItemData(
+                index, f"{tip.tip_type} Ø{tip.diameter_mm} mm: {fits}", Qt.ItemDataRole.ToolTipRole
+            )
+        self.refresh_nozzles()
+
+    def mounted_tip(self, nozzle: str | None = None) -> NozzleTip | None:
+        """Tip mounted on a nozzle (first nozzle by default), None when unknown."""
+        name = nozzle or self.nozzle_combo.currentText() or (
+            self.nozzle_combo.itemText(0) if self.nozzle_combo.count() else ""
+        )
+        return self.tips.get(self.tools.mounted.get(name, ""))
+
+    def refresh_nozzles(self) -> None:
+        tip = self.mounted_tip()
+        if tip is None:
+            self.mounted_label.setText("Đang gắn: chưa ghi nhận")
+        else:
+            fits = ", ".join(tip.packages) or "mọi package"
+            self.mounted_label.setText(f"Đang gắn: {tip.id} ({tip.tip_type}, Ø{tip.diameter_mm} mm) — {fits}")
+        self.steps_edit.setText("; ".join(self.tools.change_steps))
+
+    def _save_steps(self) -> None:
+        steps = [part.strip() for part in self.steps_edit.text().split(";") if part.strip()]
+        self.tools.change_steps = steps
+        save_tools(self.profile_name, self.tools)
+
+    def change_tip(self, tip_id: str, move: bool = True) -> bool:
+        """Change the tip of the selected nozzle: visit the change positions, then record it."""
+        nozzle = self.nozzle_combo.currentText()
+        if not nozzle or tip_id not in self.tips:
+            return False
+        plan = ChangePlan(list(self.tools.change_steps))
+        try:
+            targets = plan.resolve(self.tools.positions) if move else []
+        except ValueError as exc:
+            self.status.setText(str(exc))
+            return False
+        old = self.tools.mounted.get(nozzle, "")
+        route = " → ".join(name for name, _ in targets) or "không chạy máy"
+        if not self.confirm(
+            "Thay nozzle", f"Thay tip {old or '?'} → {tip_id} trên {nozzle}? Lộ trình: {route}"
+        ):
+            return False
+        if targets:
+            threading.Thread(
+                target=self._change_worker, args=(nozzle, old, tip_id, targets), daemon=True
+            ).start()
+        else:
+            self.tip_changed.emit(nozzle, old, tip_id)
+        return True
+
+    def _change_worker(
+        self, nozzle: str, old: str, tip_id: str, targets: list[tuple[str, dict[str, float]]]
+    ) -> None:
+        for name, target in targets:
+            try:
+                self.controller.move_to(target).result(timeout=CHANGE_MOVE_TIMEOUT_S)
+            except Exception as exc:  # noqa: BLE001 - report and keep the old tip
+                self.reply_ready.emit(f"Thay nozzle dừng ở {name!r}: {exc}")
+                return
+        self.tip_changed.emit(nozzle, old, tip_id)
+
+    def _record_tip(self, nozzle: str, old: str, tip_id: str) -> None:
+        self.tools.mounted[nozzle] = tip_id
+        save_tools(self.profile_name, self.tools)
+        append_change(self.profile_name, nozzle, old, tip_id, self.operator_name())
+        self.status.setText(f"Đã gắn tip {tip_id} trên {nozzle}")
+        self.refresh_nozzles()
 
     def _ask_name(self, default: str) -> str | None:
         text, ok = QInputDialog.getText(self, "Lưu vị trí", "Tên vị trí:", text=default)
@@ -123,6 +244,7 @@ class ToolsPage(QWidget):
         self.tools = load_tools(profile_name)
         self.attach_driver()
         self.refresh_lists()
+        self.refresh_nozzles()
 
     def attach_driver(self) -> None:
         """Listen to the console traffic of the current G-code driver (if any)."""

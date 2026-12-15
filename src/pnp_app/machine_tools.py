@@ -70,6 +70,9 @@ class MachineTools:
     positions: dict[str, dict[str, float]]
     macros: dict[str, list[str]]
     blocked: list[str] = field(default_factory=lambda: list(DEFAULT_BLOCKED))
+    # Nozzle id -> mounted tip id, and the saved positions visited to change a tip.
+    mounted: dict[str, str] = field(default_factory=dict)
+    change_steps: list[str] = field(default_factory=lambda: ["Thay nozzle"])
 
 
 def tools_path(profile_name: str) -> Path:
@@ -118,10 +121,14 @@ def load_tools(profile_name: str, path: Path | None = None) -> MachineTools:
     if not isinstance(data, dict):
         data = {}
     blocked = data.get("blocked")
+    mounted = data.get("mounted")
+    steps = data.get("change_steps")
     return MachineTools(
         _positions(data.get("positions")),
         _macros(data.get("macros")),
         [str(item) for item in blocked] if isinstance(blocked, list) else list(DEFAULT_BLOCKED),
+        {str(k): str(v) for k, v in mounted.items()} if isinstance(mounted, dict) else {},
+        [str(item) for item in steps] if isinstance(steps, list) else ["Thay nozzle"],
     )
 
 
@@ -129,7 +136,13 @@ def save_tools(profile_name: str, tools: MachineTools, path: Path | None = None)
     """Write positions and macros of a profile."""
     target = path or tools_path(profile_name)
     text = yaml.safe_dump(
-        {"positions": tools.positions, "macros": tools.macros, "blocked": tools.blocked},
+        {
+            "positions": tools.positions,
+            "macros": tools.macros,
+            "blocked": tools.blocked,
+            "mounted": tools.mounted,
+            "change_steps": tools.change_steps,
+        },
         allow_unicode=True,
         sort_keys=False,
     )

@@ -33,6 +33,7 @@ from PyQt6.QtWidgets import (
 from pnp_app.error_history import ErrorHistory
 from pnp_app.machine_setup import build_machine, ensure_simlab_profile
 from pnp_app.maintenance_schedule import reminder_text
+from pnp_app.nozzles import unfit_packages
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.readiness import Readiness
 from pnp_app.shift_log import JobRecord, append_record, make_record
@@ -181,6 +182,11 @@ class UnifiedWindow(QMainWindow):
         self._last_position: dict[str, float] = {}
         self.tools_page.current_position = lambda: dict(self._last_position)
         self.job_page.head_position = lambda: dict(self._last_position)
+        self.tools_page.operator_name = lambda: self.prefs.operator_name
+        self.tools_page.set_tips([n.id for n in self.profile.nozzles], self.profile.tips)
+        self.job_page.nozzle_check = lambda packages: unfit_packages(
+            self.tools_page.mounted_tip(self.profile.nozzles[0].id), packages
+        )
         self.operation_page = OperationPage(
             self.controller,
             self.bridge,
@@ -354,6 +360,7 @@ class UnifiedWindow(QMainWindow):
         save_prefs(self.prefs)
         self.profile_page.set_active(name)
         self.tools_page.set_profile(name)
+        self.tools_page.set_tips([n.id for n in profile.nozzles], profile.tips)
         self.operation_page.refresh_profile()
         self._fill_profile_combo()
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")

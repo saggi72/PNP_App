@@ -268,6 +268,8 @@ class JobPage(QWidget):
         self.panel = Panel()
         # Returns the head position for "measure fiducial"; set by the unified window.
         self.head_position: Callable[[], dict[str, float]] = dict
+        # Returns the packages the mounted nozzle tip cannot pick; set by the unified window.
+        self.nozzle_check: Callable[[list[str]], list[str]] = lambda _packages: []
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -593,6 +595,16 @@ class JobPage(QWidget):
                 self,
                 "Job",
                 "Package chưa có trong thư viện: " + ", ".join(unknown),
+            )
+            return
+        unfit = self.nozzle_check(sorted({str(step["package"]) for step in steps}))
+        if unfit:
+            QMessageBox.warning(
+                self,
+                "Job",
+                "Tip nozzle đang gắn không gắp được package: "
+                + ", ".join(unfit)
+                + ". Thay tip ở trang Console & vị trí.",
             )
             return
         if not self.confirm("Chạy job", f"Chạy job {len(steps)} bước? Máy sẽ chuyển động."):
