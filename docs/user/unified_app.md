@@ -29,7 +29,7 @@ Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề
 | Vận hành | Bảng điều khiển, Vận hành, Chuẩn bị chạy, Job, Chạy |
 | Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
 | Bảo trì & báo cáo | Bảo trì, Báo cáo |
-| Kỹ thuật | Máy, Hồ sơ máy, Console & vị trí, SimLab |
+| Kỹ thuật | Máy, Hồ sơ máy, Console & vị trí, SimLab, Cài đặt |
 | Trợ giúp | Trợ giúp |
 
 Icon là ký hiệu trắng trên ô vuông bo góc, màu theo nhóm (vẽ bằng QPainter, không cần file
@@ -239,6 +239,21 @@ Trang **Console & vị trí**:
 - **Vị trí đã lưu** theo hồ sơ (mặc định Home, Thay nozzle, Hộp bỏ lỗi, Camera dưới): **Đến vị trí**
   (xác nhận; controller tự nâng Z an toàn), **Lưu vị trí hiện tại…**, **Xóa vị trí**. Lưu trong
   `machine_tools\<hồ sơ>.yaml`.
+
+### Cài đặt (Kỹ sư)
+
+- **Giao diện**: tối/sáng, chữ lớn (đồng bộ với nút ở đầu cửa sổ); ngôn ngữ hiện chỉ tiếng Việt.
+- **Máy và bảo trì**: ngưỡng nhắc bảo trì (% chu kỳ còn lại). Giới hạn tốc độ/gia tốc, safe-Z, timeout,
+  cổng serial nằm trong **Hồ sơ máy** (nút "Mở Hồ sơ máy") — không lặp lại ở đây.
+- **PIN kỹ sư**: cảnh báo khi còn PIN gốc 1234; đổi PIN 4–12 chữ số. Chỉ lưu băm PBKDF2-SHA256 có
+  salt (`engineer_pin_hash` trong `ui_prefs.yaml`), không lưu PIN thô. Thứ tự: băm đã lưu → biến
+  `PNP_ENGINEER_PIN` → 1234.
+- **Sao lưu / khôi phục**: một tệp `.zip` gồm toàn bộ thư mục dữ liệu người dùng (hồ sơ, thư viện, job,
+  vị trí đã lưu, nhật ký, tùy chọn) + `manifest.json` (định dạng, phiên bản app, SHA-256 từng tệp).
+  Khôi phục: kiểm manifest, chặn zip-slip (`..`, đường dẫn tuyệt đối, ổ đĩa, `\`), kiểm checksum,
+  giới hạn 512 MB, hỏi xác nhận, **sao lưu dữ liệu hiện tại** vào `backups\truoc_khoi_phuc_*.zip`
+  rồi mới ghi đè. Tệp không có trong bản sao lưu được giữ nguyên. Khởi động lại app sau khi khôi
+  phục. Logic thuần: `pnp_app.backup`, `pnp_app.pin`.
 
 ### Quản lý nozzle tip
 

@@ -8,8 +8,9 @@ from enum import Enum
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QWidget
 
-DEFAULT_ENGINEER_PIN = "1234"
-PIN_ENV_VAR = "PNP_ENGINEER_PIN"
+from pnp_app.pin import DEFAULT_ENGINEER_PIN, PIN_ENV_VAR, check_pin
+
+__all__ = ["DEFAULT_ENGINEER_PIN", "PIN_ENV_VAR"]
 
 Confirm = Callable[[str, str], bool]
 
@@ -40,6 +41,8 @@ class AccessControl(QObject):
     def __init__(self, role: Role = Role.OPERATOR, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._role = role
+        # Returns the stored PIN hash ("" = factory PIN / environment variable).
+        self.pin_hash: Callable[[], str] = str
 
     @property
     def role(self) -> Role:
@@ -51,7 +54,7 @@ class AccessControl(QObject):
 
     def unlock(self, pin: str) -> bool:
         """Switch to the engineer role when the PIN is right."""
-        if pin != engineer_pin():
+        if not check_pin(pin, self.pin_hash()):
             return False
         self._set(Role.ENGINEER)
         return True

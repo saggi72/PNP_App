@@ -159,6 +159,10 @@ QPushButton:hover {{
 QPushButton:pressed {{
     background: {p.hover};
 }}
+QLabel#warningText {{
+    color: {p.warn};
+    font-weight: bold;
+}}
 QFrame#hmiPanel {{
     background: {p.surface};
     border: 1px solid {p.border};

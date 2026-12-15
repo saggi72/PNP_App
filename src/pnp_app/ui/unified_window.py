@@ -51,6 +51,7 @@ from pnp_app.ui.profile_page import ProfilePage
 from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
+from pnp_app.ui.settings_page import SettingsPage
 from pnp_app.ui.sidebar import SIDEBAR_GROUPS, GroupedSidebar
 from pnp_app.ui.tools_page import ToolsPage
 from pnp_app.ui.touch import make_touch_friendly
@@ -129,6 +130,7 @@ class UnifiedWindow(QMainWindow):
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
         self.access = AccessControl(Role.OPERATOR, self)
         self._real_confirmed: set[str] = set()
+        self.access.pin_hash = lambda: self.prefs.engineer_pin_hash
         self.controller.connect_guard = self._real_machine_guard
         self.error_history = ErrorHistory()
         self.error_history.load()
@@ -199,7 +201,9 @@ class UnifiedWindow(QMainWindow):
         self.operation_page.estop_requested.connect(self._on_estop)
         self.operation_page.port_changed.connect(self.set_serial_port)
         self.profile_page.set_active(self.profile.name)
+        self.settings_page = SettingsPage(self.prefs, self.pages)
         page_widgets = {
+            "Cài đặt": self.settings_page,
             "Vận hành": self.operation_page,
             "Bảng điều khiển": self.dashboard_page,
             "Chuẩn bị chạy": self.prep_page,
@@ -226,6 +230,7 @@ class UnifiedWindow(QMainWindow):
         self.profile_page.confirm = self._confirm
         self.tools_page.confirm = self._confirm
         self.operation_page.confirm = self._confirm
+        self.settings_page.confirm = self._confirm
         self.profile_page.activate_requested.connect(self.request_profile)
         self.profile_page.profiles_changed.connect(self._fill_profile_combo)
         self.prep_page.navigate.connect(self.open_page)
@@ -255,6 +260,10 @@ class UnifiedWindow(QMainWindow):
         self.setCentralWidget(central)
         self._build_status_bar()
         self._build_estop()
+        self.settings_page.dark_theme_changed.connect(self.theme_button.setChecked)
+        self.settings_page.large_font_changed.connect(self.font_button.setChecked)
+        self.settings_page.open_profile.connect(lambda: self.open_page("Hồ sơ máy"))
+        self.settings_page.restored.connect(self.message_label.setText)
         self.simlab_page.status_message.connect(self.message_label.setText)
         self.simlab_page.sim_status.connect(self.sim_label.setText)
         self.access.role_changed.connect(self._apply_role)
@@ -282,6 +291,9 @@ class UnifiedWindow(QMainWindow):
         run_page = getattr(self, "run_page", None)
         if run_page is not None:
             run_page.refresh_theme()
+        settings_page = getattr(self, "settings_page", None)
+        if settings_page is not None:
+            settings_page.refresh()
 
     def set_dark_theme(self, enabled: bool) -> None:
         """Switch between the light and dark theme and remember it."""

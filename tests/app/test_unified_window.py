@@ -18,7 +18,7 @@ def window(qtbot: QtBot, base_layout: Layout) -> UnifiedWindow:
 
 
 def test_sidebar_has_all_items(window: UnifiedWindow) -> None:
-    assert window.sidebar.count() == len(SIDEBAR_ITEMS) == 15
+    assert window.sidebar.count() == len(SIDEBAR_ITEMS) == 16
     titles = [window.sidebar.item(i).text() for i in range(window.sidebar.count())]
     assert "Máy" in titles
     assert "SimLab" in titles

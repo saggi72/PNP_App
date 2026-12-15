@@ -142,3 +142,7 @@
   thay dựng từ vị trí đã lưu (xác nhận, chạy qua controller), nhật ký `nozzle_changes.csv`, chặn chạy
   job khi tip không hợp package. Không có dữ liệu cơ khí thật nên quy trình là danh sách vị trí cấu
   hình được (chưa điều khiển khóa/kẹp tip).
+- Trang **Cài đặt** (Kỹ sư): giao diện, ngưỡng nhắc bảo trì, đổi PIN kỹ sư (lưu băm PBKDF2 có salt,
+  cảnh báo khi còn PIN 1234), sao lưu/khôi phục toàn bộ dữ liệu người dùng ra .zip có manifest và
+  checksum (chặn zip-slip, sao lưu dữ liệu cũ trước khi ghi đè). Giới hạn máy để ở Hồ sơ máy, có nút
+  liên kết. `ui_prefs.yaml` và tệp vị trí/macro ghi nguyên tử.

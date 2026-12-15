@@ -98,4 +98,5 @@ Ghi chú:
 | R2.1 | An toàn máy thật (giới hạn mềm/NaN, xác nhận + 20 % tốc độ + chạy khô, lệnh chặn, mất kết nối giữa job, xả `ok` cũ) | ĐẠT | `4690a2c` |
 | R2.2 | Kiểm tra trực quan bằng ảnh chụp offscreen; vừa 1366×768 (cửa sổ, đầu cửa sổ, trang Vận hành, trang Chạy) | ĐẠT | `cc37f07` |
 | R2.7 | Tốc độ test 11 phút → 2 phút 40 (thứ tự xáo trộn vẫn đạt) | ĐẠT | `dffbbaf` |
-| R2.3 | Quản lý nozzle tip (bảng tip, tip đang gắn, thay theo vị trí đã lưu, nhật ký, chặn job) | ĐẠT | R2.3 |
+| R2.3 | Quản lý nozzle tip (bảng tip, tip đang gắn, thay theo vị trí đã lưu, nhật ký, chặn job) | ĐẠT | `6b7cca7` |
+| R2.4 | Trang Cài đặt: PIN băm, sao lưu/khôi phục zip an toàn, ngưỡng bảo trì, giao diện | ĐẠT | R2.4 |

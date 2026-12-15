@@ -7,7 +7,7 @@ from typing import Any
 
 import yaml
 
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 
 PREFS_FILE = "ui_prefs.yaml"
 LARGE_FONT_SCALE = 1.25
@@ -23,6 +23,7 @@ class UiPrefs:
     operator_name: str = ""
     active_profile: str = ""
     maintenance_warn_ratio: float = DEFAULT_MAINTENANCE_WARN_RATIO
+    engineer_pin_hash: str = ""
 
     @property
     def font_scale(self) -> float:
@@ -69,7 +70,5 @@ def load_prefs(path: Path | None = None) -> UiPrefs:
 def save_prefs(prefs: UiPrefs, path: Path | None = None) -> Path:
     """Write the preferences and return the file path."""
     target = path or prefs_path()
-    target.write_text(
-        yaml.safe_dump(asdict(prefs), allow_unicode=True, sort_keys=False), encoding="utf-8"
-    )
+    atomic_write_text(target, yaml.safe_dump(asdict(prefs), allow_unicode=True, sort_keys=False))
     return target
