@@ -10,6 +10,8 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
+    QFrame,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -54,6 +56,11 @@ SIDEBAR_ITEMS: list[tuple[str, str]] = [
 
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
+
+
+def format_position(value: float) -> str:
+    """Axis position for the header: fixed width, sign kept, 3 decimals."""
+    return f"{value:+9.3f}"
 
 
 class UnifiedWindow(QMainWindow):
@@ -210,6 +217,8 @@ class UnifiedWindow(QMainWindow):
         toolbar = self.addToolBar(self.tr("An toàn"))
         toolbar.setMovable(False)
         toolbar.addWidget(self.estop_button)
+        toolbar.addWidget(self._build_state_chip(toolbar))
+        toolbar.addWidget(self._build_position_block(toolbar))
         spacer = QWidget(toolbar)
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)
@@ -217,6 +226,52 @@ class UnifiedWindow(QMainWindow):
         self.estop_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self.estop_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
         self.estop_shortcut.activated.connect(self._on_estop)
+
+    def _build_state_chip(self, parent: QWidget) -> QLabel:
+        """Big coloured machine-state chip in the header."""
+        self.state_chip = QLabel(parent)
+        self.state_chip.setObjectName("stateChip")
+        self.state_chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.state_chip.setMinimumSize(220, 56)
+        self._set_state_chip("DISCONNECTED")
+        return self.state_chip
+
+    def _set_state_chip(self, state: str) -> None:
+        self.state_chip.setText(STATE_LABELS.get(state, state))
+        self.state_chip.setToolTip(f"Trạng thái máy: {state}")
+        color = STATE_COLORS.get(state, "#888888")
+        self.state_chip.setStyleSheet(
+            f"#stateChip {{ background: {color}; color: white; font-size: 22px;"
+            " font-weight: bold; border-radius: 8px; padding: 6px 18px; }"
+        )
+
+    def _build_position_block(self, parent: QWidget) -> QFrame:
+        """Axis positions as a compact block of large monospace numbers."""
+        block = QFrame(parent)
+        block.setObjectName("positionBlock")
+        grid = QGridLayout(block)
+        grid.setContentsMargins(12, 2, 12, 2)
+        grid.setHorizontalSpacing(18)
+        grid.setVerticalSpacing(0)
+        self.header_position_labels: dict[str, QLabel] = {}
+        for column, axis in enumerate(self.cfg.axes):
+            name = QLabel(axis.name, block)
+            name.setObjectName("axisName")
+            name.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            value = QLabel(format_position(0.0), block)
+            value.setObjectName("axisValue")
+            value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            value.setMinimumWidth(96)
+            grid.addWidget(name, 0, column)
+            grid.addWidget(value, 1, column)
+            self.header_position_labels[axis.name] = value
+        block.setStyleSheet(
+            "#positionBlock QLabel#axisName { font-size: 12px; font-weight: bold; }"
+            "#positionBlock QLabel#axisValue { font-family: Consolas, 'Courier New', monospace;"
+            " font-size: 20px; font-weight: bold; }"
+        )
+        block.setToolTip("Vị trí các trục (mm)")
+        return block
 
     def _open_simlab_page(self) -> None:
         """Switch the sidebar to the SimLab page."""
@@ -232,6 +287,7 @@ class UnifiedWindow(QMainWindow):
         self.state_label.setText(f"{label} ({state})")
         color = STATE_COLORS.get(state, "#888888")
         self.state_label.setStyleSheet(f"color: {color}; font-weight: bold;")
+        self._set_state_chip(state)
         if state in CONNECTED_STATES:
             self.connection_label.setText(self.tr("Đã kết nối"))
         elif state == "DISCONNECTED":
@@ -241,6 +297,9 @@ class UnifiedWindow(QMainWindow):
         for name, label in self.position_labels.items():
             if name in position:
                 label.setText(f"{name}: {position[name]:.3f}")
+        for name, label in self.header_position_labels.items():
+            if name in position:
+                label.setText(format_position(position[name]))
 
     def _on_error(self, code: str, detail: str) -> None:
         """Show the error in a non-modal box; never block the event loop.

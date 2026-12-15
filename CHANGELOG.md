@@ -73,3 +73,5 @@
   Kỹ thuật / Trợ giúp; tiêu đề nhóm vẽ bằng delegate nên mỗi dòng vẫn đúng một trang (không phá
   chỉ số trang), tiêu đề không chọn được và tự ẩn khi nhóm rỗng theo vai trò; icon ký hiệu vẽ bằng
   QPainter, màu theo nhóm.
+- Đầu cửa sổ có **chip trạng thái máy** lớn (nhãn + màu theo `STATE_LABELS`/`STATE_COLORS`, cập nhật
+  theo `state_changed`) và **khối vị trí trục** chữ to monospace; thanh trạng thái giữ nguyên.

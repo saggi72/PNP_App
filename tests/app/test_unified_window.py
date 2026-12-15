@@ -68,3 +68,28 @@ def test_jog_moves_the_simlab_world(window: UnifiedWindow, qtbot: QtBot) -> None
 def test_close_stops_controller(window: UnifiedWindow) -> None:
     window.close()
     assert window.controller.state.value in ("DISCONNECTED", "CONNECTED", "IDLE")
+
+
+def test_header_state_chip_follows_state(window: UnifiedWindow, qtbot: QtBot) -> None:
+    assert window.state_chip.text() == "Chưa kết nối"
+    window.controller.connect()
+    qtbot.waitUntil(lambda: window.state_chip.text() == "Đã kết nối", timeout=5000)
+    assert "#1e88e5" in window.state_chip.styleSheet()
+    assert window.state_chip.minimumHeight() >= 48
+
+
+def test_header_position_block_updates(window: UnifiedWindow, qtbot: QtBot) -> None:
+    from pnp_app.ui.unified_window import format_position
+
+    assert set(window.header_position_labels) == set(window.position_labels)
+    window.controller.connect()
+    qtbot.waitUntil(lambda: window.controller.state.value == "CONNECTED", timeout=5000)
+    window.controller.home()
+    qtbot.waitUntil(lambda: window.controller.state.value == "IDLE", timeout=10000)
+    before = window.driver.get_position()["X"]
+    window.controller.jog("X", 1.0)
+    qtbot.waitUntil(
+        lambda: abs(float(window.header_position_labels["X"].text()) - (before + 1.0)) < 0.01,
+        timeout=10000,
+    )
+    assert format_position(-2.5) == "   -2.500"

@@ -53,6 +53,12 @@ tiêu đề.
 Dữ liệu người dùng nằm trong `%APPDATA%\MSPnPStudio` (đổi bằng biến môi trường
 `PNP_STUDIO_HOME`).
 
+### Đầu cửa sổ
+
+Thanh trên cùng luôn hiện: nút **E-STOP**, **chip trạng thái máy** lớn (Chưa kết nối, Đang home,
+Sẵn sàng, Đang chạy, Tạm dừng, Lỗi, Dừng khẩn cấp — màu theo trạng thái) và **khối vị trí trục**
+(X, Y, Z, R… chữ to, font monospace, 3 số lẻ, có dấu). Thanh trạng thái dưới đáy giữ nguyên.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
