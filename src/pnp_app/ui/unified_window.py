@@ -7,9 +7,10 @@ actuators work in-process and the 3D view follows every move.
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from PyQt6 import sip
-from PyQt6.QtCore import QSize, Qt, QTimer
+from PyQt6.QtCore import QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
@@ -62,6 +63,7 @@ from pnp_simlab.servers.line_server import SimContext
 from pnp_simlab.ui.simlab_page import SimLabPage
 from pnp_studio.config.profile import SIMLAB_PROFILE_NAME, MachineProfile
 from pnp_studio.config.profile_store import ProfileStore
+from pnp_studio.config.schema import MachineConfig
 from pnp_studio.core.errors import ERROR_CATALOG, ErrorCode, PnpError
 from pnp_studio.core.events import EventBus
 from pnp_studio.services.machine_controller import MachineController
@@ -76,7 +78,6 @@ SIDEBAR_ITEMS: list[tuple[str, str]] = [
 MAINTENANCE_CHECK_MS = 60_000
 REAL_MACHINE_SPEED_LIMIT = 0.2
 HEADER_AXES_PER_ROW = 3
-PROFILE_SWITCH_TIMEOUT_S = 10.0
 
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
@@ -111,6 +112,9 @@ class CurrentPageStack(QStackedWidget):
 class UnifiedWindow(QMainWindow):
     """One window: machine control on the left, the SimLab bench inside."""
 
+    _reconfigured = pyqtSignal(object, object)
+    profile_switched = pyqtSignal(bool)
+
     def __init__(self, layout: Layout) -> None:
         super().__init__()
         self.prefs: UiPrefs = load_prefs()
@@ -132,6 +136,8 @@ class UnifiedWindow(QMainWindow):
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
         self.access = AccessControl(Role.OPERATOR, self)
         self._real_confirmed: set[str] = set()
+        self._pending_switch: tuple[object, MachineProfile, Any, MachineConfig, Any] | None = None
+        self._reconfigured.connect(self._on_reconfigured)
         self.access.pin_hash = lambda: self.prefs.engineer_pin_hash
         self.controller.connect_guard = self._real_machine_guard
         self.error_history = ErrorHistory()
@@ -349,22 +355,70 @@ class UnifiedWindow(QMainWindow):
             return False
         return self.switch_profile(name)
 
+    @property
+    def profile_switching(self) -> bool:
+        """True while a profile or port change waits for the controller."""
+        return self._pending_switch is not None
+
     def switch_profile(self, name: str) -> bool:
-        """Disconnect safely, rebuild driver and configuration, remember the choice."""
+        """Start a safe switch: the controller disconnects and rebuilds in its own thread.
+
+        Returns True when the switch was started; the UI is updated when it completes
+        (``profile_switched`` is emitted), so the window never blocks on the machine.
+        """
+        if self.profile_switching:
+            self.message_label.setText("Đang chuyển hồ sơ, chờ xong đã")
+            return False
         try:
             profile = self.profile_store.load(name)
         except PnpError as exc:
             self.message_label.setText(str(exc))
             self._fill_profile_combo()
             return False
+        return self._start_reconfigure(profile, f"Đang chuyển sang hồ sơ {name}…")
+
+    def _start_reconfigure(self, profile: MachineProfile, busy_text: str) -> bool:
         driver, cfg = build_machine(profile, self.context)
-        try:
-            self.controller.reconfigure(driver, cfg).result(timeout=PROFILE_SWITCH_TIMEOUT_S)
-        except Exception as exc:  # noqa: BLE001 - report and keep the old profile
-            self.message_label.setText(f"Không đổi được hồ sơ: {exc}")
-            self._fill_profile_combo()
+        future = self.controller.reconfigure(driver, cfg)
+        token = object()
+        self._pending_switch = (token, profile, driver, cfg, future)
+        self._set_switch_busy(True, busy_text)
+        future.add_done_callback(
+            lambda f: self._reconfigured.emit(
+                token, PnpError(ErrorCode.INTERNAL, "đã hủy") if f.cancelled() else f.exception()
+            )
+        )
+        return True
+
+    def cancel_profile_switch(self) -> bool:
+        """Cancel a switch that the controller has not started yet."""
+        if self._pending_switch is None:
             return False
+        return self._pending_switch[4].cancel()
+
+    def _set_switch_busy(self, busy: bool, text: str = "") -> None:
+        self.profile_combo.setEnabled(not busy and self.access.role is Role.ENGINEER)
+        self.operation_page.btn_connect.setEnabled(not busy)
+        self.profile_page.setEnabled(not busy)
+        if text:
+            self.message_label.setText(text)
+
+    def _on_reconfigured(self, token: object, error: object) -> None:
+        pending = self._pending_switch
+        if pending is None or pending[0] is not token:
+            return
+        self._pending_switch = None
+        _token, profile, driver, cfg, _future = pending
+        self._set_switch_busy(False)
+        self.operation_page._update_buttons()
+        if error is not None:
+            self.message_label.setText(f"Không đổi được hồ sơ: {error}")
+            self._fill_profile_combo()
+            self.profile_switched.emit(False)
+            return
+        name = profile.name
         same_axes = [a.name for a in cfg.axes] == [a.name for a in self.cfg.axes]
+        port_only = name == self.profile.name
         self.profile, self.driver, self.cfg = profile, driver, cfg
         self.job_runner.cfg = cfg
         self.prefs.active_profile = name
@@ -378,9 +432,13 @@ class UnifiedWindow(QMainWindow):
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")
         if not same_axes:
             self.rebuild_axis_ui()
-        note = "" if same_axes else " — đã dựng lại bảng trục"
-        self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
-        return True
+        if port_only and profile.driver == "gcode":
+            serial = profile.serial
+            self.message_label.setText(f"Cổng {serial.port} @ {serial.baud} đã lưu vào hồ sơ {name}")
+        else:
+            note = "" if same_axes else " — đã dựng lại bảng trục"
+            self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
+        self.profile_switched.emit(True)
 
     def _real_machine_guard(self) -> bool:
         """First connection to a G-code machine this session: confirm, limit speed, dry run."""
@@ -419,8 +477,10 @@ class UnifiedWindow(QMainWindow):
         )
 
     def set_serial_port(self, port: str, baud: int) -> bool:
-        """Store a new port/baud in the active G-code profile and rebuild the driver."""
+        """Store a new port/baud in the active G-code profile and rebuild the driver (async)."""
         if self.profile.driver != "gcode" or self.controller.state.value != "DISCONNECTED":
+            return False
+        if self.profile_switching:
             return False
         serial = self.profile.serial.model_copy(update={"port": port, "baud": baud})
         profile = self.profile.model_copy(update={"serial": serial})
@@ -429,18 +489,7 @@ class UnifiedWindow(QMainWindow):
         except PnpError as exc:
             self.message_label.setText(str(exc))
             return False
-        driver, cfg = build_machine(profile, self.context)
-        try:
-            self.controller.reconfigure(driver, cfg).result(timeout=PROFILE_SWITCH_TIMEOUT_S)
-        except Exception as exc:  # noqa: BLE001 - keep the old driver
-            self.message_label.setText(f"Không đổi được cổng: {exc}")
-            return False
-        self.profile, self.driver, self.cfg = profile, driver, cfg
-        self.job_runner.cfg = cfg
-        self.operation_page.refresh_profile()
-        self.tools_page.set_profile(profile.name)
-        self.message_label.setText(f"Cổng {port} @ {baud} đã lưu vào hồ sơ {profile.name}")
-        return True
+        return self._start_reconfigure(profile, f"Đang đổi cổng sang {port} @ {baud}…")
 
     def _save_operator(self) -> None:
         name = self.operator_edit.text().strip()

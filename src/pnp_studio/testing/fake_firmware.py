@@ -25,8 +25,21 @@ class FakeFirmware:
         self.estopped = False
         self.received: list[str] = []
         self.expected_line = 1
+        self.relative = False
+        # Answer the next command only when the one after it arrives (a late reply).
+        self.late_next = False
+        self._held: list[str] = []
 
     def __call__(self, raw: str) -> list[str]:
+        held, self._held = self._held, []
+        replies = held + self._reply(raw)
+        if self.late_next and not held:
+            self.late_next = False
+            self._held = replies
+            return []
+        return replies
+
+    def _reply(self, raw: str) -> list[str]:
         self.received.append(raw)
         if self.silent:
             return []
@@ -63,10 +76,14 @@ class FakeFirmware:
             self.homed = True
             self.position = dict.fromkeys(self.letters, 0.0)
             return []
+        if line in ("G90", "G91"):
+            self.relative = line == "G91"
+            return []
         if MOVE.match(line):
             for letter, value in WORD.findall(line[2:]):
                 if letter in self.position:
-                    self.position[letter] = float(value)
+                    base = self.position[letter] if self.relative else 0.0
+                    self.position[letter] = base + float(value)
             return []
         if line == "M114":
             return [" ".join(f"{k}:{v:.3f}" for k, v in self.position.items()) + " E:0.00 Count X:0"]

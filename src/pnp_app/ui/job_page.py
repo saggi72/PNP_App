@@ -77,6 +77,8 @@ class JobRunner(QObject):
         self._stop = threading.Event()
         self._gate = threading.Event()
         self._gate.set()
+        # Set while the job thread waits at the pause gate (tests and diagnostics).
+        self.held_at_gate = threading.Event()
         self._decision_ready = threading.Event()
         self._decision = "abort"
         self._thread: threading.Thread | None = None
@@ -126,9 +128,14 @@ class JobRunner(QObject):
 
     def _wait_gate(self) -> bool:
         """Block while paused; False when the job was stopped meanwhile."""
-        while not self._gate.wait(0.1):
-            if self._stop.is_set():
-                return False
+        if not self._gate.is_set():
+            self.held_at_gate.set()  # the thread provably makes no machine call now
+        try:
+            while not self._gate.wait(0.1):
+                if self._stop.is_set():
+                    return False
+        finally:
+            self.held_at_gate.clear()
         return not self._stop.is_set()
 
     def _wait_decision(self) -> str:

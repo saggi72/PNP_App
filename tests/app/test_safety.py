@@ -133,7 +133,9 @@ def test_remove_row_asks_for_confirmation(window: UnifiedWindow) -> None:
 def test_home_can_be_vetoed(window: UnifiedWindow, qtbot: QtBot) -> None:
     window.controller.connect()
     qtbot.waitUntil(lambda: window.controller.state.value == "CONNECTED", timeout=5000)
+    calls: list[bool] = []
+    window.controller.home = lambda: calls.append(True)  # type: ignore[method-assign]
     window.machine_page.confirm_home = lambda: False
     window.machine_page._on_home()
-    qtbot.wait(300)
+    assert calls == []  # vetoed before reaching the controller (decided synchronously)
     assert window.controller.state.value == "CONNECTED"

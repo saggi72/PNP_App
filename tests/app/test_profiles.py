@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import threading
 from pathlib import Path
 
 import pytest
@@ -122,12 +123,14 @@ def test_switch_profile_disconnects_and_is_remembered(
     window.profile_store.save(example_gcode_profile("Máy thật"))
     window.controller.connect()
     qtbot.waitUntil(lambda: window.controller.state.value == "CONNECTED", timeout=5000)
-    assert window.request_profile("Máy thật")
+    with qtbot.waitSignal(window.profile_switched, timeout=10000):
+        assert window.request_profile("Máy thật")
     assert window.controller.state.value == "DISCONNECTED"
     assert isinstance(window.controller.driver, GcodeMotionDriver)
     assert window.driver is window.controller.driver
     assert load_prefs().active_profile == "Máy thật"
-    assert window.switch_profile(SIMLAB_PROFILE_NAME)
+    with qtbot.waitSignal(window.profile_switched, timeout=10000):
+        assert window.switch_profile(SIMLAB_PROFILE_NAME)
     assert window.controller.config.name == window.cfg.name
 
 
@@ -157,7 +160,8 @@ def test_switch_to_other_axes_rebuilds_axis_ui(window: UnifiedWindow, qtbot: QtB
     window.profile_store.save(profile)
     old_machine_page = window.machine_page
     before = set(window.header_position_labels)
-    assert window.switch_profile("Ba trục")
+    with qtbot.waitSignal(window.profile_switched, timeout=10000):
+        assert window.switch_profile("Ba trục")
     names = [axis.name for axis in window.cfg.axes]
     assert set(window.header_position_labels) == set(names) != before
     assert set(window.position_labels) == set(names)
@@ -169,3 +173,33 @@ def test_switch_to_other_axes_rebuilds_axis_ui(window: UnifiedWindow, qtbot: QtB
     assert "5.000" in window.header_position_labels["X"].text()
     window.open_page("Máy")
     assert window.pages.currentWidget() is window.machine_page
+
+
+def test_switch_runs_off_the_ui_thread_and_locks_controls(window: UnifiedWindow, qtbot: QtBot) -> None:
+    window.profile_store.save(example_gcode_profile("Máy B"))
+    window.access.unlock("1234")
+    blocker = threading.Event()
+    window.controller._submit(lambda: blocker.wait(5))  # keep the worker busy
+    assert window.switch_profile("Máy B")  # returns at once
+    assert window.profile_switching
+    assert not window.operation_page.btn_connect.isEnabled()
+    assert not window.profile_combo.isEnabled()
+    assert "Đang chuyển" in window.message_label.text()
+    assert not window.switch_profile(SIMLAB_PROFILE_NAME)  # one switch at a time
+    assert window.cancel_profile_switch()  # not started yet: cancelled
+    blocker.set()
+    qtbot.waitUntil(lambda: not window.profile_switching, timeout=5000)
+    assert window.profile.name == SIMLAB_PROFILE_NAME
+    assert window.operation_page.btn_connect.isEnabled()
+    assert "Không đổi được" in window.message_label.text()
+
+
+def test_serial_port_change_is_async(window: UnifiedWindow, qtbot: QtBot) -> None:
+    window.profile_store.save(example_gcode_profile("Máy C"))
+    with qtbot.waitSignal(window.profile_switched, timeout=10000):
+        window.switch_profile("Máy C")
+    with qtbot.waitSignal(window.profile_switched, timeout=10000):
+        assert window.set_serial_port("COM9", 250000)
+    assert window.profile.serial.port == "COM9"
+    assert window.profile_store.load("Máy C").serial.baud == 250000
+    assert "COM9" in window.message_label.text()

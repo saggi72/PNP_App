@@ -125,3 +125,18 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
   `qtbot.wait(300)` (không có điều kiện để chờ) — giữ nguyên. Lệnh `G91` gõ tay ở console không được
   theo dõi khi kiểm giới hạn mềm.
 | R2.9 | Dọn: hash P6, README mới, CI timeout, ghi chú shapely/gen_models | ĐẠT | `ea8a70c` |
+
+## Vòng 3
+
+| Task | Nội dung | Kết quả | Commit |
+|---|---|---|---|
+| R3.1 | G90/G91 ở console, chặn G92/G20, đồng bộ lại sau timeout, đổi hồ sơ không chặn UI, bỏ chờ cố định | ĐẠT | R3.1 |
+
+- **R3.1a:** chọn **theo dõi** G90/G91 (không chặn), vì jog tương đối là thao tác thường dùng; chọn
+  **chặn** G92/G20 vì theo dõi dời gốc/đơn vị phải biết firmware xử lý `G28` với offset thế nào (khác
+  nhau giữa Marlin/Duet/GRBL) — sai một chút là giới hạn mềm vô nghĩa.
+- **R3.1c:** chỉ hủy được khi controller chưa bắt đầu dựng lại; đã bắt đầu thì chờ xong (thường
+  < 0,5 s) để không bỏ máy ở trạng thái nửa cũ nửa mới.
+- **R3.1d:** hai chờ 300 ms ở test tạm dừng thay bằng `JobRunner.held_at_gate` (luồng đã đứng ở cổng
+  tạm dừng); test "Home bị từ chối" kiểm trực tiếp controller không được gọi. Còn `qtbot.wait(600)` ở
+  `tests/sim/view3d/test_ui_view3d_edit.py` (ngoài phạm vi app, không đụng).

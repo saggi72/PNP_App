@@ -949,10 +949,9 @@ class OperationPage(QWidget):
         self.btn_camera_live.blockSignals(False)
 
     def stop_camera(self) -> None:
+        # Never wait on the UI thread: the grabber sees the event and ends by itself.
         self._camera_stop.set()
-        if self._camera_thread is not None:
-            self._camera_thread.join(timeout=2.0)
-            self._camera_thread = None
+        self._camera_thread = None
         self.map_stack.setCurrentWidget(self.canvas)
         self._set_live_checked(False)
 
@@ -967,10 +966,14 @@ class OperationPage(QWidget):
             height, width = frame.shape[:2]
             rgb = np.ascontiguousarray(frame[:, :, 2::-1])
             image = QImage(rgb.data, width, height, 3 * width, QImage.Format.Format_RGB888).copy()
+            if stop.is_set():
+                return
             self.camera_frame.emit(image)
             stop.wait(1.0 / CAMERA_FPS)
 
     def _show_frame(self, image: QImage) -> None:
+        if self._camera_thread is None:
+            return  # a frame still in flight after the camera was switched off
         self.last_frame = image
         pixmap = QPixmap.fromImage(image).scaled(
             self.camera_label.size(),

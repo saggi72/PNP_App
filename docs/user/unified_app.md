@@ -178,7 +178,10 @@ Kỹ sư): Tạo mới (từ mẫu máy 2 nozzle Marlin), Nhân bản, sửa YAM
 sao lưu vào `profiles\backups`, giữ 20 bản), Xóa (không xóa được SimLab và hồ sơ đang dùng), Nhập /
 Xuất YAML, **Dùng hồ sơ này**. Ô **Máy:** ở đầu cửa sổ chọn nhanh hồ sơ (chỉ Kỹ sư). Đổi hồ sơ: hỏi
 xác nhận, từ chối khi máy đang chạy/đang lỗi, tắt van, ngắt kết nối an toàn rồi dựng lại driver và
-cấu hình (`MachineController.reconfigure`). App khởi động theo hồ sơ dùng lần cuối. Nếu hồ sơ mới
+cấu hình (`MachineController.reconfigure`). Việc đổi hồ sơ/đổi cổng chạy ở luồng controller: giao diện không đứng, thanh trạng thái báo "Đang
+chuyển…", nút Kết nối, ô hồ sơ và trang Hồ sơ máy bị khóa tới khi xong; nếu controller chưa bắt
+đầu thì `cancel_profile_switch()` hủy được (đang làm dở thì chờ xong để máy không ở trạng thái nửa
+chừng). App khởi động theo hồ sơ dùng lần cuối. Nếu hồ sơ mới
 có bộ trục khác, khối trục ở đầu cửa sổ, thanh trạng thái, trang Máy và Bảng điều khiển được dựng lại
 ngay (không cần khởi động lại app).
 
@@ -208,7 +211,14 @@ E102 (`reconnect()` mở lại). Nút **Cổng COM** ở trang Hồ sơ máy li�
 
 - Driver G-code từ chối mọi đích NaN/vô cực hoặc ngoài giới hạn mềm của hồ sơ **trước khi gửi**
   (không kẹp im lặng: kẹp sẽ đưa máy tới chỗ người vận hành không định), kẹp feedrate về tối đa của
-  trục; dòng `G0/G1` gõ ở console cũng được kiểm (chế độ tương đối `G91` gõ tay không được theo dõi).
+  trục; dòng `G0–G3` gõ ở console cũng được kiểm: driver theo dõi `G90/G91` (kể cả viết chung dòng
+  `G91 G0 X2`) và tính đích tuyệt đối từ vị trí hiện tại; `$J=` của GRBL kiểm theo chế độ riêng của
+  dòng đó. `G92` (dời hệ tọa độ) và `G20` (inch) **bị chặn** ở console vì giới hạn mềm tính theo mm
+  máy. Lệnh di chuyển của driver tự gửi `G90` trước nếu console để máy ở `G91`. (`M82/M83` chỉ là
+  chế độ đùn của máy in, không ảnh hưởng.)
+- Sau **timeout**, lệnh kế tiếp không được gửi ngay: driver chờ đường truyền im 0,2 s, gửi `G4 P0` và
+  đợi đúng `ok` của nó, xả phản hồi đến muộn rồi mới gửi. Đồng bộ thất bại thì báo lỗi và thử lại
+  ở lệnh sau.
 - Sau một dòng lỗi (Marlin/Duet vẫn gửi `ok` theo sau) hoặc timeout, phản hồi cũ bị xả trước lệnh
   kế, để `ok` cũ không bị hiểu là lệnh mới đã xong.
 - **Lần đầu kết nối** hồ sơ driver `gcode` trong phiên: hộp xác nhận "Máy thật", tốc độ giới hạn

@@ -158,3 +158,8 @@
   1234 khi mở khóa. Chi tiết trong `docs/CHAY_DEM_LOG.md`.
 - README viết lại theo app thống nhất (hồ sơ máy, driver G-code, trang Vận hành, cách chạy/test); CI có
   giới hạn thời gian; ghi chú cài lại shapely cho `gen_models.py` trên Python 3.13.
+- An toàn (vòng 3): console theo dõi `G90/G91` và kiểm đích tương đối; chặn `G92`, `G20`; driver ép `G90`
+  trước lệnh di chuyển của mình; đồng bộ lại sau timeout (`G4 P0`) để `ok` đến muộn không bị tính cho
+  lệnh sau. Đổi hồ sơ/đổi cổng không còn chặn luồng UI (khóa nút, báo "Đang chuyển…", hủy được khi
+  chưa bắt đầu); tắt camera không chờ luồng. Test bỏ chờ cố định 300 ms (dùng `held_at_gate` và kiểm
+  đồng bộ).

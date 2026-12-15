@@ -5,6 +5,7 @@ from concurrent.futures import Future
 from typing import Any
 
 import pytest
+from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
 from pnp_app.ui.job_page import JobRunner
@@ -144,10 +145,11 @@ def test_pause_and_resume(page: RunPage, runner: JobRunner, qtbot: QtBot) -> Non
     qtbot.waitUntil(lambda: page.chip.text() == "Tạm dừng", timeout=5000)
     assert page.btn_pause.text() == "Tiếp tục"
     assert runner.is_paused()
-    qtbot.wait(300)
+    qtbot.waitUntil(runner.held_at_gate.is_set, timeout=5000)  # thread parked at the gate
     frozen = page._done
-    qtbot.wait(300)
+    QApplication.processEvents()  # deliver anything already emitted
     assert page._done == frozen
+    assert runner.held_at_gate.is_set()
     runner.resume()
     qtbot.waitUntil(lambda: page.chip.text() == "Hoàn thành", timeout=10000)
     assert not runner.is_paused()
