@@ -26,7 +26,7 @@ Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề
 
 | Nhóm | Trang |
 |---|---|
-| Vận hành | Bảng điều khiển, Job, Chạy |
+| Vận hành | Bảng điều khiển, Chuẩn bị chạy, Job, Chạy |
 | Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
 | Bảo trì & báo cáo | Bảo trì, Báo cáo |
 | Kỹ thuật | Máy, SimLab |
@@ -83,6 +83,23 @@ Khi máy báo lỗi, hộp lỗi (không chặn, không modal) có nút **Xem h�
 *Lịch sử lỗi* cuối trang Trợ giúp hoặc bấm **Lịch sử lỗi** trên Bảng điều khiển. Bấm một dòng
 lịch sử để nhảy tới hướng dẫn của mã lỗi đó.
 
+### Chuẩn bị chạy (wizard)
+
+Trang **Chuẩn bị chạy** (nhóm Vận hành, cả Operator dùng được) liệt kê 6 bước, mỗi bước có
+dấu ✔/✖, mô tả và nút hành động tại chỗ; trạng thái tự cập nhật mỗi giây và khi máy đổi trạng thái:
+
+1. **Kết nối** — nút Kết nối.
+2. **Home** — nút Home (có hộp xác nhận).
+3. **Kiểm tra feeder** — mọi feeder dùng trong job phải có trong layout, không kẹt và còn đủ
+   linh kiện cho số dòng job dùng nó (số lượng đọc từ world SimLab; chưa có world thì bỏ qua đếm).
+4. **Hiệu chuẩn** — đã có `calibration.yaml` với số liệu.
+5. **Nạp job** — ≥ 1 dòng, không dòng sai định dạng, mọi package có trong Thư viện.
+6. **Sẵn sàng chạy** — mọi bước trên đạt.
+
+Khi còn bước chưa xong, nút **Bắt đầu** ở trang Chạy bị khóa (tooltip ghi lý do). Ở chế độ Kỹ sư
+có thêm nút **Bỏ qua kiểm tra** (hỏi xác nhận) để chạy thử; quyền này mất khi khóa về Vận hành.
+Logic kiểm tra nằm ở lớp thuần `pnp_app.readiness` (không Qt).
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
@@ -129,7 +146,7 @@ nên jog trên trang Máy làm đầu máy chuyển động ngay trong tab 3D.
 
 - **E-STOP**: nút đỏ lớn góc trên trái, hoặc bấm phím **Esc** ở bất kỳ trang nào. Khi máy dừng
   khẩn cấp, một banner đỏ hiện trên đầu cửa sổ; bấm **Reset** để thoát trạng thái ESTOP.
-- **Chế độ Vận hành** (mặc định): chỉ hiện Bảng điều khiển, Job, Chạy, Bảo trì, Báo cáo, Trợ giúp.
+- **Chế độ Vận hành** (mặc định): chỉ hiện Bảng điều khiển, Chuẩn bị chạy, Job, Chạy, Bảo trì, Báo cáo, Trợ giúp.
 - **Chế độ Kỹ sư**: bấm nút ở góc trên phải, nhập PIN (mặc định `1234`; đặt PIN riêng bằng
   biến môi trường `PNP_ENGINEER_PIN`) để thấy đủ các trang Máy, SimLab, Hiệu chuẩn, Thư viện, Feeder.
   Bấm lại nút đó để quay về chế độ Vận hành.

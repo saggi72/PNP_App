@@ -22,7 +22,9 @@ class Role(str, Enum):
 
 
 # Pages an operator may open. Everything else needs the engineer role.
-OPERATOR_PAGES = frozenset({"Bảng điều khiển", "Job", "Chạy", "Bảo trì", "Báo cáo", "Trợ giúp"})
+OPERATOR_PAGES = frozenset(
+    {"Bảng điều khiển", "Chuẩn bị chạy", "Job", "Chạy", "Bảo trì", "Báo cáo", "Trợ giúp"}
+)
 
 
 def engineer_pin() -> str:

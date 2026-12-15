@@ -29,6 +29,7 @@ from PyQt6.QtWidgets import (
 from pnp_app.error_history import ErrorHistory
 from pnp_app.hal.simlab_driver import SimLabMotionDriver
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
+from pnp_app.readiness import Readiness
 from pnp_app.ui.calibration_page import CalibrationPage
 from pnp_app.ui.dashboard_page import DashboardPage
 from pnp_app.ui.feeder_page import FeederPage
@@ -37,6 +38,7 @@ from pnp_app.ui.job_page import JobPage, JobRunner
 from pnp_app.ui.labels import CONNECTED_STATES, STATE_COLORS, STATE_LABELS
 from pnp_app.ui.library_page import LibraryPage
 from pnp_app.ui.maintenance_page import MaintenancePage
+from pnp_app.ui.prep_page import PrepPage
 from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
@@ -125,11 +127,15 @@ class UnifiedWindow(QMainWindow):
         self.run_page = RunPage(
             self.job_runner, self.job_page.start_job, self.pages, context=self.context
         )
+        self.prep_page = PrepPage(
+            self.controller, self.bridge, self.context, self.job_page, self.pages
+        )
         self.maintenance_page = MaintenancePage(self.context, self.pages)
         self.reports_page = ReportsPage(self.context, self.pages)
         self.help_page = HelpPage(self.pages, history=self.error_history)
         page_widgets = {
             "Bảng điều khiển": self.dashboard_page,
+            "Chuẩn bị chạy": self.prep_page,
             "Máy": self.machine_page,
             "SimLab": self.simlab_page,
             "Hiệu chuẩn": self.calibration_page,
@@ -146,6 +152,11 @@ class UnifiedWindow(QMainWindow):
         self.sidebar.currentRowChanged.connect(self.pages.setCurrentIndex)
         self.sidebar.setCurrentRow(0)
         self.job_page.confirm = self._confirm
+        self.prep_page.confirm = self._confirm
+        self.run_page.confirm = self._confirm
+        self.prep_page.navigate.connect(self.open_page)
+        self.prep_page.readiness_changed.connect(self._on_readiness)
+        self._on_readiness(self.prep_page.readiness)
         self.machine_page.confirm_home = lambda: self._confirm(
             "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
         )
@@ -168,6 +179,7 @@ class UnifiedWindow(QMainWindow):
         """Pages used on the shop floor; sized for touch screens."""
         return [
             self.dashboard_page,
+            self.prep_page,
             self.job_page,
             self.run_page,
             self.maintenance_page,
@@ -205,12 +217,17 @@ class UnifiedWindow(QMainWindow):
         if self.font_button.isChecked() != enabled:
             self.font_button.setChecked(enabled)
 
+    def _on_readiness(self, readiness: Readiness) -> None:
+        reason = "; ".join(f"{s.title}: {s.detail}" for s in readiness.blocking())
+        self.run_page.set_checks(readiness.ready, reason)
+
     def _confirm(self, title: str, text: str) -> bool:
         return ask_confirmation(self, title, text)
 
     def _apply_role(self, role: Role) -> None:
         """Show only the pages the current role may open."""
         engineer = role is Role.ENGINEER
+        self.run_page.set_allow_override(engineer)
         for row in range(self.sidebar.count()):
             item = self.sidebar.item(row)
             item.setHidden(not self.access.can_open(item.text()))
@@ -424,5 +441,6 @@ class UnifiedWindow(QMainWindow):
         self.controller.stop()
         self.simlab_page.stop()
         self.run_page.stop()
+        self.prep_page.stop()
         self.bridge.close()
         super().closeEvent(event)

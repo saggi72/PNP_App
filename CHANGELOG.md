@@ -85,3 +85,6 @@
 - Hộp lỗi có nút **Xem hướng dẫn** (mở Trợ giúp đúng mục mã lỗi); trang Trợ giúp thêm mục
   *Lỗi thường gặp* sinh từ `ERROR_CATALOG` và khung **Lịch sử lỗi** (`pnp_app.error_history`, lưu
   `error_history.yaml`, 200 lỗi gần nhất); nút **Lịch sử lỗi** trên Bảng điều khiển.
+- Trang **Chuẩn bị chạy** (wizard Kết nối → Home → Feeder → Hiệu chuẩn → Job → Sẵn sàng) với dấu
+  tick tự cập nhật và nút hành động tại chỗ; logic thuần `pnp_app.readiness`; khóa nút **Bắt đầu**
+  ở trang Chạy đến khi sẵn sàng, Kỹ sư có nút **Bỏ qua kiểm tra** kèm xác nhận. Thanh bên 12 mục.

@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 
 from pnp_app.ui.job_page import JobRunner
 from pnp_app.ui.labels import text_color
+from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_simlab.servers.line_server import SimContext
 from pnp_simlab.ui.view3d_widget import View3DWidget
 from pnp_studio.ui.theme import current_palette
@@ -118,6 +119,12 @@ class RunPage(QWidget):
         self._started_at: float | None = None
         self._finished_at: float | None = None
         self._failed_row = -1
+        self._run_state = "idle"
+        self._checks_ok = True
+        self._checks_reason = ""
+        self._override = False
+        self.allow_override = False
+        self.confirm: Confirm = always_confirm
         runner.ask_on_error = True
         self._build_ui()
         self._set_run_state("idle")
@@ -157,6 +164,9 @@ class RunPage(QWidget):
         buttons.addWidget(self.btn_run)
         buttons.addWidget(self.btn_pause)
         buttons.addWidget(self.btn_stop)
+        self.btn_override = self._button("Bỏ qua kiểm tra", self._override_checks)
+        self.btn_override.setToolTip("Kỹ sư: cho phép bắt đầu dù còn bước chuẩn bị chưa xong")
+        buttons.addWidget(self.btn_override)
         buttons.addStretch(1)
         self.btn_retry = self._button("Thử lại", lambda: self.runner.resolve_failure("retry"))
         self.btn_skip = self._button("Bỏ qua", lambda: self.runner.resolve_failure("skip"))
@@ -236,6 +246,7 @@ class RunPage(QWidget):
 
     # -- state --------------------------------------------------------------
     def _set_run_state(self, state: str) -> None:
+        self._run_state = state
         text, color = CHIPS[state]
         self.chip.setText(text)
         self.chip.setStyleSheet(
@@ -243,12 +254,41 @@ class RunPage(QWidget):
             " padding: 8px 16px; border-radius: 6px;"
         )
         running = state in ("running", "paused", "error")
-        self.btn_run.setEnabled(not running)
+        self.btn_run.setEnabled(not running and (self._checks_ok or self._override))
+        self.btn_run.setToolTip(
+            "" if self._checks_ok or self._override else "Chưa sẵn sàng: " + self._checks_reason
+        )
+        self.btn_override.setVisible(
+            self.allow_override and not running and not self._checks_ok and not self._override
+        )
         self.btn_pause.setEnabled(state in ("running", "paused"))
         self.btn_pause.setText("Tiếp tục" if state == "paused" else "Tạm dừng")
         self.btn_stop.setEnabled(running)
         for button in (self.btn_retry, self.btn_skip, self.btn_abort):
             button.setVisible(state == "error")
+
+    def set_checks(self, ok: bool, reason: str = "") -> None:
+        """Lock or unlock the start button from the pre-run checklist."""
+        self._checks_ok = ok
+        self._checks_reason = reason
+        if ok:
+            self._override = False
+        self._set_run_state(self._run_state)
+
+    def set_allow_override(self, allowed: bool) -> None:
+        """Let the engineer start despite failed checks (after confirmation)."""
+        self.allow_override = allowed
+        if not allowed:
+            self._override = False
+        self._set_run_state(self._run_state)
+
+    def _override_checks(self) -> None:
+        if not self.allow_override:
+            return
+        text = "Còn bước chuẩn bị chưa xong:\n" + self._checks_reason + "\n\nVẫn cho phép bắt đầu?"
+        if self.confirm("Bỏ qua kiểm tra", text):
+            self._override = True
+            self._set_run_state(self._run_state)
 
     def _toggle_pause(self) -> None:
         if self.runner.is_paused():
@@ -262,6 +302,7 @@ class RunPage(QWidget):
         self._done = 0
         self._errors = 0
         self._failed_row = -1
+        self._override = False
         self._started_at = time.monotonic()
         self._finished_at = None
         self.table.setRowCount(0)

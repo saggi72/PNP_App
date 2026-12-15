@@ -26,6 +26,7 @@ SIDEBAR_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
         "Vận hành",
         [
             ("Bảng điều khiển", "Trang tổng quan: trạng thái máy, tiến độ job và cảnh báo."),
+            ("Chuẩn bị chạy", "Các bước trước khi chạy: kết nối, home, feeder, hiệu chuẩn, job."),
             ("Job", "Tạo và quản lý job gắp-đặt từ file CAD/BOM."),
             ("Chạy", "Chạy, tạm dừng và theo dõi job."),
         ],
