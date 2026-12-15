@@ -113,7 +113,23 @@ trên board). Phép kiểm tra chạy khi đầu máy di chuyển ngang (XY): qu
 trước khi tới đích. Khi phát hiện va chạm, sự kiện `collision` ghi vào nhật ký
 engine.
 
-## 8. Xử lý sự cố
+## 8. Chỉnh sửa ngay trong 3D
+
+Không cần quay về mặt bằng 2D để thêm hoặc chỉnh vị trí linh kiện:
+
+- **Thêm:** kéo một mục từ bảng linh kiện bên trái và thả lên mặt bàn trong tab 3D. Linh kiện
+  xuất hiện đúng điểm thả (làm tròn theo lưới 1 mm) và được chọn sẵn.
+- **Kéo:** bấm nút **Kéo vật**, rồi giữ chuột trái trên một linh kiện và kéo trên mặt bàn.
+  Thả chuột để chốt vị trí. Kéo vào vùng trống vẫn xoay camera. Nút **Kéo vật** và **Đo**
+  loại trừ nhau.
+- **Nhập tọa độ:** chọn một linh kiện (click, hoặc từ 2D), rồi nhập **X** và **Y** (mm) vào hai ô
+  phía trên khung 3D. Giá trị nhập tay được giữ nguyên, không làm tròn theo lưới.
+- Mọi thao tác trên đều **hoàn tác được** (Ctrl+Z) và đồng bộ với mặt bằng 2D, bảng thuộc tính.
+  Khi chỉnh, camera và vật đang chọn được giữ nguyên.
+
+Chỉ các linh kiện của layout (feeder, camera, bàn PCB, ...) kéo được; khung máy và gantry thì không.
+
+## 9. Xử lý sự cố
 
 | Hiện tượng | Cách xử lý |
 |---|---|

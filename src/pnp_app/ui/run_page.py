@@ -5,7 +5,7 @@ import time
 from collections.abc import Callable
 
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QShowEvent
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QFrame,
@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QProgressBar,
     QPushButton,
+    QSplitter,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -21,10 +22,13 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.ui.job_page import JobRunner
+from pnp_simlab.servers.line_server import SimContext
+from pnp_simlab.ui.view3d_widget import View3DWidget
 
 SECONDS_PER_HOUR = 3600.0
 BUTTON_HEIGHT = 56
 TICK_MS = 500
+VIEW3D_MS = 40
 
 COLUMNS = ("#", "Linh kiện", "Feeder", "Đích (mm)", "Trạng thái")
 
@@ -91,9 +95,13 @@ class RunPage(QWidget):
         runner: JobRunner,
         start_job: Callable[[], None],
         parent: QWidget | None = None,
+        context: SimContext | None = None,
     ) -> None:
         super().__init__(parent)
         self.runner = runner
+        self.context = context
+        self.view3d: View3DWidget | None = None
+        self._layout_key = ""
         self._start_job = start_job
         self._total = 0
         self._done = 0
@@ -114,6 +122,11 @@ class RunPage(QWidget):
         self._timer.setInterval(TICK_MS)
         self._timer.timeout.connect(self._refresh_stats)
         self._timer.start()
+        self._view_timer = QTimer(self)
+        self._view_timer.setInterval(VIEW3D_MS)
+        self._view_timer.timeout.connect(self._update_view3d)
+        if self.view3d is not None:
+            self._view_timer.start()
 
     # -- layout -------------------------------------------------------------
     def _build_ui(self) -> None:
@@ -169,7 +182,41 @@ class RunPage(QWidget):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        layout.addWidget(self.table, 1)
+        if self.context is None:
+            layout.addWidget(self.table, 1)
+        else:
+            self.view3d = View3DWidget(self.context.layout, self, compact=True)
+            self._layout_key = self.context.layout.model_dump_json()
+            split = QSplitter(Qt.Orientation.Horizontal, self)
+            split.addWidget(self.table)
+            split.addWidget(self.view3d)
+            split.setSizes([450, 550])
+            layout.addWidget(split, 1)
+
+    def showEvent(self, event: QShowEvent | None) -> None:
+        """Rebuild the 3D view when the layout was edited while this page was hidden."""
+        super().showEvent(event)
+        if self.view3d is None or self.context is None:
+            return
+        key = self.context.layout.model_dump_json()
+        if key != self._layout_key:
+            self._layout_key = key
+            self.view3d.rebuild(self.context.layout, keep_view=True)
+
+    def _update_view3d(self) -> None:
+        """Animate the live view; skipped while the page is hidden."""
+        if self.view3d is None or self.context is None:
+            return
+        if not self.isVisible() or not self.context.loaded:
+            return
+        self.view3d.update_from_world(self.context.world)
+
+    def stop(self) -> None:
+        """Stop the timers and release the 3D view."""
+        self._timer.stop()
+        self._view_timer.stop()
+        if self.view3d is not None:
+            self.view3d.close()
 
     def _button(self, text: str, slot: Callable[[], None]) -> QPushButton:
         button = QPushButton(text, self)

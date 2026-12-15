@@ -78,6 +78,7 @@ class SimLabPage(QWidget):
         self.plots_view = PlotsView(self.context, self)
         self.results_view = ResultsView(self.context, self)
         self.view3d = View3DWidget(self._layout, self)
+        self.view3d.snap_mm = self.scene.snap_mm
         self.center_tabs.addTab(self.view3d, "3D")
         self.model_gen: ModelGenDialog | None = None
         self._build_layout()
@@ -189,6 +190,10 @@ class SimLabPage(QWidget):
         self.scene.undo_stack.indexChanged.connect(self.properties.refresh_values)
         self.run_panel.servers_changed.connect(self._servers_changed)
         self.view3d.component_selected.connect(self._select_in_canvas)
+        self.view3d.component_dropped.connect(self._drop_from_3d)
+        self.view3d.component_moved.connect(self.scene.move_component)
+        self.view3d.coordinates_edited.connect(self.scene.move_component)
+        self.scene.undo_stack.indexChanged.connect(self._schedule_view3d_rebuild)
         self._view3d_timer = QTimer(self)
         self._view3d_timer.setSingleShot(True)
         self._view3d_timer.setInterval(300)
@@ -361,7 +366,12 @@ class SimLabPage(QWidget):
         self._view3d_timer.start()
 
     def _rebuild_view3d(self) -> None:
-        self.view3d.rebuild(self.scene.layout)
+        self.view3d.rebuild(self.scene.layout, keep_view=True)
+
+    def _drop_from_3d(self, kind: str, x_mm: float, y_mm: float) -> None:
+        """Add a component dropped on the 3D table and select it."""
+        item = self.scene.drop_component(kind, x_mm, y_mm)
+        self._select_in_canvas(item.component.id)
 
     def _update_view3d(self) -> None:
         """Animate the 3D view from the running world."""

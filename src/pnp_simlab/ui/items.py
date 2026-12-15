@@ -160,6 +160,33 @@ class MoveCommand(QUndoCommand):
         self._item.setPos(self._new)
 
 
+class MoveComponentCommand(QUndoCommand):
+    """Undoable move of a component to exact coordinates (no grid snapping)."""
+
+    def __init__(
+        self,
+        scene: CanvasScene,
+        component: ComponentBase,
+        old_xy: tuple[float, float],
+        new_xy: tuple[float, float],
+    ) -> None:
+        super().__init__(f"Di chuyển {component.id}")
+        self._scene = scene
+        self._component = component
+        self._old = old_xy
+        self._new = new_xy
+
+    def _apply(self, xy: tuple[float, float]) -> None:
+        self._component.x_mm, self._component.y_mm = xy
+        self._scene.sync_positions()
+
+    def undo(self) -> None:
+        self._apply(self._old)
+
+    def redo(self) -> None:
+        self._apply(self._new)
+
+
 class AddComponentCommand(QUndoCommand):
     """Undoable add of one component."""
 

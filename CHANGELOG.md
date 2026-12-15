@@ -64,3 +64,8 @@
   (cao 56 px), ô số liệu lớn (đã đặt, thời gian, còn lại, CPH, lỗi), bảng placement có trạng thái
   màu; `JobRunner` thêm tạm dừng/tiếp tục giữa các placement và, khi một placement lỗi, chờ
   chọn **Thử lại / Bỏ qua / Hủy job** thay vì hủy cả job (tắt van sau lỗi). +9 test (468 test đạt).
+- Chỉnh sửa trong 3D: kéo linh kiện từ bảng thả lên mặt bàn 3D để thêm, nút **Kéo vật** để kéo
+  linh kiện trên mặt bàn (làm tròn lưới 1 mm), ô **X/Y** để nhập tọa độ chính xác; tất cả hoàn tác
+  được qua `MoveComponentCommand`, đồng bộ với 2D và bảng thuộc tính, giữ nguyên camera và vật
+  đang chọn khi dựng lại (`View3DWidget.rebuild(keep_view=True)`). Sửa lỗi 3D không cập nhật khi
+  di chuyển trong 2D hoặc sửa thuộc tính. Trang **Chạy** có view 3D trực tiếp cạnh bảng placement.

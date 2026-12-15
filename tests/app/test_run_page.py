@@ -165,3 +165,38 @@ def test_stop_while_paused(page: RunPage, runner: JobRunner, qtbot: QtBot) -> No
 def test_remaining_time_needs_a_placement(page: RunPage) -> None:
     assert page.remaining_s() is None
     assert page.cph() == 0.0
+
+
+def test_run_page_embeds_live_3d_view(
+    base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
+) -> None:
+    context = SimContext(base_layout)
+    _ = context.world
+    runner = JobRunner(FakeController(), context, cfg)  # type: ignore[arg-type]
+    widget = RunPage(runner, lambda: None, context=context)
+    qtbot.addWidget(widget)
+    assert widget.view3d is not None
+    assert widget.view3d.compact
+    assert "f1" in widget.view3d._actors
+    widget._update_view3d()  # hidden: must not raise
+    widget.show()
+    widget._update_view3d()
+    widget.stop()
+
+
+def test_run_page_rebuilds_view_when_layout_changed(
+    base_layout: Layout, cfg: MachineConfig, qtbot: QtBot
+) -> None:
+    context = SimContext(base_layout)
+    _ = context.world
+    runner = JobRunner(FakeController(), context, cfg)  # type: ignore[arg-type]
+    widget = RunPage(runner, lambda: None, context=context)
+    qtbot.addWidget(widget)
+    assert widget.view3d is not None
+    old_key = widget._layout_key
+    feeder = next(c for c in context.layout.components if c.id == "f1")
+    feeder.x_mm += 25.0
+    widget.show()
+    assert widget._layout_key != old_key
+    assert widget.view3d._positions["f1"][0] == feeder.x_mm
+    widget.stop()

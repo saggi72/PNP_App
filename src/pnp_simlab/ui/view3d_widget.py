@@ -15,10 +15,11 @@ from pathlib import Path
 import numpy as np
 import pyvista as pv
 import vtk
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -30,6 +31,7 @@ from pyvistaqt import QtInteractor
 
 from pnp_simlab.engine.world import World
 from pnp_simlab.model.layout import Layout
+from pnp_simlab.ui.canvas import MIME_TYPE
 from pnp_simlab.view3d.animator import Animator, Snapshot
 from pnp_simlab.view3d.builder import build_scene
 from pnp_simlab.view3d.collision import (
@@ -41,7 +43,7 @@ from pnp_simlab.view3d.collision import (
 )
 from pnp_simlab.view3d.materials import material_kwargs
 from pnp_simlab.view3d.recorder import FRAME_RATE, Recorder
-from pnp_simlab.view3d.scene import PLACED_NODE, Layer
+from pnp_simlab.view3d.scene import PLACED_NODE, Layer, translation
 
 VIEW_PRESETS = (
     ("Trước", "front"),
@@ -77,6 +79,8 @@ RECORD_INTERVAL_S = 1.0 / FRAME_RATE
 COLLISION_XY_EPS_MM = 0.01
 PICK_CLICK_TOLERANCE_PX = 3
 PICK_TOLERANCE = 0.01
+COORD_RANGE_MM = 5000.0
+PLANE_EPS = 1e-9
 
 
 def snapshot_from_world(world: World) -> Snapshot:
@@ -99,14 +103,37 @@ def measure_distance(p1: tuple[float, float, float], p2: tuple[float, float, flo
     return float(np.linalg.norm(np.array(p2) - np.array(p1)))
 
 
+def ray_plane_xy(
+    near: tuple[float, float, float], far: tuple[float, float, float], z_mm: float = 0.0
+) -> tuple[float, float] | None:
+    """X/Y where the ray from ``near`` to ``far`` crosses the plane Z=z (None if parallel)."""
+    dz = far[2] - near[2]
+    if abs(dz) < PLANE_EPS:
+        return None
+    t = (z_mm - near[2]) / dz
+    return (near[0] + t * (far[0] - near[0]), near[1] + t * (far[1] - near[1]))
+
+
 class View3DWidget(QWidget):
     """The 3D tab: embedded VTK view with interaction helpers."""
 
     component_selected = pyqtSignal(str)
+    component_dropped = pyqtSignal(str, float, float)
+    component_moved = pyqtSignal(str, float, float)
+    coordinates_edited = pyqtSignal(str, float, float)
 
-    def __init__(self, layout: Layout, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, layout: Layout, parent: QWidget | None = None, compact: bool = False
+    ) -> None:
         super().__init__(parent)
+        self.compact = compact
+        self.snap_mm = 1.0
+        self._move_mode = False
+        self._drag: dict[str, object] | None = None
+        self._positions: dict[str, tuple[float, float]] = {}
         self.plotter = QtInteractor(self)
+        self.plotter.interactor.setAcceptDrops(True)
+        self.plotter.interactor.installEventFilter(self)
         self.graph = build_scene(layout)
         self.animator = Animator(self.graph)
         self.checker = CollisionChecker(obstacles_from_graph(self.graph))
@@ -197,11 +224,60 @@ class View3DWidget(QWidget):
         tools.addWidget(self.record_label)
         self.fps_label = QLabel("fps: --")
         tools.addWidget(self.fps_label)
-        layout.addLayout(tools)
+        self.tools_row = QWidget()
+        self.tools_row.setLayout(tools)
+        tools.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.tools_row)
+
+        edit = QHBoxLayout()
+        self.move_button = QPushButton("Kéo vật")
+        self.move_button.setCheckable(True)
+        self.move_button.setToolTip(
+            "Bật để kéo linh kiện đang chọn trên mặt bàn; kéo vùng trống để xoay camera"
+        )
+        self.move_button.toggled.connect(self.set_move_mode)
+        edit.addWidget(self.move_button)
+        self.coord_label = QLabel("Chưa chọn vật")
+        edit.addWidget(self.coord_label)
+        self.x_spin = self._coord_spin("X (mm)")
+        self.y_spin = self._coord_spin("Y (mm)")
+        edit.addWidget(QLabel("X"))
+        edit.addWidget(self.x_spin)
+        edit.addWidget(QLabel("Y"))
+        edit.addWidget(self.y_spin)
+        edit.addStretch(1)
+        edit.addWidget(QLabel("Kéo linh kiện từ bảng bên trái thả vào đây để thêm"))
+        self.edit_row = QWidget()
+        self.edit_row.setLayout(edit)
+        edit.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.edit_row)
+        if self.compact:
+            self.tools_row.hide()
+            self.edit_row.hide()
+        self._sync_coord_editor()
         layout.addWidget(self.plotter.interactor)
 
-    def rebuild(self, layout: Layout) -> None:
-        """Rebuild the scene graph and actors from a layout."""
+    def _coord_spin(self, tooltip: str) -> QDoubleSpinBox:
+        spin = QDoubleSpinBox()
+        spin.setDecimals(2)
+        spin.setRange(-COORD_RANGE_MM, COORD_RANGE_MM)
+        spin.setKeyboardTracking(False)
+        spin.setToolTip(tooltip)
+        spin.valueChanged.connect(self._on_coord_edited)
+        return spin
+
+    def rebuild(self, layout: Layout, keep_view: bool = False) -> None:
+        """Rebuild the scene graph and actors from a layout.
+
+        With ``keep_view`` the camera and the selected component survive, so an
+        edit does not throw the user's viewpoint away.
+        """
+        saved_camera = self.plotter.camera_position if keep_view else None
+        saved_selected = self._selected if keep_view else None
+        self._drag = None
+        self._positions = {
+            component.id: (component.x_mm, component.y_mm) for component in layout.components
+        }
         self.plotter.disable_picking()
         self.plotter.clear()
         self._actors.clear()
@@ -250,7 +326,14 @@ class View3DWidget(QWidget):
         self._create_status_lights()
         self.set_lod(self.lod)
         self._apply_picking_mode()
-        self.set_view("iso")
+        if saved_camera is not None:
+            self.plotter.camera_position = saved_camera
+            if saved_selected is not None and saved_selected in self._actors:
+                self._selected = saved_selected
+                self._apply_selection_highlight()
+        else:
+            self.set_view("iso")
+        self._sync_coord_editor()
 
     def _register_actor(
         self, actor: object, node: str, mesh: pv.PolyData, detail: int, layer: Layer
@@ -485,6 +568,8 @@ class View3DWidget(QWidget):
     def set_measure_mode(self, enabled: bool) -> None:
         """Toggle click-to-measure mode."""
         self._measure_enabled = enabled
+        if enabled and self.move_button.isChecked():
+            self.move_button.setChecked(False)
         self._apply_picking_mode()
 
     def _on_measure_point(self, point: tuple[float, float, float]) -> None:
@@ -611,6 +696,7 @@ class View3DWidget(QWidget):
         """Highlight one component (or clear the highlight)."""
         self._selected = name
         self._apply_selection_highlight()
+        self._sync_coord_editor()
         self.plotter.render()
 
     def _sync_placed_parts(self) -> None:
@@ -707,6 +793,141 @@ class View3DWidget(QWidget):
         self._check_collisions(world)
         if self.isVisible():
             self.plotter.render()
+
+
+    # -- move, drop and coordinates -------------------------------------------
+    def set_move_mode(self, enabled: bool) -> None:
+        """Toggle dragging components over the table with the left mouse button."""
+        self._move_mode = enabled
+        if enabled and self.measure_button.isChecked():
+            self.measure_button.setChecked(False)
+        if not enabled:
+            self._drag = None
+
+    def _sync_coord_editor(self) -> None:
+        """Show the selected component's coordinates, or disable the boxes."""
+        position = self._positions.get(self._selected) if self._selected else None
+        for spin in (self.x_spin, self.y_spin):
+            spin.setEnabled(position is not None)
+        if position is None:
+            self.coord_label.setText("Chưa chọn vật")
+            return
+        self.coord_label.setText(f"Vật: {self._selected}")
+        self._set_spins(position)
+
+    def _set_spins(self, position: tuple[float, float]) -> None:
+        for spin, value in ((self.x_spin, position[0]), (self.y_spin, position[1])):
+            spin.blockSignals(True)
+            spin.setValue(value)
+            spin.blockSignals(False)
+
+    def _on_coord_edited(self, _value: float) -> None:
+        if self._selected is None or self._selected not in self._positions:
+            return
+        self.coordinates_edited.emit(self._selected, self.x_spin.value(), self.y_spin.value())
+
+    def screen_to_plane(self, x: int, y: int, z_mm: float = 0.0) -> tuple[float, float] | None:
+        """Table coordinates (mm) under a display position, via a ray to the plane Z=z."""
+        renderer = self.plotter.renderer
+        coord = vtk.vtkCoordinate()
+        coord.SetCoordinateSystemToDisplay()
+        coord.SetValue(float(x), float(y), 0.0)
+        near = coord.GetComputedWorldValue(renderer)
+        coord.SetValue(float(x), float(y), 1.0)
+        far = coord.GetComputedWorldValue(renderer)
+        return ray_plane_xy(near, far, z_mm)
+
+    def _snap(self, value: float) -> float:
+        if self.snap_mm <= 0.0:
+            return value
+        return round(value / self.snap_mm) * self.snap_mm
+
+    def _display_position(self, x: float, y: float) -> tuple[int, int]:
+        """Qt widget position -> VTK display position (origin bottom left, device pixels)."""
+        widget = self.plotter.interactor
+        ratio = widget.devicePixelRatioF()
+        return int(x * ratio), int((widget.height() - 1 - y) * ratio)
+
+    def begin_drag(self, x: int, y: int) -> bool:
+        """Start dragging the component under a display position; False if none."""
+        actor = self._pick_actor_at(x, y)
+        name = self._actor_nodes.get(actor) if actor is not None else None
+        if name is None or name not in self._positions:
+            return False
+        start = self.screen_to_plane(x, y)
+        if start is None:
+            return False
+        self.select_component(name)
+        self.component_selected.emit(name)
+        self._drag = {"id": name, "start": start, "orig": self._positions[name], "pos": self._positions[name]}
+        return True
+
+    def drag_to(self, x: int, y: int) -> None:
+        """Move the dragged component to follow the pointer (preview only)."""
+        drag = self._drag
+        if drag is None:
+            return
+        point = self.screen_to_plane(x, y)
+        if point is None:
+            return
+        start = drag["start"]
+        orig = drag["orig"]
+        assert isinstance(start, tuple) and isinstance(orig, tuple)
+        new = (self._snap(orig[0] + point[0] - start[0]), self._snap(orig[1] + point[1] - start[1]))
+        drag["pos"] = new
+        name = str(drag["id"])
+        offset = translation(new[0] - orig[0], new[1] - orig[1], 0.0)
+        base = self.graph.world_matrix(name)
+        for actor in self._actors.get(name, []):
+            actor.user_matrix = offset @ base
+        self._set_spins(new)
+        self.plotter.render()
+
+    def end_drag(self) -> None:
+        """Finish a drag and report the new coordinates when the component moved."""
+        drag = self._drag
+        self._drag = None
+        if drag is None:
+            return
+        new = drag["pos"]
+        assert isinstance(new, tuple)
+        if new != drag["orig"]:
+            self._positions[str(drag["id"])] = new
+            self.component_moved.emit(str(drag["id"]), new[0], new[1])
+
+    def eventFilter(self, watched: QObject | None, event: QEvent | None) -> bool:
+        """Handle palette drops and component dragging before VTK sees the mouse."""
+        if watched is not self.plotter.interactor or event is None:
+            return super().eventFilter(watched, event)
+        kind = event.type()
+        if kind in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+            if event.mimeData().hasFormat(MIME_TYPE):
+                event.acceptProposedAction()
+                return True
+        elif kind == QEvent.Type.Drop:
+            if event.mimeData().hasFormat(MIME_TYPE):
+                self._handle_drop(event)
+                return True
+        elif self._move_mode and not self._measure_enabled:
+            if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+                point = event.position()
+                return self.begin_drag(*self._display_position(point.x(), point.y()))
+            if kind == QEvent.Type.MouseMove and self._drag is not None:
+                point = event.position()
+                self.drag_to(*self._display_position(point.x(), point.y()))
+                return True
+            if kind == QEvent.Type.MouseButtonRelease and self._drag is not None:
+                self.end_drag()
+                return True
+        return super().eventFilter(watched, event)
+
+    def _handle_drop(self, event: object) -> None:
+        kind = bytes(event.mimeData().data(MIME_TYPE)).decode("utf-8")  # type: ignore[attr-defined]
+        point = event.position()  # type: ignore[attr-defined]
+        plane = self.screen_to_plane(*self._display_position(point.x(), point.y()))
+        event.acceptProposedAction()  # type: ignore[attr-defined]
+        if plane is not None:
+            self.component_dropped.emit(kind, self._snap(plane[0]), self._snap(plane[1]))
 
     def close(self) -> None:
         """Release the VTK window."""

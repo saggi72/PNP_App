@@ -139,7 +139,9 @@ class UnifiedWindow(QMainWindow):
         self.library_page = LibraryPage(self.pages)
         self.feeder_page = FeederPage(self.context, self.pages)
         self.job_page = JobPage(self.job_runner, self.context, self.pages)
-        self.run_page = RunPage(self.job_runner, self.job_page.start_job, self.pages)
+        self.run_page = RunPage(
+            self.job_runner, self.job_page.start_job, self.pages, context=self.context
+        )
         self.maintenance_page = MaintenancePage(self.context, self.pages)
         self.reports_page = ReportsPage(self.context, self.pages)
         self.help_page = HelpPage(self.pages)
@@ -305,5 +307,6 @@ class UnifiedWindow(QMainWindow):
         self.job_runner.stop()
         self.controller.stop()
         self.simlab_page.stop()
+        self.run_page.stop()
         self.bridge.close()
         super().closeEvent(event)

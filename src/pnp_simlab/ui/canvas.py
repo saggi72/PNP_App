@@ -15,7 +15,12 @@ from PyQt6.QtWidgets import QGraphicsScene, QGraphicsView
 
 from pnp_simlab.model.components import ComponentBase
 from pnp_simlab.model.layout import Layout
-from pnp_simlab.ui.items import AddComponentCommand, ComponentItem, create_component
+from pnp_simlab.ui.items import (
+    AddComponentCommand,
+    ComponentItem,
+    MoveComponentCommand,
+    create_component,
+)
 
 MIME_TYPE = "application/x-pnp-component"
 GRID_MM = 10.0
@@ -74,6 +79,30 @@ class CanvasScene(QGraphicsScene):
         component = create_component(kind, x_mm, y_mm, existing)
         self.undo_stack.push(AddComponentCommand(self, component))
         return self._items[component.id]
+
+    def sync_positions(self) -> None:
+        """Move every item to its component's coordinates (exact, no snapping)."""
+        snap = self.snap_mm
+        self.snap_mm = 0.0
+        try:
+            for item in self._items.values():
+                target = QPointF(item.component.x_mm, item.component.y_mm)
+                if item.pos() != target:
+                    item.setPos(target)
+        finally:
+            self.snap_mm = snap
+        self.layout_changed.emit()
+
+    def move_component(self, component_id: str, x_mm: float, y_mm: float) -> bool:
+        """Move a component to exact coordinates through the undo stack."""
+        for component in self.layout.components:
+            if component.id == component_id:
+                old = (component.x_mm, component.y_mm)
+                if old == (x_mm, y_mm):
+                    return False
+                self.undo_stack.push(MoveComponentCommand(self, component, old, (x_mm, y_mm)))
+                return True
+        return False
 
     def item_for(self, component_id: str) -> ComponentItem | None:
         """Return the canvas item of a component id."""
