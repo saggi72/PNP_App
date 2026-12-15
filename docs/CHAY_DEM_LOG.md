@@ -124,4 +124,4 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
   < 0,5 s); tắt camera chờ luồng camera tối đa 2 s. Ba test kiểm "không có gì xảy ra" dùng
   `qtbot.wait(300)` (không có điều kiện để chờ) — giữ nguyên. Lệnh `G91` gõ tay ở console không được
   theo dõi khi kiểm giới hạn mềm.
-| R2.9 | Dọn: hash P6, README mới, CI timeout, ghi chú shapely/gen_models | ĐẠT | R2.9 |
+| R2.9 | Dọn: hash P6, README mới, CI timeout, ghi chú shapely/gen_models | ĐẠT | `ea8a70c` |
