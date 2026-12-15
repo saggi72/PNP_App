@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pyqtgraph as pg
 from PyQt6.QtWidgets import (
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -18,6 +19,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.shift_log import HEADERS_VI, JobRecord, export_csv, load_records
 from pnp_simlab.servers.line_server import SimContext
 from pnp_studio.core.paths import user_data_dir
 
@@ -66,6 +68,24 @@ class ReportsPage(QWidget):
         buttons.addStretch(1)
         layout.addLayout(buttons)
 
+        shift_box = QGroupBox("Nhật ký vận hành theo ca (mới nhất trên cùng)", self)
+        shift_layout = QVBoxLayout(shift_box)
+        self.shift_table = QTableWidget(0, len(HEADERS_VI), shift_box)
+        self.shift_table.setHorizontalHeaderLabels(HEADERS_VI)
+        self.shift_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.ResizeToContents
+        )
+        self.shift_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        shift_layout.addWidget(self.shift_table)
+        shift_buttons = QHBoxLayout()
+        self.btn_shift_export = QPushButton("Xuất nhật ký ca CSV", shift_box)
+        self.btn_shift_export.clicked.connect(self.export_shift_log)
+        shift_buttons.addWidget(self.btn_shift_export)
+        shift_buttons.addStretch(1)
+        shift_layout.addLayout(shift_buttons)
+        layout.addWidget(shift_box, 2)
+        self.refresh_shift_log()
+
     def cph_series(self) -> tuple[list[float], list[float]]:
         """Cumulative components-per-hour at each placement (time, cph)."""
         if not self.context.loaded:
@@ -109,6 +129,23 @@ class ReportsPage(QWidget):
             )
             for column, value in enumerate(values_row):
                 self.table.setItem(row, column, QTableWidgetItem(value))
+
+    def refresh_shift_log(self) -> list[JobRecord]:
+        """Reload the shift log table from the user data directory."""
+        records = load_records()
+        self.shift_table.setRowCount(0)
+        for row, record in enumerate(reversed(records)):
+            self.shift_table.insertRow(row)
+            for column, value in enumerate(record.row()):
+                self.shift_table.setItem(row, column, QTableWidgetItem(value))
+        return records
+
+    def export_shift_log(self) -> Path:
+        """Export the shift log with Vietnamese headers and return the file path."""
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = export_csv(load_records(), reports_dir() / f"nhat_ky_ca_{stamp}.csv")
+        QMessageBox.information(self, "Báo cáo", f"Đã xuất {path}")
+        return path
 
     def export_csv(self) -> None:
         """Write the placement table to a timestamped CSV file."""

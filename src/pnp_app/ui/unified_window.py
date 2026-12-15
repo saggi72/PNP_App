@@ -6,6 +6,8 @@ actuators work in-process and the 3D view follows every move.
 """
 from __future__ import annotations
 
+from datetime import datetime
+
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
@@ -31,6 +33,7 @@ from pnp_app.hal.simlab_driver import SimLabMotionDriver
 from pnp_app.maintenance_schedule import reminder_text
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.readiness import Readiness
+from pnp_app.shift_log import JobRecord, append_record, make_record
 from pnp_app.ui.calibration_page import CalibrationPage
 from pnp_app.ui.dashboard_page import DashboardPage
 from pnp_app.ui.feeder_page import FeederPage
@@ -100,6 +103,9 @@ class UnifiedWindow(QMainWindow):
         self.bridge.state_changed.connect(self._on_state_changed)
         self.bridge.position_changed.connect(self._on_position_changed)
         self.bridge.error_raised.connect(self._on_error)
+        self._job_started_at: datetime | None = None
+        self.job_runner.started.connect(self._on_job_started)
+        self.job_runner.finished.connect(self._on_job_finished)
 
     def _build_ui(self) -> None:
         central = QWidget(self)
@@ -227,6 +233,41 @@ class UnifiedWindow(QMainWindow):
         if self.font_button.isChecked() != enabled:
             self.font_button.setChecked(enabled)
 
+    def _save_operator(self) -> None:
+        name = self.operator_edit.text().strip()
+        if name != self.prefs.operator_name:
+            self.prefs.operator_name = name
+            save_prefs(self.prefs)
+
+    def _on_job_started(self, _steps: object) -> None:
+        self._job_started_at = datetime.now()
+
+    def _on_job_finished(self, success: bool, message: str) -> JobRecord | None:
+        """Append the finished job to the shift log and refresh the Reports page."""
+        if self._job_started_at is None:
+            return None
+        total, placed, errors = self.run_page.job_summary()
+        role = "Kỹ sư" if self.access.role is Role.ENGINEER else "Vận hành"
+        record = make_record(
+            self._job_started_at,
+            datetime.now(),
+            self.operator_edit.text(),
+            role,
+            total,
+            placed,
+            errors,
+            success,
+            message,
+        )
+        self._job_started_at = None
+        try:
+            append_record(record)
+        except OSError:
+            self.message_label.setText(self.tr("Không ghi được nhật ký ca"))
+            return record
+        self.reports_page.refresh_shift_log()
+        return record
+
     def check_maintenance(self) -> str:
         """Update the dashboard maintenance reminder; returns its text."""
         statuses = self.maintenance_page.schedule(self.prefs.maintenance_warn_ratio)
@@ -308,6 +349,15 @@ class UnifiedWindow(QMainWindow):
         spacer = QWidget(toolbar)
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)
+        operator_label = QLabel(self.tr("Người vận hành:"), self)
+        self.operator_edit = QLineEdit(self.prefs.operator_name, self)
+        self.operator_edit.setPlaceholderText(self.tr("Nhập tên"))
+        self.operator_edit.setMaxLength(40)
+        self.operator_edit.setMinimumSize(160, 48)
+        self.operator_edit.setToolTip(self.tr("Tên ghi vào nhật ký ca cho mỗi job"))
+        self.operator_edit.editingFinished.connect(self._save_operator)
+        toolbar.addWidget(operator_label)
+        toolbar.addWidget(self.operator_edit)
         self.font_button = QPushButton(self.tr("A+ Chữ lớn"), self)
         self.font_button.setCheckable(True)
         self.font_button.setChecked(self.prefs.large_font)

@@ -92,3 +92,6 @@
   việc, tùy chỉnh bằng `maintenance_schedule.yaml`) so với nhật ký bảo trì; ngưỡng "sắp đến hạn"
   mặc định 10 % chu kỳ (`maintenance_warn_ratio`); bấm dải cảnh báo để mở trang Bảo trì.
   Quyết định: chưa có chu kỳ trong dữ liệu cũ nên chu kỳ tính theo ngày từ lần làm gần nhất.
+- **Nhật ký vận hành theo ca** (`pnp_app.shift_log`): ô tên người vận hành ở đầu cửa sổ; mỗi job
+  ghi vào `shift_log.csv` (thời điểm, người, vai trò, số linh kiện, thời gian, CPH, lỗi, kết quả);
+  trang Báo cáo hiển thị và xuất CSV.

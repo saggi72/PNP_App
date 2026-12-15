@@ -375,6 +375,10 @@ class RunPage(QWidget):
         self._refresh_stats()
 
     # -- numbers ------------------------------------------------------------
+    def job_summary(self) -> tuple[int, int, int]:
+        """(rows, placed or skipped, errors) of the current or last job."""
+        return self._total, self._done, self._errors
+
     def elapsed_s(self) -> float:
         """Seconds since the job started (frozen once it finished)."""
         if self._started_at is None:

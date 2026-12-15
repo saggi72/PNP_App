@@ -110,6 +110,15 @@ chưa từng làm) hay **sắp đến hạn** (còn ≤ 10 % chu kỳ — đổi
 `ui_prefs.yaml`) hiện thành dải cam trên Bảng điều khiển; bấm vào để mở trang Bảo trì. Logic ở
 `pnp_app.maintenance_schedule` (không Qt), kiểm tra lại mỗi phút và mỗi lần đổi trang.
 
+### Nhật ký vận hành theo ca
+
+Ô **Người vận hành** ở đầu cửa sổ nhận tên ngắn (≤ 40 ký tự, lưu trong `ui_prefs.yaml`; không
+phải tài khoản). Mỗi job kết thúc (xong hoặc dừng) được ghi một dòng vào `shift_log.csv` trong thư
+mục dữ liệu: thời điểm bắt đầu/kết thúc, người vận hành, vai trò (Vận hành/Kỹ sư), số dòng job,
+số đã đặt (gồm bỏ qua), thời gian, CPH (theo thời gian thực), số lỗi, kết quả. Trang **Báo cáo**
+có bảng *Nhật ký vận hành theo ca* (mới nhất trên cùng) và nút **Xuất nhật ký ca CSV** (tiêu đề cột
+tiếng Việt, UTF-8 có BOM để Excel đọc đúng dấu) vào thư mục `reports\`.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
