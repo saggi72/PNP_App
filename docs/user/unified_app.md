@@ -100,6 +100,16 @@ Khi còn bước chưa xong, nút **Bắt đầu** ở trang Chạy bị khóa (
 có thêm nút **Bỏ qua kiểm tra** (hỏi xác nhận) để chạy thử; quyền này mất khi khóa về Vận hành.
 Logic kiểm tra nằm ở lớp thuần `pnp_app.readiness` (không Qt).
 
+### Nhắc bảo trì
+
+Trang Bảo trì hiện **lịch bảo trì** (mặc định: Vệ sinh nozzle 7 ngày, Vệ sinh camera 14 ngày,
+Tra dầu ray 30 ngày, Kiểm tra dây đai 90 ngày; sửa trong `maintenance_schedule.yaml` dạng
+`tasks: [{name, interval_days}]`). Một việc tính là đã làm khi nhật ký bảo trì có dòng mà cột
+*Hành động* chứa tên việc (không phân biệt hoa thường), lấy lần gần nhất. Việc **quá hạn** (hoặc
+chưa từng làm) hay **sắp đến hạn** (còn ≤ 10 % chu kỳ — đổi bằng `maintenance_warn_ratio` trong
+`ui_prefs.yaml`) hiện thành dải cam trên Bảng điều khiển; bấm vào để mở trang Bảo trì. Logic ở
+`pnp_app.maintenance_schedule` (không Qt), kiểm tra lại mỗi phút và mỗi lần đổi trang.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)

@@ -34,6 +34,7 @@ class DashboardPage(QWidget):
 
     open_simlab = pyqtSignal()
     open_error_history = pyqtSignal()
+    open_maintenance = pyqtSignal()
 
     def __init__(
         self,
@@ -68,6 +69,16 @@ class DashboardPage(QWidget):
         hint.setObjectName("muted")
         layout.addWidget(title)
         layout.addWidget(hint)
+
+        self.maintenance_button = QPushButton("", self)
+        self.maintenance_button.setObjectName("maintenanceReminder")
+        self.maintenance_button.setStyleSheet(
+            "#maintenanceReminder { background: #b45309; color: white; font-weight: bold;"
+            " text-align: left; padding: 8px 14px; border: none; border-radius: 6px; }"
+        )
+        self.maintenance_button.clicked.connect(self.open_maintenance.emit)
+        self.maintenance_button.hide()
+        layout.addWidget(self.maintenance_button)
 
         state_box = QGroupBox("Trạng thái máy", self)
         state_layout = QGridLayout(state_box)
@@ -126,6 +137,11 @@ class DashboardPage(QWidget):
         self.events = QListWidget(events_box)
         events_layout.addWidget(self.events)
         layout.addWidget(events_box, 1)
+
+    def set_maintenance_reminder(self, text: str) -> None:
+        """Show the maintenance warning, or hide it when ``text`` is empty."""
+        self.maintenance_button.setText(f"⚠ {text}" if text else "")
+        self.maintenance_button.setVisible(bool(text))
 
     def _add_event(self, text: str) -> None:
         self.events.addItem(text)

@@ -88,3 +88,7 @@
 - Trang **Chuẩn bị chạy** (wizard Kết nối → Home → Feeder → Hiệu chuẩn → Job → Sẵn sàng) với dấu
   tick tự cập nhật và nút hành động tại chỗ; logic thuần `pnp_app.readiness`; khóa nút **Bắt đầu**
   ở trang Chạy đến khi sẵn sàng, Kỹ sư có nút **Bỏ qua kiểm tra** kèm xác nhận. Thanh bên 12 mục.
+- **Nhắc bảo trì** trên Bảng điều khiển: lịch bảo trì (`pnp_app.maintenance_schedule`, mặc định 4
+  việc, tùy chỉnh bằng `maintenance_schedule.yaml`) so với nhật ký bảo trì; ngưỡng "sắp đến hạn"
+  mặc định 10 % chu kỳ (`maintenance_warn_ratio`); bấm dải cảnh báo để mở trang Bảo trì.
+  Quyết định: chưa có chu kỳ trong dữ liệu cũ nên chu kỳ tính theo ngày từ lần làm gần nhất.

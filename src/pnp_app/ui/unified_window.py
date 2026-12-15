@@ -7,7 +7,7 @@ actuators work in-process and the 3D view follows every move.
 from __future__ import annotations
 
 from PyQt6 import sip
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
@@ -28,6 +28,7 @@ from PyQt6.QtWidgets import (
 
 from pnp_app.error_history import ErrorHistory
 from pnp_app.hal.simlab_driver import SimLabMotionDriver
+from pnp_app.maintenance_schedule import reminder_text
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.readiness import Readiness
 from pnp_app.ui.calibration_page import CalibrationPage
@@ -59,6 +60,8 @@ from pnp_studio.ui.theme import DARK, LIGHT, apply_theme, current_palette
 SIDEBAR_ITEMS: list[tuple[str, str]] = [
     item for _group, items in SIDEBAR_GROUPS for item in items
 ]
+
+MAINTENANCE_CHECK_MS = 60_000
 
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
@@ -162,6 +165,13 @@ class UnifiedWindow(QMainWindow):
         )
         self.dashboard_page.open_simlab.connect(self._open_simlab_page)
         self.dashboard_page.open_error_history.connect(self.open_error_history)
+        self.dashboard_page.open_maintenance.connect(lambda: self.open_page("Bảo trì"))
+        self._maintenance_timer = QTimer(self)
+        self._maintenance_timer.setInterval(MAINTENANCE_CHECK_MS)
+        self._maintenance_timer.timeout.connect(self.check_maintenance)
+        self._maintenance_timer.start()
+        self.sidebar.currentRowChanged.connect(lambda _row: self.check_maintenance())
+        self.check_maintenance()
         for page in self.operator_pages():
             make_touch_friendly(page)
         layout.addWidget(self.sidebar, 1)
@@ -216,6 +226,13 @@ class UnifiedWindow(QMainWindow):
         self._apply_prefs_theme()
         if self.font_button.isChecked() != enabled:
             self.font_button.setChecked(enabled)
+
+    def check_maintenance(self) -> str:
+        """Update the dashboard maintenance reminder; returns its text."""
+        statuses = self.maintenance_page.schedule(self.prefs.maintenance_warn_ratio)
+        text = reminder_text(statuses)
+        self.dashboard_page.set_maintenance_reminder(text)
+        return text
 
     def _on_readiness(self, readiness: Readiness) -> None:
         reason = "; ".join(f"{s.title}: {s.detail}" for s in readiness.blocking())
@@ -442,5 +459,6 @@ class UnifiedWindow(QMainWindow):
         self.simlab_page.stop()
         self.run_page.stop()
         self.prep_page.stop()
+        self._maintenance_timer.stop()
         self.bridge.close()
         super().closeEvent(event)

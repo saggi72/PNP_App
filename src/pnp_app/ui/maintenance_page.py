@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.maintenance_schedule import TaskStatus, load_schedule, schedule_status
 from pnp_simlab.servers.line_server import SimContext
 from pnp_studio.core.paths import user_data_dir
 
@@ -56,6 +57,9 @@ class MaintenancePage(QWidget):
         self.counters = QLabel("", self)
         self.counters.setStyleSheet("font-size: 14px;")
         layout.addWidget(self.counters)
+        self.schedule_label = QLabel("", self)
+        self.schedule_label.setWordWrap(True)
+        layout.addWidget(self.schedule_label)
         self.table = QTableWidget(0, len(COLUMNS), self)
         self.table.setHorizontalHeaderLabels(COLUMNS)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -77,6 +81,17 @@ class MaintenancePage(QWidget):
         entry.addWidget(self.btn_save)
         entry.addWidget(self.btn_export)
         layout.addLayout(entry)
+
+    def schedule(self, warn_ratio: float, now: datetime | None = None) -> list[TaskStatus]:
+        """Status of every scheduled task against the log; also shown on the page."""
+        statuses = schedule_status(
+            load_schedule(), self.entries(), now or datetime.now(), warn_ratio
+        )
+        marks = {"ok": "✔", "soon": "⚠", "due": "✖"}
+        self.schedule_label.setText(
+            "Lịch bảo trì: " + " · ".join(f"{marks[s.level]} {s.text()}" for s in statuses)
+        )
+        return statuses
 
     def _update_counters(self) -> None:
         if not self.context.loaded:
