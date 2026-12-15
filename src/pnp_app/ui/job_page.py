@@ -187,6 +187,15 @@ class JobRunner(QObject):
         if not options.dry_run:
             self.controller.set_actuator(vacuum, False).result(timeout=IO_TIMEOUT_S)
 
+    def machine_lost(self) -> str:
+        """Why the machine cannot continue (disconnected, estop, error) or empty."""
+        state = getattr(getattr(self.controller, "state", None), "value", "")
+        return {
+            "DISCONNECTED": "mất kết nối",
+            "ESTOP": "dừng khẩn cấp",
+            "ERROR": "báo lỗi",
+        }.get(str(state), "")
+
     def _vacuum_off(self, vacuum: str) -> None:
         try:
             self.controller.set_actuator(vacuum, False).result(timeout=IO_TIMEOUT_S)
@@ -210,6 +219,15 @@ class JobRunner(QObject):
                 except Exception as exc:  # noqa: BLE001 - decide below what to do
                     self.step_state.emit(index, "error")
                     self.step_error.emit(index, str(exc))
+                    lost = self.machine_lost()
+                    if lost:
+                        self._vacuum_off(vacuum)
+                        self.finished.emit(
+                            False,
+                            f"Đã dừng job: máy {lost} ở linh kiện {index + 1}/{total} ({exc}). "
+                            "Kiểm tra máy, kết nối và home lại rồi chạy lại từ dòng này.",
+                        )
+                        return
                     if not self.ask_on_error:
                         self.finished.emit(False, str(exc))
                         return

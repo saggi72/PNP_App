@@ -7,6 +7,7 @@ optional ``N<line> ...*<checksum>`` framing for Marlin/Duet.
 """
 from __future__ import annotations
 
+import math
 import re
 import threading
 import time
@@ -18,6 +19,9 @@ from pnp_studio.hal.dialects import Dialect, dialect, with_line_number
 from pnp_studio.transport.base import Transport
 
 LineListener = Callable[[str, str], None]  # (direction ">" or "<", line)
+
+
+STALE_OK_WAIT_S = 0.2
 
 
 class GcodeMotionDriver:
@@ -79,11 +83,25 @@ class GcodeMotionDriver:
             raise PnpError(ErrorCode.HOMING_FAILED, str(exc)) from exc
 
     def move(self, targets: dict[str, float], feedrate_mm_s: float) -> None:
+        """Absolute move; refuses non-finite values and targets outside the soft limits."""
+        if not targets:
+            raise PnpError(ErrorCode.INTERNAL, "empty move target")
         parts = [self._cfg.gcode.move_cmd]
+        slowest = math.inf
         for name, value in targets.items():
             axis = self._axis(name)
+            if not math.isfinite(value):
+                raise PnpError(ErrorCode.SOFT_LIMIT, f"{name}={value!r} is not a number")
+            if value < axis.soft_min_mm or value > axis.soft_max_mm:
+                raise PnpError(
+                    ErrorCode.SOFT_LIMIT,
+                    f"{name}={value:.3f} outside [{axis.soft_min_mm}, {axis.soft_max_mm}]",
+                )
+            slowest = min(slowest, axis.max_feedrate_mm_s)
             parts.append(f"{axis.gcode_letter}{value:.3f}")
-        parts.append(f"F{feedrate_mm_s * 60:.0f}")
+        if not math.isfinite(feedrate_mm_s) or feedrate_mm_s <= 0:
+            raise PnpError(ErrorCode.INTERNAL, f"bad feedrate {feedrate_mm_s!r}")
+        parts.append(f"F{min(feedrate_mm_s, slowest) * 60:.0f}")
         self._command(" ".join(parts), self._cfg.motion.command_timeout_s)
 
     def wait_motion_done(self, timeout_s: float) -> None:
@@ -131,8 +149,32 @@ class GcodeMotionDriver:
         self._notify(">", self._cfg.gcode.estop_cmd)
 
     def send_raw(self, line: str, timeout_s: float | None = None) -> list[str]:
-        """Send one console line and return the reply lines before ``ok``."""
-        return self._command(line.strip(), timeout_s or self._cfg.motion.command_timeout_s)
+        """Send one console line and return the reply lines before ``ok``.
+
+        Absolute G0/G1 lines are checked against the soft limits like :meth:`move`
+        (a G91 relative mode set from the console is not tracked).
+        """
+        line = line.strip()
+        self._check_raw_move(line)
+        return self._command(line, timeout_s or self._cfg.motion.command_timeout_s)
+
+    def _check_raw_move(self, line: str) -> None:
+        words = line.upper().split()
+        if words and re.fullmatch(r"N\d+", words[0]):
+            words = words[1:]
+        if not words or not re.fullmatch(r"G0*[01]", words[0]):
+            return
+        by_letter = {axis.gcode_letter.upper(): axis for axis in self._cfg.axes}
+        for word in words[1:]:
+            axis = by_letter.get(word[:1])
+            if axis is None or word[:1] == "F":
+                continue
+            try:
+                value = float(word[1:])
+            except ValueError as exc:
+                raise PnpError(ErrorCode.SOFT_LIMIT, f"bad value {word!r}") from exc
+            if not math.isfinite(value) or not axis.soft_min_mm <= value <= axis.soft_max_mm:
+                raise PnpError(ErrorCode.SOFT_LIMIT, f"{axis.name}={word[1:]} outside soft limits")
 
     # -- protocol -----------------------------------------------------------------
     def _notify(self, direction: str, line: str) -> None:
@@ -148,6 +190,7 @@ class GcodeMotionDriver:
 
     def _command(self, line: str, timeout_s: float, numbered: bool = True) -> list[str]:
         with self._lock:
+            self._drain()
             framed = self._frame(line, numbered)
             self._transport.write_line(framed)
             self._notify(">", framed)
@@ -165,12 +208,34 @@ class GcodeMotionDriver:
                     deadline = time.monotonic() + timeout_s  # firmware is alive, keep waiting
                     continue
                 if self._error.search(reply):
+                    self._skip_until_ok()
                     raise PnpError(_error_code(reply), f"{line}: {reply}")
                 if self._ok.search(reply):
                     if reply.strip() != "ok":  # Marlin: "ok T:25.0 /0.0" carries data
                         responses.append(reply)
                     return responses
                 responses.append(reply)
+
+    def _drain(self) -> None:
+        """Drop replies left over from a timed-out or failed command (stale ``ok``)."""
+        for _ in range(1000):
+            stale = self._transport.read_line(0.0)
+            if stale is None:
+                return
+            self._notify("<", stale)
+
+    def _skip_until_ok(self, timeout_s: float = STALE_OK_WAIT_S) -> None:
+        """After an error line Marlin/Duet still send ``ok``: consume it."""
+        if self._dialect is not None and self._dialect.flavor == "grbl":
+            return
+        deadline = time.monotonic() + timeout_s
+        while (remaining := deadline - time.monotonic()) > 0:
+            reply = self._transport.read_line(remaining)
+            if reply is None:
+                return
+            self._notify("<", reply)
+            if self._ok.search(reply):
+                return
 
     def _status_query(self, line: str, timeout_s: float) -> list[str]:
         """GRBL realtime query: read until the status report, no ``ok`` follows."""

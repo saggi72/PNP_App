@@ -78,7 +78,7 @@ Ghi chú:
 | P5.4 f | Quản lý nozzle (đổi đầu hút tự động) | BỎ QUA | — |
 | P5.4 h | Trang Cài đặt (giới hạn, sao lưu zip, nhật ký thao tác) | BỎ QUA | — |
 | P5.4 i | Camera trực tiếp | BỎ QUA | — |
-| P6 | Trang Vận hành (HMI 3 cột) — màn hình vận hành chính | ĐẠT | (xem git log) |
+| P6 | Trang Vận hành (HMI 3 cột) — màn hình vận hành chính | ĐẠT | `039b622` |
 
 Ghi chú:
 
@@ -90,3 +90,9 @@ Ghi chú:
   (giới hạn mềm đã nằm trong hồ sơ). Nút camera trên trang Vận hành chỉ đổi chế độ hiển thị.
 - **P6:** trang Vận hành đặt sau Bảng điều khiển (giữ trang mở đầu cũ). Đổi cổng/baud khi chưa kết
   nối sẽ lưu vào hồ sơ G-code và dựng lại driver. Chưa vẽ ảnh camera trên bản đồ.
+
+## Vòng 2
+
+| Task | Nội dung | Kết quả | Commit |
+|---|---|---|---|
+| R2.1 | An toàn máy thật (giới hạn mềm/NaN, xác nhận + 20 % tốc độ + chạy khô, lệnh chặn, mất kết nối giữa job, xả `ok` cũ) | ĐẠT | R2.1 |

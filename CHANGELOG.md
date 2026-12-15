@@ -123,3 +123,8 @@
   bộ màu HMI (#181a1f…) và `Palette` thêm `card/button/warn/dro/canvas`; hồ sơ máy thêm
   `blow_pulse_ms`. Đặt sau Bảng điều khiển trong nhóm Vận hành (trang mở đầu vẫn là Bảng điều khiển
   để giữ thói quen và test cũ).
+- An toàn máy thật: driver G-code từ chối đích NaN/ngoài giới hạn mềm và kẹp feedrate (cả dòng G0/G1
+  ở console); xả phản hồi cũ sau lỗi/timeout (sửa lỗi `ok` cũ bị tính cho lệnh sau); xác nhận "máy
+  thật" + giới hạn 20 % tốc độ + chạy khô mặc định lần kết nối đầu; danh sách lệnh chặn cấu hình
+  được; mất kết nối giữa job dừng ngay, tắt van. Chọn **từ chối** thay vì kẹp tọa độ: kẹp im lặng
+  đưa máy tới vị trí không ai định.

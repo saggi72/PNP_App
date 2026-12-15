@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
 from pnp_studio.config.profile_store import safe_file_stem
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 
 TOOLS_DIR = "machine_tools"
 
@@ -28,9 +28,34 @@ DEFAULT_MACROS: dict[str, list[str]] = {
 # Lines that move the machine, switch outputs or change firmware state.
 _DANGEROUS = re.compile(
     r"^\s*(?:N\d+\s+)?(?:G0*[0-3]\b|G28|G29|G92|G38|\$H|\$J|\$X|M3\b|M4\b|M5\b|M42|M106|M107|"
-    r"M112|M500|M502|M999|M17|M18|M84|T\d)",
+    r"M112|M500|M502|M999|M17|M18|M84|T\d|M10[49]\b|M140|M190|M303|M851|M92\b|M201|M203|"
+    r"M206|M211|\$RST|\$\d+\s*=|\$SLP|M410|M120|M121)",
     re.IGNORECASE,
 )
+
+
+# Commands refused by the console unless the profile's tools file lists otherwise.
+DEFAULT_BLOCKED = ["M500", "M502", "$RST", "M303"]
+
+
+def command_word(line: str) -> str:
+    """First command word of a line, upper case, line number stripped (``N10 g1 x1`` -> ``G1``)."""
+    words = line.strip().upper().split()
+    if words and re.fullmatch(r"N\d+", words[0]):
+        words = words[1:]
+    if not words:
+        return ""
+    word = words[0]
+    if word.startswith("$"):
+        return word.split("=")[0]
+    match = re.match(r"([A-Z])0*(\d+(?:\.\d+)?)", word)
+    return f"{match.group(1)}{match.group(2)}" if match else word
+
+
+def is_blocked(line: str, blocked: list[str]) -> bool:
+    """True when the command word of ``line`` is in the blocked list."""
+    word = command_word(line)
+    return bool(word) and word in {command_word(item) for item in blocked}
 
 
 def is_dangerous(line: str) -> bool:
@@ -44,6 +69,7 @@ class MachineTools:
 
     positions: dict[str, dict[str, float]]
     macros: dict[str, list[str]]
+    blocked: list[str] = field(default_factory=lambda: list(DEFAULT_BLOCKED))
 
 
 def tools_path(profile_name: str) -> Path:
@@ -91,18 +117,21 @@ def load_tools(profile_name: str, path: Path | None = None) -> MachineTools:
         data = {}
     if not isinstance(data, dict):
         data = {}
-    return MachineTools(_positions(data.get("positions")), _macros(data.get("macros")))
+    blocked = data.get("blocked")
+    return MachineTools(
+        _positions(data.get("positions")),
+        _macros(data.get("macros")),
+        [str(item) for item in blocked] if isinstance(blocked, list) else list(DEFAULT_BLOCKED),
+    )
 
 
 def save_tools(profile_name: str, tools: MachineTools, path: Path | None = None) -> Path:
     """Write positions and macros of a profile."""
     target = path or tools_path(profile_name)
-    target.write_text(
-        yaml.safe_dump(
-            {"positions": tools.positions, "macros": tools.macros},
-            allow_unicode=True,
-            sort_keys=False,
-        ),
-        encoding="utf-8",
+    text = yaml.safe_dump(
+        {"positions": tools.positions, "macros": tools.macros, "blocked": tools.blocked},
+        allow_unicode=True,
+        sort_keys=False,
     )
+    atomic_write_text(target, text)
     return target

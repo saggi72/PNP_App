@@ -196,6 +196,21 @@ E102 (`reconnect()` mở lại). Nút **Cổng COM** ở trang Hồ sơ máy li�
 (`pnp_studio.transport.ports.list_serial_ports`). Test dùng `LoopbackTransport` + firmware giả
 `pnp_studio.testing.fake_firmware.FakeFirmware`, không bao giờ mở cổng thật.
 
+### An toàn khi điều khiển máy thật
+
+- Driver G-code từ chối mọi đích NaN/vô cực hoặc ngoài giới hạn mềm của hồ sơ **trước khi gửi**
+  (không kẹp im lặng: kẹp sẽ đưa máy tới chỗ người vận hành không định), kẹp feedrate về tối đa của
+  trục; dòng `G0/G1` gõ ở console cũng được kiểm (chế độ tương đối `G91` gõ tay không được theo dõi).
+- Sau một dòng lỗi (Marlin/Duet vẫn gửi `ok` theo sau) hoặc timeout, phản hồi cũ bị xả trước lệnh
+  kế, để `ok` cũ không bị hiểu là lệnh mới đã xong.
+- **Lần đầu kết nối** hồ sơ driver `gcode` trong phiên: hộp xác nhận "Máy thật", tốc độ giới hạn
+  20 % và **Chạy khô** bật sẵn cho job đầu. Nút "Tốc độ 20 % — gỡ giới hạn" ở đầu cửa sổ: chỉ Kỹ sư.
+- Console/macro: lệnh nguy hiểm (chuyển động, đầu ra, `M112`, `M500/M502`, `M999`, `$RST`, `$n=`,
+  `G92`, nhiệt `M104/M109/M140/M190`…) phải xác nhận; danh sách **chặn** (mặc định `M500, M502,
+  $RST, M303`) lưu trong `machine_tools\<hồ sơ>.yaml` khóa `blocked`, sửa được.
+- Mất kết nối / E-STOP / lỗi máy giữa job: job dừng ngay (không chờ Thử lại), tắt van hút, báo
+  "Đã dừng job: máy mất kết nối ở linh kiện i/n …"; không tự chạy tiếp.
+
 ### Bộ model 3D theo hồ sơ máy
 
 `tools/pnp_models/profile_models.py` sinh bộ model tham số hóa theo hồ sơ: **khung** (tấm đế theo

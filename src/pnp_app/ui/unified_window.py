@@ -69,6 +69,7 @@ SIDEBAR_ITEMS: list[tuple[str, str]] = [
 ]
 
 MAINTENANCE_CHECK_MS = 60_000
+REAL_MACHINE_SPEED_LIMIT = 0.2
 PROFILE_SWITCH_TIMEOUT_S = 10.0
 
 SIDEBAR_MIN_WIDTH = 190
@@ -103,6 +104,8 @@ class UnifiedWindow(QMainWindow):
         self.bridge = QtEventBridge(self.bus, self)
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
         self.access = AccessControl(Role.OPERATOR, self)
+        self._real_confirmed: set[str] = set()
+        self.controller.connect_guard = self._real_machine_guard
         self.error_history = ErrorHistory()
         self.error_history.load()
         self._build_ui()
@@ -329,6 +332,42 @@ class UnifiedWindow(QMainWindow):
         self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
         return True
 
+    def _real_machine_guard(self) -> bool:
+        """First connection to a G-code machine this session: confirm, limit speed, dry run."""
+        if self.profile.driver != "gcode" or self.profile.name in self._real_confirmed:
+            return True
+        if not self._confirm(
+            "Máy thật",
+            f"Hồ sơ {self.profile.name!r} điều khiển MÁY THẬT qua {self.profile.serial.port}.\n"
+            f"Tốc độ sẽ giới hạn {int(REAL_MACHINE_SPEED_LIMIT * 100)} % và job đầu tiên chạy khô "
+            "cho tới khi Kỹ sư gỡ. Kiểm tra không có vật cản và tay ở gần nút E-STOP. Kết nối?",
+        ):
+            return False
+        self._real_confirmed.add(self.profile.name)
+        self.controller.speed_limit = REAL_MACHINE_SPEED_LIMIT
+        self.job_runner.options.dry_run = True
+        self.run_page.check_dry.setChecked(True)
+        self._update_speed_limit_ui()
+        return True
+
+    def lift_speed_limit(self) -> bool:
+        """Engineer only: return to full speed after the first checks on a real machine."""
+        if not self.access.role is Role.ENGINEER or self.controller.speed_limit >= 1.0:
+            return False
+        if not self._confirm("Gỡ giới hạn tốc độ", "Cho máy chạy 100 % tốc độ cấu hình?"):
+            return False
+        self.controller.speed_limit = 1.0
+        self._update_speed_limit_ui()
+        return True
+
+    def _update_speed_limit_ui(self) -> None:
+        limited = self.controller.speed_limit < 1.0
+        self.speed_limit_button.setVisible(limited)
+        self.speed_limit_button.setEnabled(self.access.role is Role.ENGINEER)
+        self.speed_limit_button.setText(
+            f"Tốc độ {int(self.controller.speed_limit * 100)} % — gỡ giới hạn"
+        )
+
     def set_serial_port(self, port: str, baud: int) -> bool:
         """Store a new port/baud in the active G-code profile and rebuild the driver."""
         if self.profile.driver != "gcode" or self.controller.state.value != "DISCONNECTED":
@@ -407,6 +446,8 @@ class UnifiedWindow(QMainWindow):
         """Show only the pages the current role may open."""
         engineer = role is Role.ENGINEER
         self.run_page.set_allow_override(engineer)
+        if hasattr(self, "speed_limit_button"):
+            self._update_speed_limit_ui()
         self.profile_combo.setEnabled(engineer)
         for row in range(self.sidebar.count()):
             item = self.sidebar.item(row)
@@ -504,6 +545,12 @@ class UnifiedWindow(QMainWindow):
         toolbar.addWidget(self.theme_button)
         self.set_dark_theme(self.prefs.dark_theme)
         toolbar.addWidget(self.mode_button)
+        self.speed_limit_button = QPushButton(self)
+        self.speed_limit_button.setMinimumHeight(48)
+        self.speed_limit_button.setToolTip(self.tr("Máy thật đang chạy tốc độ giới hạn; Kỹ sư gỡ"))
+        self.speed_limit_button.clicked.connect(self.lift_speed_limit)
+        self.speed_limit_button.setVisible(False)
+        toolbar.addWidget(self.speed_limit_button)
         self.estop_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self.estop_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
         self.estop_shortcut.activated.connect(self._on_estop)

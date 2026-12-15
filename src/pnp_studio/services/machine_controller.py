@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import queue
 import threading
 from collections.abc import Callable
@@ -81,6 +82,9 @@ class MachineController:
         self._reconnect_timer: threading.Timer | None = None
         self._stopped = False
         self._worker_busy = False
+        # Fraction of the axis feedrate allowed (lowered for a first run on a real machine).
+        self.speed_limit = 1.0
+        self.connect_guard: Callable[[], bool] | None = None
 
     @property
     def state(self) -> MachineState:
@@ -120,7 +124,16 @@ class MachineController:
             logger.debug("driver disconnect during stop failed", exc_info=True)
 
     def connect(self) -> Future[str]:
-        """Connect to the machine; runs in the worker thread."""
+        """Connect to the machine; runs in the worker thread.
+
+        ``connect_guard`` (if set) is asked first, on the caller's thread; a refusal
+        returns a future failed with ``INVALID_STATE``.
+        """
+        guard = self.connect_guard
+        if guard is not None and not guard():
+            refused: Future[str] = Future()
+            refused.set_exception(PnpError(ErrorCode.INVALID_STATE, "connection not confirmed"))
+            return refused
         return self._submit(self._do_connect)
 
     def disconnect(self) -> Future[None]:
@@ -383,7 +396,7 @@ class MachineController:
         if axis in _XY_AXES:
             self._raise_z_to_safe()
         feedrate = self._cfg.axis(axis).max_feedrate_mm_s
-        self._driver.move({axis: target}, feedrate)
+        self._driver.move({axis: target}, self._feed(feedrate))
         self._driver.wait_motion_done(self._cfg.motion.command_timeout_s)
         self._publish_position()
 
@@ -395,7 +408,9 @@ class MachineController:
         if _XY_AXES & targets.keys():
             self._raise_z_to_safe()
         feedrate = min(self._cfg.axis(name).max_feedrate_mm_s for name in targets)
-        self._driver.move(targets, feedrate * speed_factor)
+        if not math.isfinite(speed_factor) or speed_factor <= 0:
+            raise PnpError(ErrorCode.INTERNAL, f"bad speed factor {speed_factor!r}")
+        self._driver.move(targets, self._feed(feedrate * min(speed_factor, 1.0)))
         self._driver.wait_motion_done(self._cfg.motion.command_timeout_s)
         self._publish_position()
 
@@ -416,9 +431,14 @@ class MachineController:
         if self._sm.state is not MachineState.IDLE:
             raise PnpError(ErrorCode.INVALID_STATE, f"state {self._sm.state}")
 
+    def _feed(self, feedrate: float) -> float:
+        return feedrate * min(max(self.speed_limit, 0.01), 1.0)
+
     def _check_soft_limit(self, targets: dict[str, float]) -> None:
         for name, value in targets.items():
             axis = self._cfg.axis(name)
+            if not math.isfinite(value):
+                raise PnpError(ErrorCode.SOFT_LIMIT, f"{name}={value!r} is not a number")
             if value < axis.soft_min_mm or value > axis.soft_max_mm:
                 raise PnpError(ErrorCode.SOFT_LIMIT, f"{name}={value:.3f}")
 
@@ -426,5 +446,5 @@ class MachineController:
         z_axes = {nozzle.z_axis for nozzle in self._cfg.nozzles}
         targets = {name: self._cfg.safe_z_mm for name in z_axes}
         feedrate = min(self._cfg.axis(name).max_feedrate_mm_s for name in targets)
-        self._driver.move(targets, feedrate)
+        self._driver.move(targets, self._feed(feedrate))
         self._driver.wait_motion_done(self._cfg.motion.command_timeout_s)

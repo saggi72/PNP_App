@@ -19,7 +19,13 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from pnp_app.machine_tools import MachineTools, is_dangerous, load_tools, save_tools
+from pnp_app.machine_tools import (
+    MachineTools,
+    is_blocked,
+    is_dangerous,
+    load_tools,
+    save_tools,
+)
 from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_studio.hal.gcode_driver import GcodeMotionDriver
 from pnp_studio.services.machine_controller import MachineController
@@ -152,6 +158,9 @@ class ToolsPage(QWidget):
         line = line.strip()
         if not line or self._driver is None:
             return False
+        if is_blocked(line, self.tools.blocked):
+            self.reply_ready.emit(f"Lệnh {line!r} bị chặn (danh sách chặn của hồ sơ)")
+            return False
         if is_dangerous(line) and not self.confirm(
             "Lệnh nguy hiểm", f"Lệnh {line!r} làm máy chuyển động hoặc đổi đầu ra. Gửi?"
         ):
@@ -197,6 +206,9 @@ class ToolsPage(QWidget):
         """Send every line of a macro (one confirmation when any line is dangerous)."""
         lines = self.tools.macros.get(name, [])
         if not lines or self._driver is None:
+            return False
+        if any(is_blocked(line, self.tools.blocked) for line in lines):
+            self.reply_ready.emit(f"Macro {name!r} có lệnh bị chặn, không chạy")
             return False
         if any(is_dangerous(line) for line in lines) and not self.confirm(
             "Macro", f"Macro {name!r} có lệnh làm máy chuyển động. Chạy?"

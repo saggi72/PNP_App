@@ -57,6 +57,11 @@ bấm **Kết nối**, **HOME**, nạp file .pos/.csv, xem bản đồ bàn máy
 bước 0.1–25 mm, bật/tắt bơm hút, thổi nhả, đèn camera, rồi **Chạy tự động** hoặc **Gắp từng con**.
 Nút E-STOP đỏ ở góc phải (hoặc phím Esc) dừng khẩn cấp. Chi tiết: `docs/user/unified_app.md`.
 
+### Lần đầu chạy máy thật
+
+Lần kết nối đầu tiên tới máy G-code trong mỗi phiên, app hỏi xác nhận, giới hạn tốc độ 20 % và bật
+**Chạy khô** cho job đầu. Chạy khô một lần, quan sát đường đi, rồi nhờ Kỹ sư gỡ giới hạn tốc độ.
+
 ## 3. Quy trình vận hành chuẩn
 
 ### Bước 1 — Kết nối
