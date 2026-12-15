@@ -3,17 +3,20 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import replace
 
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QColor, QShowEvent
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QProgressBar,
     QPushButton,
+    QSpinBox,
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
@@ -21,6 +24,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.run_options import RunOptions
 from pnp_app.ui.job_page import JobRunner
 from pnp_app.ui.labels import text_color
 from pnp_app.ui.safety import Confirm, always_confirm
@@ -158,7 +162,7 @@ class RunPage(QWidget):
         layout.addLayout(head)
 
         buttons = QHBoxLayout()
-        self.btn_run = self._button("Bắt đầu", self._start_job)
+        self.btn_run = self._button("Bắt đầu", self._start_with_options)
         self.btn_pause = self._button("Tạm dừng", self._toggle_pause)
         self.btn_stop = self._button("Dừng", self.runner.stop)
         buttons.addWidget(self.btn_run)
@@ -174,6 +178,22 @@ class RunPage(QWidget):
         for button in (self.btn_retry, self.btn_skip, self.btn_abort):
             buttons.addWidget(button)
         layout.addLayout(buttons)
+
+        options = QHBoxLayout()
+        self.check_dry = QCheckBox("Chạy khô (không hút)", self)
+        self.check_step = QCheckBox("Từng bước", self)
+        self.check_step.setToolTip("Tạm dừng sau mỗi linh kiện; bấm Tiếp tục để làm linh kiện kế")
+        self.check_vacuum = QCheckBox("Kiểm tra chân không", self)
+        self.check_vacuum.setToolTip(
+            "Đọc áp sau khi hút; không đạt thì hút lại, quá số lần thì bỏ vào hộp bỏ lỗi"
+        )
+        self.spin_start = QSpinBox(self)
+        self.spin_start.setRange(1, 100000)
+        self.spin_start.setPrefix("Từ dòng ")
+        for widget in (self.check_dry, self.check_step, self.check_vacuum, self.spin_start):
+            options.addWidget(widget)
+        options.addStretch(1)
+        layout.addLayout(options)
 
         self.progress = QProgressBar(self)
         self.progress.setRange(0, 100)
@@ -266,6 +286,20 @@ class RunPage(QWidget):
         self.btn_stop.setEnabled(running)
         for button in (self.btn_retry, self.btn_skip, self.btn_abort):
             button.setVisible(state == "error")
+
+    def run_options(self) -> RunOptions:
+        """Options chosen on the page, on top of the runner's current options."""
+        return replace(
+            self.runner.options,
+            dry_run=self.check_dry.isChecked(),
+            step_mode=self.check_step.isChecked(),
+            vacuum_check=self.check_vacuum.isChecked(),
+            start_row=self.spin_start.value() - 1,
+        )
+
+    def _start_with_options(self) -> None:
+        self.runner.options = self.run_options()
+        self._start_job()
 
     def set_checks(self, ok: bool, reason: str = "") -> None:
         """Lock or unlock the start button from the pre-run checklist."""

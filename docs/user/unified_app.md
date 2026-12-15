@@ -29,7 +29,7 @@ Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề
 | Vận hành | Bảng điều khiển, Chuẩn bị chạy, Job, Chạy |
 | Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
 | Bảo trì & báo cáo | Bảo trì, Báo cáo |
-| Kỹ thuật | Máy, Hồ sơ máy, SimLab |
+| Kỹ thuật | Máy, Hồ sơ máy, Console & vị trí, SimLab |
 | Trợ giúp | Trợ giúp |
 
 Icon là ký hiệu trắng trên ô vuông bo góc, màu theo nhóm (vẽ bằng QPainter, không cần file
@@ -177,6 +177,42 @@ python tools\pnp_models\profile_models.py --profile-file may.yaml --out assets\m
 
 Mặc định ghi vào `assets\models\may\<tên hồ sơ an toàn>\` và `simlab_layouts\may_pnp_moi.yaml`
 (đã sinh sẵn từ hồ sơ mẫu "Máy PnP thật"). Trang **Hồ sơ máy** có nút **Sinh model 3D từ hồ sơ**.
+
+### Console G-code và vị trí đã lưu (Kỹ sư)
+
+Trang **Console & vị trí**:
+
+- **Console**: gõ lệnh, Enter để gửi (↑/↓ duyệt lịch sử 100 lệnh), log hai chiều `>`/`<` của mọi
+  lệnh driver gửi/nhận (kể cả lệnh của job). Lệnh làm máy chuyển động / đổi đầu ra (`G0–G3`, `G28`,
+  `$H`, `M42`, `M106`, `M3`, `M112`, `T…`…) phải xác nhận. Chỉ bật với hồ sơ driver G-code. Lệnh
+  chạy ở luồng nền, không đứng giao diện.
+- **Macro**: danh sách lệnh lưu sẵn theo hồ sơ (mặc định "Đọc vị trí", "Thông tin firmware"); nút
+  **Lưu lịch sử thành macro**.
+- **Vị trí đã lưu** theo hồ sơ (mặc định Home, Thay nozzle, Hộp bỏ lỗi, Camera dưới): **Đến vị trí**
+  (xác nhận; controller tự nâng Z an toàn), **Lưu vị trí hiện tại…**, **Xóa vị trí**. Lưu trong
+  `machine_tools\<hồ sơ>.yaml`.
+
+### Job: nhập KiCad, panel, căn chỉnh fiducial
+
+- **Nhập .pos KiCad**: đọc file `.pos` (ASCII, mm hoặc inch) hoặc CSV của KiCad, lấy mặt trên;
+  footprint ánh xạ sang package thư viện (`C_0603_…` → `0603`, `LQFP-32…` → `QFP-32`…); feeder tự
+  điền theo feeder trong layout giữ package đó. Cột **Xoay** được dùng khi chạy.
+- **Panel**: số cột × hàng, bước X/Y, danh sách bản lỗi bỏ qua (`cột,hàng; …`, đánh số từ 1). Job chạy
+  lặp cho mọi bản tốt.
+- **Căn chỉnh fiducial**: nhập tọa độ thiết kế của 1–3 fiducial, đo vị trí thật (jog camera trên tới
+  fiducial rồi bấm **Lấy vị trí đầu máy cho dòng chọn**, hoặc nhập tay), bấm **Tính căn chỉnh**: phép
+  tịnh tiến + xoay (+ tỉ lệ nếu chọn) bình phương tối thiểu, hiện sai số RMS/lớn nhất; áp cho mọi
+  placement (sau khi nhân panel) khi bấm Chạy job. Logic thuần: `pnp_app.alignment`,
+  `pnp_app.panelize`, `pnp_app.kicad_pos`.
+
+### Chạy job nâng cao
+
+Trang Chạy có thêm: **Chạy khô (không hút)** — đi đủ đường nhưng không bật van; **Từng bước** — tạm
+dừng sau mỗi linh kiện, bấm Tiếp tục để làm con kế; **Từ dòng N** — chạy lại từ dòng N (các dòng trước
+đánh dấu Bỏ qua); **Kiểm tra chân không** — đọc áp sau khi hút, không đạt ngưỡng (mặc định −30 kPa)
+thì đưa vào hộp bỏ lỗi (nếu có vị trí) và hút lại, quá 2 lần thì báo lỗi dòng đó (Thử lại/Bỏ qua/Hủy).
+Đầu hút xoay theo cột Xoay trước khi đặt; tốc độ theo package qua `RunOptions.package_speed`
+(`pnp_app.run_options`). Tùy chọn được chụp lại khi bắt đầu job (luồng chạy không đọc giao diện).
 
 ## 3. Trang Máy
 

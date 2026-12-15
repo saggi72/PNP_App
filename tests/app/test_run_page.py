@@ -27,7 +27,7 @@ class FakeController:
         future.set_result(value)
         return future
 
-    def move_to(self, targets: dict[str, float]) -> Future[Any]:
+    def move_to(self, targets: dict[str, float], speed_factor: float = 1.0) -> Future[Any]:
         self.moves += 1
         if self.fail_moves > 0:
             self.fail_moves -= 1

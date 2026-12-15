@@ -111,3 +111,10 @@
   `simlab_layouts/may_pnp_moi.yaml` dùng GLB. View 3D cho phép `work_area` có `model_source` (thay khung
   thủ tục). Lý do không dùng `gen_models.py`: shapely trong `.venv` (Python 3.13) chỉ có bản build
   cp312 nên không import được; generator mới chỉ dùng trimesh.
+- Trang **Console & vị trí** (Kỹ sư): console G-code (log hai chiều, lịch sử, xác nhận lệnh nguy hiểm,
+  chạy nền), macro và vị trí đã lưu theo hồ sơ với nút **Đến vị trí** (`pnp_app.machine_tools`).
+- Job: **nhập .pos KiCad** (ASCII/CSV, mm/inch, ánh xạ footprint→package, tự điền feeder), **panel**
+  N×M có bỏ bản lỗi, **căn chỉnh fiducial** 1–3 điểm (tịnh tiến + xoay + tỉ lệ tùy chọn, bình phương
+  tối thiểu, hiện sai số); bước job mang cột xoay.
+- Chạy job nâng cao (`RunOptions`): chạy khô, từng bước, chạy lại từ dòng N, kiểm tra chân không có
+  thử lại + hộp bỏ lỗi, xoay theo cột Xoay, tốc độ theo package; điều khiển trên trang Chạy.

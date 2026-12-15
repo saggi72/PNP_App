@@ -49,6 +49,7 @@ from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
 from pnp_app.ui.sidebar import SIDEBAR_GROUPS, GroupedSidebar
+from pnp_app.ui.tools_page import ToolsPage
 from pnp_app.ui.touch import make_touch_friendly
 from pnp_simlab.model.layout import Layout
 from pnp_simlab.servers.line_server import SimContext
@@ -148,12 +149,17 @@ class UnifiedWindow(QMainWindow):
         self.reports_page = ReportsPage(self.context, self.pages)
         self.help_page = HelpPage(self.pages, history=self.error_history)
         self.profile_page = ProfilePage(self.profile_store, self.pages)
+        self.tools_page = ToolsPage(self.controller, self.profile.name, self.pages)
+        self._last_position: dict[str, float] = {}
+        self.tools_page.current_position = lambda: dict(self._last_position)
+        self.job_page.head_position = lambda: dict(self._last_position)
         self.profile_page.set_active(self.profile.name)
         page_widgets = {
             "Bảng điều khiển": self.dashboard_page,
             "Chuẩn bị chạy": self.prep_page,
             "Máy": self.machine_page,
             "Hồ sơ máy": self.profile_page,
+            "Console & vị trí": self.tools_page,
             "SimLab": self.simlab_page,
             "Hiệu chuẩn": self.calibration_page,
             "Thư viện": self.library_page,
@@ -172,6 +178,7 @@ class UnifiedWindow(QMainWindow):
         self.prep_page.confirm = self._confirm
         self.run_page.confirm = self._confirm
         self.profile_page.confirm = self._confirm
+        self.tools_page.confirm = self._confirm
         self.profile_page.activate_requested.connect(self.request_profile)
         self.profile_page.profiles_changed.connect(self._fill_profile_combo)
         self.prep_page.navigate.connect(self.open_page)
@@ -300,6 +307,7 @@ class UnifiedWindow(QMainWindow):
         self.prefs.active_profile = name
         save_prefs(self.prefs)
         self.profile_page.set_active(name)
+        self.tools_page.set_profile(name)
         self._fill_profile_combo()
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")
         note = "" if same_axes else " — khởi động lại app để cập nhật bảng trục"
@@ -542,6 +550,7 @@ class UnifiedWindow(QMainWindow):
             self.connection_label.setText(self.tr("Chưa kết nối"))
 
     def _on_position_changed(self, position: dict[str, float]) -> None:
+        self._last_position.update(position)
         for name, label in self.position_labels.items():
             if name in position:
                 label.setText(f"{name}: {position[name]:.3f}")
@@ -592,6 +601,7 @@ class UnifiedWindow(QMainWindow):
         self.simlab_page.stop()
         self.run_page.stop()
         self.prep_page.stop()
+        self.tools_page.detach()
         self._maintenance_timer.stop()
         self.bridge.close()
         super().closeEvent(event)

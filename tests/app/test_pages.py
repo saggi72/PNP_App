@@ -44,7 +44,7 @@ def window(qtbot: QtBot, base_layout: Layout) -> UnifiedWindow:
 
 def test_all_sidebar_pages_are_real(window: UnifiedWindow) -> None:
     """Không còn trang 'Sắp có': mọi mục thanh bên là widget thật."""
-    assert window.pages.count() == window.sidebar.count() == 13
+    assert window.pages.count() == window.sidebar.count() == 14
     for index in range(window.pages.count()):
         assert window.pages.widget(index) is not None
 
