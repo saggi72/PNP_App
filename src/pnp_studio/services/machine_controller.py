@@ -211,6 +211,9 @@ class MachineController:
 
     def _submit(self, fn: Callable[[], Any]) -> Future[Any]:
         future: Future[Any] = Future()
+        if self._stopped:  # no worker left: fail at once instead of hanging the caller
+            future.set_exception(PnpError(ErrorCode.INVALID_STATE, "controller stopped"))
+            return future
         self._queue.put((future, fn))
         return future
 

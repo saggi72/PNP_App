@@ -163,3 +163,8 @@
   lệnh sau. Đổi hồ sơ/đổi cổng không còn chặn luồng UI (khóa nút, báo "Đang chuyển…", hủy được khi
   chưa bắt đầu); tắt camera không chờ luồng. Test bỏ chờ cố định 300 ms (dùng `held_at_gate` và kiểm
   đồng bộ).
+- Kịch bản lỗi (vòng 3): job kiểm số linh kiện còn trong feeder trước khi nhặt (SimLab biết số
+  lượng; máy thật chưa có nguồn số liệu nên bỏ qua) và báo "Feeder X hết băng" để Thử lại/Bỏ qua;
+  controller đã dừng thì lệnh mới thất bại ngay; đóng cửa sổ chờ luồng job tối đa 2 s. Thêm 11 test
+  hồi quy (mất kết nối, E-STOP lúc nhặt/đặt rồi chạy lại từ dòng N, hút hụt liên tiếp, Dừng khi Tạm
+  dừng, đóng cửa sổ khi đang chạy, đổi hồ sơ khi đang chạy).

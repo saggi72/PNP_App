@@ -6,6 +6,7 @@ actuators work in-process and the 3D view follows every move.
 """
 from __future__ import annotations
 
+import logging
 from datetime import datetime
 from typing import Any
 
@@ -82,6 +83,8 @@ HEADER_AXES_PER_ROW = 3
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
 SIDEBAR_MIN_WIDTH = 210
+
+logger = logging.getLogger(__name__)
 
 
 def format_position(value: float) -> str:
@@ -834,7 +837,9 @@ class UnifiedWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         self.job_runner.stop()
-        self.controller.stop()
+        self.controller.stop()  # fails pending and later commands: the job thread ends
+        if not self.job_runner.join(2.0):
+            logger.warning("job thread still alive after close")
         self.simlab_page.stop()
         self.run_page.stop()
         self.prep_page.stop()

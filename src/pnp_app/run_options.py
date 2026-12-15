@@ -37,5 +37,15 @@ class RunOptions:
         return pressure_kpa <= self.vacuum_threshold_kpa
 
 
+class FeederEmptyError(RuntimeError):
+    """The feeder of a placement has no parts left."""
+
+    def __init__(self, feeder_id: str) -> None:
+        super().__init__(
+            f"Feeder {feeder_id} hết băng/linh kiện — nạp băng rồi chọn Thử lại, hoặc Bỏ qua"
+        )
+        self.feeder_id = feeder_id
+
+
 class PickError(RuntimeError):
     """The part could not be picked after every retry."""

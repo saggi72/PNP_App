@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
 from pnp_app.alignment import AlignmentResult, BoardTransform, apply_to_steps, fit_transform
 from pnp_app.kicad_pos import parse_pos, read_placement_text, to_rows
 from pnp_app.panelize import Panel, panelize, parse_skip
-from pnp_app.run_options import PickError, RunOptions
+from pnp_app.run_options import FeederEmptyError, PickError, RunOptions
 from pnp_app.ui.library_page import LibraryPage
 from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_simlab.model.components import TapeFeeder
@@ -82,6 +82,21 @@ class JobRunner(QObject):
         self._decision_ready = threading.Event()
         self._decision = "abort"
         self._thread: threading.Thread | None = None
+        # Parts left in a feeder (None = unknown); defaults to the SimLab world counts.
+        self.feeder_remaining: Callable[[str], int | None] = self._simlab_remaining
+
+    def _simlab_remaining(self, feeder_id: str) -> int | None:
+        if not getattr(self.context, "loaded", False):
+            return None
+        feeder = self.context.world.feeders.get(feeder_id)
+        return None if feeder is None else int(feeder.count)
+
+    def join(self, timeout_s: float) -> bool:
+        """Wait (bounded) for the job thread to end; True when it has."""
+        thread = self._thread
+        if thread is not None:
+            thread.join(timeout_s)
+        return not self.running()
 
     def running(self) -> bool:
         """True while a job thread is alive."""
@@ -154,6 +169,10 @@ class JobRunner(QObject):
         nozzle = self.cfg.nozzles[0]
         feeder = {"X": float(step["feeder_x"]), "Y": float(step["feeder_y"])}
         attempts = options.pick_retries + 1 if options.vacuum_check else 1
+        feeder_id = str(step.get("feeder_id", ""))
+        remaining = self.feeder_remaining(feeder_id) if feeder_id else None
+        if remaining is not None and remaining <= 0 and not options.dry_run:
+            raise FeederEmptyError(feeder_id)
         for attempt in range(attempts):
             self._move(feeder, speed)
             if options.dry_run:

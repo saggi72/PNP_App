@@ -130,7 +130,8 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 
 | Task | Nội dung | Kết quả | Commit |
 |---|---|---|---|
-| R3.1 | G90/G91 ở console, chặn G92/G20, đồng bộ lại sau timeout, đổi hồ sơ không chặn UI, bỏ chờ cố định | ĐẠT | R3.1 |
+| R3.2 | Test hồi quy kịch bản lỗi thực tế, kiểm feeder hết băng, đóng cửa sổ khi đang chạy | ĐẠT | R3.2 |
+| R3.1 | G90/G91 ở console, chặn G92/G20, đồng bộ lại sau timeout, đổi hồ sơ không chặn UI, bỏ chờ cố định | ĐẠT | `fd4555d` |
 
 - **R3.1a:** chọn **theo dõi** G90/G91 (không chặn), vì jog tương đối là thao tác thường dùng; chọn
   **chặn** G92/G20 vì theo dõi dời gốc/đơn vị phải biết firmware xử lý `G28` với offset thế nào (khác
@@ -140,3 +141,6 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 - **R3.1d:** hai chờ 300 ms ở test tạm dừng thay bằng `JobRunner.held_at_gate` (luồng đã đứng ở cổng
   tạm dừng); test "Home bị từ chối" kiểm trực tiếp controller không được gọi. Còn `qtbot.wait(600)` ở
   `tests/sim/view3d/test_ui_view3d_edit.py` (ngoài phạm vi app, không đụng).
+- **R3.2:** `tests/app/test_failure_scenarios.py`. Hết băng chỉ phát hiện được khi biết số lượng
+  (SimLab; `JobRunner.feeder_remaining` có thể nối với dữ liệu feeder máy thật sau). Phát hiện khi viết
+  test: sau `controller.stop()` lệnh mới bị treo tới timeout → nay thất bại ngay.
