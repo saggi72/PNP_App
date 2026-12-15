@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import random
 
 import pytest
 
@@ -50,3 +51,10 @@ def base_layout() -> Layout:
             Safety(id="safety"),
         ],
     )
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """``PNP_TEST_SHUFFLE=<seed>`` runs the tests in a random order (order-independence check)."""
+    seed = os.environ.get("PNP_TEST_SHUFFLE")
+    if seed:
+        random.Random(seed).shuffle(items)

@@ -96,4 +96,5 @@ Ghi chú:
 | Task | Nội dung | Kết quả | Commit |
 |---|---|---|---|
 | R2.1 | An toàn máy thật (giới hạn mềm/NaN, xác nhận + 20 % tốc độ + chạy khô, lệnh chặn, mất kết nối giữa job, xả `ok` cũ) | ĐẠT | `4690a2c` |
-| R2.2 | Kiểm tra trực quan bằng ảnh chụp offscreen; vừa 1366×768 (cửa sổ, đầu cửa sổ, trang Vận hành, trang Chạy) | ĐẠT | R2.2 |
+| R2.2 | Kiểm tra trực quan bằng ảnh chụp offscreen; vừa 1366×768 (cửa sổ, đầu cửa sổ, trang Vận hành, trang Chạy) | ĐẠT | `cc37f07` |
+| R2.7 | Tốc độ test 11 phút → 2 phút 40 (thứ tự xáo trộn vẫn đạt) | ĐẠT | R2.7 |

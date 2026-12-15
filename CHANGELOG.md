@@ -134,3 +134,7 @@
   hành vừa 1366×768 không cuộn (DRO 2×2, nhãn dài co lại, nút chạy 2×2); hàng nút 3D nhúng ở trang Chạy
   cuộn ngang; thanh bên rộng tối thiểu 210 px, không thanh cuộn ngang, bỏ khung focus. Test hồi quy
   `tests/app/test_screen_fit.py`.
+- Test nhanh hơn: 11 phút → ~2 phút 40 giây, không bỏ test nào. Nguyên nhân: fixture trả theme mặc định
+  gọi `setStyleSheet` toàn app sau mỗi test, phải tô lại mọi widget cũ chưa xóa (cửa sổ đã đóng nhưng
+  chưa `deleteLater`). Nay chỉ trả theme khi test có đổi và xóa thật widget đã đóng sau mỗi test.
+  `PNP_TEST_SHUFFLE=<seed>` xáo thứ tự test để kiểm độc lập. Không cần tắt 3D.

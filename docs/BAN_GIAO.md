@@ -545,7 +545,8 @@ Nút "Sinh mô hình 3D" → ModelGenDialog → QThread → gen_models.main()
   `test_ui_model_gen_dialog.py` (8 — hộp thoại sinh mô hình).
 - `tests/app/`: `test_simlab_driver.py` (9), `test_unified_window.py` (7),
   `test_pages.py` (11).
-- Tổng: **436 test**, **0 cảnh báo**. Chạy: `pytest -q`; lint: `ruff check src tests`;
+- Tổng: xem dòng "Cập nhật" đầu file; toàn bộ suite ~2 phút 40 giây (Windows, offscreen). Kiểm
+  thứ tự độc lập: `PNP_TEST_SHUFFLE=<seed> pytest -q` xáo trộn thứ tự test. Chạy: `pytest -q`; lint: `ruff check src tests`;
   kiểu: `mypy src`.
 
 **Chính sách mypy:** `strict = true` cho toàn bộ `src`, trừ các gói UI
