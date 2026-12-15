@@ -45,6 +45,7 @@ from pnp_app.hmi import (
     part_state,
     placed_count,
 )
+from pnp_app.kicad_pos import read_placement_text
 from pnp_app.ui.job_page import JobPage, JobRunner
 from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_simlab.model.components import PcbTable, TapeFeeder
@@ -661,7 +662,11 @@ class OperationPage(QWidget):
 
     def load_file(self, path: Path) -> int:
         """Load a KiCad .pos or a job CSV into the shared job table."""
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            text = read_placement_text(path)
+        except (OSError, ValueError) as exc:
+            self.log("!", f"Không nạp được {path.name}: {exc}")
+            return 0
         first = next((line for line in text.splitlines() if line.strip()), "")
         if path.suffix.lower() == ".pos" or first.startswith(("Ref,", '"Ref"', "#")):
             count = self.job_page.load_pos(path)

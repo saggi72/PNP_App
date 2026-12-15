@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.alignment import AlignmentResult, BoardTransform, apply_to_steps, fit_transform
-from pnp_app.kicad_pos import parse_pos, to_rows
+from pnp_app.kicad_pos import parse_pos, read_placement_text, to_rows
 from pnp_app.panelize import Panel, panelize, parse_skip
 from pnp_app.run_options import PickError, RunOptions
 from pnp_app.ui.library_page import LibraryPage
@@ -439,7 +439,7 @@ class JobPage(QWidget):
     def load_pos(self, path: Path, side: str = "top") -> int:
         """Append the placements of a KiCad .pos file; returns the row count added."""
         rows = to_rows(
-            parse_pos(path.read_text(encoding="utf-8", errors="replace")),
+            parse_pos(read_placement_text(path)),
             side,
             feeder_for=self.feeder_for_packages(),
         )
@@ -453,7 +453,11 @@ class JobPage(QWidget):
         )
         if not path:
             return
-        count = self.load_pos(Path(path))
+        try:
+            count = self.load_pos(Path(path))
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Job", f"Không nhập được {path}: {exc}")
+            return
         QMessageBox.information(self, "Job", f"Đã nhập {count} linh kiện mặt trên từ {path}")
 
     def add_row(
@@ -493,6 +497,7 @@ class JobPage(QWidget):
         """
         loaded = 0
         skipped = 0
+        read_placement_text(path)  # size and type check before parsing
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             for row_index, row in enumerate(csv.reader(handle)):
                 if len(row) < 5:
@@ -522,7 +527,11 @@ class JobPage(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, "Nhập job từ CSV", "", "CSV (*.csv)")
         if not path:
             return
-        loaded, skipped = self.load_csv(Path(path))
+        try:
+            loaded, skipped = self.load_csv(Path(path))
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, "Job", f"Không nhập được {path}: {exc}")
+            return
         QMessageBox.information(
             self,
             "Job",

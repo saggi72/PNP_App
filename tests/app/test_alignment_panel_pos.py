@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import pytest
 
@@ -137,3 +138,19 @@ def test_footprint_mapping_and_rows() -> None:
     assert rows[0] == ("100n", "f1", "0603", 10.0, -5.0, 90.0)
     assert len(rows) == 2  # bottom side skipped
     assert not math.isnan(rows[1][3])
+
+
+def test_placement_file_guard(tmp_path: Path) -> None:
+    from pnp_app import kicad_pos
+
+    with pytest.raises(ValueError):
+        kicad_pos.read_placement_text(tmp_path)  # a folder
+    big = tmp_path / "big.pos"
+    big.write_bytes(b"x")
+    original = kicad_pos.MAX_PLACEMENT_FILE_BYTES
+    kicad_pos.MAX_PLACEMENT_FILE_BYTES = 0
+    try:
+        with pytest.raises(ValueError, match="quá lớn"):
+            kicad_pos.read_placement_text(big)
+    finally:
+        kicad_pos.MAX_PLACEMENT_FILE_BYTES = original

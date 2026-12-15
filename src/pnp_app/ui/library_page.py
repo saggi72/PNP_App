@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 
 DEFAULT_PACKAGES: list[tuple[str, float, float, float]] = [
     ("0201", 0.3, 0.6, 0.3),
@@ -102,7 +102,7 @@ class LibraryPage(QWidget):
             ]
         }
         path = library_path()
-        path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        atomic_write_text(path, yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
         QMessageBox.information(self, "Thư viện", f"Đã lưu {path}")
 
     def load(self) -> None:

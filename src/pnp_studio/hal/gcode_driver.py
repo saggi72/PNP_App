@@ -7,6 +7,7 @@ optional ``N<line> ...*<checksum>`` framing for Marlin/Duet.
 """
 from __future__ import annotations
 
+import logging
 import math
 import re
 import threading
@@ -21,6 +22,7 @@ from pnp_studio.transport.base import Transport
 LineListener = Callable[[str, str], None]  # (direction ">" or "<", line)
 
 
+logger = logging.getLogger(__name__)
 STALE_OK_WAIT_S = 0.2
 
 
@@ -179,7 +181,12 @@ class GcodeMotionDriver:
     # -- protocol -----------------------------------------------------------------
     def _notify(self, direction: str, line: str) -> None:
         for listener in list(self.listeners):
-            listener(direction, line)
+            try:
+                listener(direction, line)
+            except Exception:
+                logger.exception("console listener failed; removing it")
+                if listener in self.listeners:
+                    self.listeners.remove(listener)
 
     def _frame(self, line: str, numbered: bool) -> str:
         if not (numbered and self._line_numbers):

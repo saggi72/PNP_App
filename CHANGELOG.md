@@ -153,3 +153,6 @@
   Sửa vị trí fiducial/khung PCB trên bản đồ (bo mạch nằm giữa bàn PCB như SimLab vẽ). Hồ sơ máy thêm
   `camera.top_usb_index`, `bottom_usb_index`, `top_um_per_px`. Với camera USB chưa có hiệu chuẩn
   hướng ảnh: quy ước ảnh +x = máy +X, ảnh +y = máy +Y như SimLab.
+- Rà soát: listener console lỗi không còn làm hỏng lệnh máy; ghi dữ liệu người dùng nguyên tử
+  (lịch sử lỗi, hiệu chuẩn, thư viện, bảo trì); .pos/.csv giới hạn 20 MB và báo lỗi rõ; nhắc đổi PIN
+  1234 khi mở khóa. Chi tiết trong `docs/CHAY_DEM_LOG.md`.

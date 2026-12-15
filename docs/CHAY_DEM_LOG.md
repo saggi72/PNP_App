@@ -101,4 +101,26 @@ Ghi chú:
 | R2.3 | Quản lý nozzle tip (bảng tip, tip đang gắn, thay theo vị trí đã lưu, nhật ký, chặn job) | ĐẠT | `6b7cca7` |
 | R2.4 | Trang Cài đặt: PIN băm, sao lưu/khôi phục zip an toàn, ngưỡng bảo trì, giao diện | ĐẠT | `d28f5dc` |
 | R2.6 | Dựng lại bảng trục ngay khi đổi hồ sơ khác bộ trục | ĐẠT | `6117ece` |
-| R2.5 | Camera: nguồn SimLab/USB/ảnh tĩnh, xem trực tiếp luồng nền, quét fiducial bằng ảnh | ĐẠT | R2.5 |
+| R2.5 | Camera: nguồn SimLab/USB/ảnh tĩnh, xem trực tiếp luồng nền, quét fiducial bằng ảnh | ĐẠT | `4784b76` |
+| R2.8 | Rà soát mã từ `0524a26` | ĐẠT (xem ghi chú) | R2.8 |
+
+Ghi chú rà soát R2.8 (đã sửa / ghi lại):
+
+- **Đã sửa — nghiêm trọng:** sau dòng lỗi Marlin/Duet vẫn gửi `ok`; `ok` cũ bị lệnh kế tiếp nhận
+  là "đã xong" (có thể báo chuyển động xong khi chưa). Driver nay xả phản hồi cũ trước mỗi lệnh và
+  nuốt `ok` theo sau lỗi (R2.1).
+- **Đã sửa:** listener console (trang Console, trang Vận hành) chạy trong luồng driver; nếu widget đã
+  bị xóa, ngoại lệ trước đây lan vào lệnh máy. Nay listener lỗi bị ghi log và gỡ, lệnh vẫn chạy.
+- **Đã sửa:** ghi không nguyên tử → `atomic_write_text` cho `ui_prefs.yaml`, vị trí/macro, lịch sử
+  lỗi, hiệu chuẩn, thư viện, bảo trì (hồ sơ máy đã nguyên tử từ trước).
+- **Đã sửa:** PIN kỹ sư lưu băm PBKDF2 có salt, so sánh hằng thời gian; cảnh báo khi còn PIN 1234
+  (trang Cài đặt và sau khi mở khóa bằng PIN gốc).
+- **Đã sửa:** tệp người dùng: .pos/.csv giới hạn 20 MB, không phải tệp thì báo lỗi rõ; zip khôi phục
+  chặn zip-slip, kiểm checksum, giới hạn 512 MB (R2.4).
+- **Đã kiểm, ổn:** JobRunner chỉ gửi tín hiệu Qt từ luồng chạy (queued), tùy chọn chạy chụp bản sao lúc
+  bắt đầu; camera và quét fiducial chạy luồng riêng, dừng khi đóng cửa sổ/đổi hồ sơ (`detach`);
+  `closeEvent` dừng runner, controller, timer, camera, listener.
+- **Còn lại (ghi nhận):** đổi hồ sơ/đổi cổng chờ `reconfigure` tối đa 10 s trên luồng UI (thường
+  < 0,5 s); tắt camera chờ luồng camera tối đa 2 s. Ba test kiểm "không có gì xảy ra" dùng
+  `qtbot.wait(300)` (không có điều kiện để chờ) — giữ nguyên. Lệnh `G91` gõ tay ở console không được
+  theo dõi khi kiểm giới hạn mềm.

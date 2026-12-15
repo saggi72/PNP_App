@@ -156,3 +156,14 @@ def test_first_real_connection_limits_speed(qtbot: QtBot, base_layout: Layout) -
         assert window.controller.speed_limit == 1.0
     finally:
         window.close()
+
+
+def test_broken_console_listener_does_not_break_commands() -> None:
+    driver, _firmware = make("marlin")
+
+    def broken(_direction: str, _line: str) -> None:
+        raise RuntimeError("wrapped C/C++ object has been deleted")
+
+    driver.listeners.append(broken)
+    driver.move({"X": 3.0}, 50.0)  # must not raise
+    assert broken not in driver.listeners

@@ -35,6 +35,7 @@ from pnp_app.error_history import ErrorHistory
 from pnp_app.machine_setup import build_machine, ensure_simlab_profile
 from pnp_app.maintenance_schedule import reminder_text
 from pnp_app.nozzles import unfit_packages
+from pnp_app.pin import uses_factory_pin
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.readiness import Readiness
 from pnp_app.shift_log import JobRecord, append_record, make_record
@@ -524,6 +525,11 @@ class UnifiedWindow(QMainWindow):
         )
         if ok and not self.access.unlock(pin):
             QMessageBox.warning(self, self.tr("Chế độ kỹ sư"), self.tr("PIN không đúng"))
+        elif ok and uses_factory_pin(self.prefs.engineer_pin_hash):
+            self.message_label.setText(
+                self.tr("⚠ Đang dùng PIN kỹ sư mặc định 1234 — đổi ngay ở trang Cài đặt")
+            )
+            self.open_page("Cài đặt")
 
     def _build_status_bar(self) -> None:
         bar = self.statusBar()

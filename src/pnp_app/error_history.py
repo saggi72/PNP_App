@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 
 from pnp_studio.core.errors import ERROR_CATALOG, ErrorCode
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 
 HISTORY_FILE = "error_history.yaml"
 MAX_RECORDS = 200
@@ -80,8 +80,8 @@ class ErrorHistory:
         """Write the records; IO errors are ignored (the history is best effort)."""
         data = {"errors": [asdict(record) for record in self._records]}
         try:
-            self._target().write_text(
-                yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8"
+            atomic_write_text(
+                self._target(), yaml.safe_dump(data, allow_unicode=True, sort_keys=False)
             )
         except OSError:
             return

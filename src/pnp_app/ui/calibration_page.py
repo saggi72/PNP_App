@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (
 from pnp_simlab.model.components import CameraBase, CameraBottom, PcbTable
 from pnp_simlab.render.camera_render import CameraRenderer
 from pnp_simlab.servers.line_server import SimContext
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 from pnp_studio.services.machine_controller import MachineController
 
 FIELDS = (
@@ -97,9 +97,7 @@ class CalibrationPage(QWidget):
     def save(self) -> None:
         """Write the offsets to the user data directory."""
         path = calibration_path()
-        path.write_text(
-            yaml.safe_dump(self.values(), allow_unicode=True, sort_keys=False), encoding="utf-8"
-        )
+        atomic_write_text(path, yaml.safe_dump(self.values(), allow_unicode=True, sort_keys=False))
         QMessageBox.information(self, "Hiệu chuẩn", f"Đã lưu {path}")
 
     def load(self) -> None:

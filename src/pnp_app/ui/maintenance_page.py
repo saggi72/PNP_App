@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
 
 from pnp_app.maintenance_schedule import TaskStatus, load_schedule, schedule_status
 from pnp_simlab.servers.line_server import SimContext
-from pnp_studio.core.paths import user_data_dir
+from pnp_studio.core.paths import atomic_write_text, user_data_dir
 
 COLUMNS = ("Thời điểm", "Hành động", "Ghi chú")
 
@@ -137,7 +137,7 @@ class MaintenancePage(QWidget):
             ]
         }
         path = maintenance_path()
-        path.write_text(yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        atomic_write_text(path, yaml.safe_dump(data, allow_unicode=True, sort_keys=False))
         QMessageBox.information(self, "Bảo trì", f"Đã lưu {path}")
 
     def export_csv(self) -> Path:

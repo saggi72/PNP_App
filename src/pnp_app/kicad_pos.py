@@ -18,6 +18,7 @@ import io
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 DEFAULT_FOOTPRINT_MAP: dict[str, str] = {
     r"_0201_": "0201",
@@ -58,6 +59,18 @@ def map_footprint(footprint: str, user_map: Mapping[str, str] | None = None) -> 
 
 def _number(text: str) -> float:
     return float(text.strip())
+
+
+MAX_PLACEMENT_FILE_BYTES = 20 * 1024 * 1024
+
+
+def read_placement_text(path: Path) -> str:
+    """Text of a user-chosen .pos/.csv file; refuses folders and files over 20 MB."""
+    if not path.is_file():
+        raise ValueError(f"Không phải tệp: {path}")
+    if path.stat().st_size > MAX_PLACEMENT_FILE_BYTES:
+        raise ValueError(f"Tệp quá lớn (> 20 MB): {path.name}")
+    return path.read_text(encoding="utf-8-sig", errors="replace")
 
 
 def parse_pos(text: str) -> list[PosEntry]:
