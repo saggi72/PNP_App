@@ -75,6 +75,14 @@ thái trong bảng placement (Chờ/Đang chạy/Xong/Lỗi/Bỏ qua) lấy theo
 đạt tương phản ≥ 4.5:1; chip trạng thái dùng nền màu + chữ trắng đậm, tương phản ≥ 3:1 trên cả
 hai theme (cam đổi sang `#e65100`, xám sang `#6b7280` để đủ đọc).
 
+### Hộp lỗi, hướng dẫn và lịch sử lỗi
+
+Khi máy báo lỗi, hộp lỗi (không chặn, không modal) có nút **Xem hướng dẫn**: mở trang Trợ giúp
+đúng mục mã lỗi (E101…E902, mỗi mục có Nguyên nhân / Cách khắc phục). Mọi lỗi được ghi vào
+**lịch sử lỗi** (`error_history.yaml`, giữ 200 lỗi gần nhất, có thời điểm); xem ở khung
+*Lịch sử lỗi* cuối trang Trợ giúp hoặc bấm **Lịch sử lỗi** trên Bảng điều khiển. Bấm một dòng
+lịch sử để nhảy tới hướng dẫn của mã lỗi đó.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)

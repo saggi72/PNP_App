@@ -6,6 +6,7 @@ actuators work in-process and the 3D view follows every move.
 """
 from __future__ import annotations
 
+from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
@@ -25,6 +26,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.error_history import ErrorHistory
 from pnp_app.hal.simlab_driver import SimLabMotionDriver
 from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.ui.calibration_page import CalibrationPage
@@ -86,6 +88,8 @@ class UnifiedWindow(QMainWindow):
         self.bridge = QtEventBridge(self.bus, self)
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
         self.access = AccessControl(Role.OPERATOR, self)
+        self.error_history = ErrorHistory()
+        self.error_history.load()
         self._build_ui()
         self.controller.start()
         self.bridge.state_changed.connect(self._on_state_changed)
@@ -123,7 +127,7 @@ class UnifiedWindow(QMainWindow):
         )
         self.maintenance_page = MaintenancePage(self.context, self.pages)
         self.reports_page = ReportsPage(self.context, self.pages)
-        self.help_page = HelpPage(self.pages)
+        self.help_page = HelpPage(self.pages, history=self.error_history)
         page_widgets = {
             "Bảng điều khiển": self.dashboard_page,
             "Máy": self.machine_page,
@@ -146,6 +150,7 @@ class UnifiedWindow(QMainWindow):
             "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
         )
         self.dashboard_page.open_simlab.connect(self._open_simlab_page)
+        self.dashboard_page.open_error_history.connect(self.open_error_history)
         for page in self.operator_pages():
             make_touch_friendly(page)
         layout.addWidget(self.sidebar, 1)
@@ -334,10 +339,25 @@ class UnifiedWindow(QMainWindow):
         block.setToolTip("Vị trí các trục (mm)")
         return block
 
+    def open_page(self, title: str) -> None:
+        """Switch the sidebar to a page by its title."""
+        titles = [self.sidebar.item(i).text() for i in range(self.sidebar.count())]
+        if title in titles:
+            self.sidebar.setCurrentRow(titles.index(title))
+
     def _open_simlab_page(self) -> None:
         """Switch the sidebar to the SimLab page."""
-        titles = [self.sidebar.item(i).text() for i in range(self.sidebar.count())]
-        self.sidebar.setCurrentRow(titles.index("SimLab"))
+        self.open_page("SimLab")
+
+    def open_help(self, code: str = "") -> None:
+        """Open the help page at the guide for an error code."""
+        self.open_page("Trợ giúp")
+        self.help_page.show_error(code)
+
+    def open_error_history(self) -> None:
+        """Open the help page with the recent error list."""
+        self.open_page("Trợ giúp")
+        self.help_page.show_history()
 
     def _on_estop(self) -> None:
         self.controller.estop()
@@ -369,6 +389,8 @@ class UnifiedWindow(QMainWindow):
         crash the process, so the box is shown non-modally and only while the
         window is actually visible (the machine log always keeps the error).
         """
+        self.error_history.add(code, detail)
+        self.help_page.refresh_history()
         try:
             info = ERROR_CATALOG[ErrorCode(code)]
         except (KeyError, ValueError):
@@ -383,13 +405,17 @@ class UnifiedWindow(QMainWindow):
         if not self.isVisible():
             return
         previous = getattr(self, "_error_box", None)
-        if previous is not None:
+        if previous is not None and not sip.isdeleted(previous):
             previous.close()
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Critical)
         box.setWindowTitle(title)
         box.setText(message)
         box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.setStandardButtons(QMessageBox.StandardButton.Close)
+        guide = box.addButton(self.tr("Xem hướng dẫn"), QMessageBox.ButtonRole.ActionRole)
+        guide.clicked.connect(lambda _=False, c=code: self.open_help(c))
+        self.error_guide_button = guide
         box.show()
         self._error_box = box
 

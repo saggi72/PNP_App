@@ -33,6 +33,7 @@ class DashboardPage(QWidget):
     """Overview of the machine: state, position, sim time and recent events."""
 
     open_simlab = pyqtSignal()
+    open_error_history = pyqtSignal()
 
     def __init__(
         self,
@@ -112,6 +113,10 @@ class DashboardPage(QWidget):
         buttons.addWidget(self.btn_connect)
         buttons.addWidget(self.btn_home)
         buttons.addWidget(self.btn_simlab)
+        self.btn_errors = QPushButton("Lịch sử lỗi", self)
+        self.btn_errors.setToolTip("Xem các lỗi gần đây và hướng dẫn khắc phục")
+        self.btn_errors.clicked.connect(self.open_error_history.emit)
+        buttons.addWidget(self.btn_errors)
         buttons.addStretch(1)
         buttons.addWidget(self.btn_estop)
         layout.addLayout(buttons)

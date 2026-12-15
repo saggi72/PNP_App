@@ -82,3 +82,6 @@
 - **Chế độ tối**: `theme.DARK` + công tắc ở đầu cửa sổ, lưu trong `ui_prefs.yaml`; áp cả QPalette;
   màu trạng thái cứng trong `run_page` (`STEP_COLORS` → `step_color` theo theme), Bảng điều khiển
   (chip trạng thái) và `STATE_COLORS` chỉnh lại cho đủ tương phản; test kiểm tra tỉ lệ tương phản.
+- Hộp lỗi có nút **Xem hướng dẫn** (mở Trợ giúp đúng mục mã lỗi); trang Trợ giúp thêm mục
+  *Lỗi thường gặp* sinh từ `ERROR_CATALOG` và khung **Lịch sử lỗi** (`pnp_app.error_history`, lưu
+  `error_history.yaml`, 200 lỗi gần nhất); nút **Lịch sử lỗi** trên Bảng điều khiển.
