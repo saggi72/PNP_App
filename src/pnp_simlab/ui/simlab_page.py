@@ -10,6 +10,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
+from PyQt6 import sip
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QKeySequence
 from PyQt6.QtWidgets import (
@@ -366,7 +367,13 @@ class SimLabPage(QWidget):
         self._view3d_timer.start()
 
     def _rebuild_view3d(self) -> None:
-        self.view3d.rebuild(self.scene.layout, keep_view=True)
+        # The debounce timer can fire while the window is being torn down.
+        if sip.isdeleted(self.view3d):
+            return
+        try:
+            self.view3d.rebuild(self.scene.layout, keep_view=True)
+        except RuntimeError:  # a child widget was already deleted during teardown
+            return
 
     def _drop_from_3d(self, kind: str, x_mm: float, y_mm: float) -> None:
         """Add a component dropped on the 3D table and select it."""

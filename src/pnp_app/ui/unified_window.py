@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.hal.simlab_driver import SimLabMotionDriver
+from pnp_app.prefs import UiPrefs, load_prefs, save_prefs
 from pnp_app.ui.calibration_page import CalibrationPage
 from pnp_app.ui.dashboard_page import DashboardPage
 from pnp_app.ui.feeder_page import FeederPage
@@ -38,6 +39,7 @@ from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
 from pnp_app.ui.sidebar import SIDEBAR_GROUPS, GroupedSidebar
+from pnp_app.ui.touch import make_touch_friendly
 from pnp_simlab.model.config_bridge import layout_to_config
 from pnp_simlab.model.layout import Layout
 from pnp_simlab.servers.line_server import SimContext
@@ -48,7 +50,7 @@ from pnp_studio.core.events import EventBus
 from pnp_studio.services.machine_controller import MachineController
 from pnp_studio.ui.machine_page import MachinePage
 from pnp_studio.ui.qt_bridge import QtEventBridge
-from pnp_studio.ui.theme import apply_theme
+from pnp_studio.ui.theme import LIGHT, apply_theme
 
 SIDEBAR_ITEMS: list[tuple[str, str]] = [
     item for _group, items in SIDEBAR_GROUPS for item in items
@@ -68,7 +70,8 @@ class UnifiedWindow(QMainWindow):
 
     def __init__(self, layout: Layout) -> None:
         super().__init__()
-        apply_theme(QApplication.instance())
+        self.prefs: UiPrefs = load_prefs()
+        self._apply_prefs_theme()
         self._layout = layout
         self.setWindowTitle(self.tr("MS PnP Studio — SimLab"))
         self.resize(1500, 950)
@@ -143,6 +146,8 @@ class UnifiedWindow(QMainWindow):
             "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
         )
         self.dashboard_page.open_simlab.connect(self._open_simlab_page)
+        for page in self.operator_pages():
+            make_touch_friendly(page)
         layout.addWidget(self.sidebar, 1)
         layout.addWidget(self.pages, 9)
         self.setCentralWidget(central)
@@ -152,6 +157,29 @@ class UnifiedWindow(QMainWindow):
         self.simlab_page.sim_status.connect(self.sim_label.setText)
         self.access.role_changed.connect(self._apply_role)
         self._apply_role(self.access.role)
+
+    def operator_pages(self) -> list[QWidget]:
+        """Pages used on the shop floor; sized for touch screens."""
+        return [
+            self.dashboard_page,
+            self.job_page,
+            self.run_page,
+            self.maintenance_page,
+            self.reports_page,
+        ]
+
+    def _apply_prefs_theme(self) -> None:
+        apply_theme(QApplication.instance(), LIGHT, self.prefs.font_scale)
+
+    def set_large_font(self, enabled: bool) -> None:
+        """Switch the app-wide large text on or off and remember it."""
+        if self.prefs.large_font == enabled:
+            return
+        self.prefs.large_font = enabled
+        save_prefs(self.prefs)
+        self._apply_prefs_theme()
+        if self.font_button.isChecked() != enabled:
+            self.font_button.setChecked(enabled)
 
     def _confirm(self, title: str, text: str) -> bool:
         return ask_confirmation(self, title, text)
@@ -222,6 +250,13 @@ class UnifiedWindow(QMainWindow):
         spacer = QWidget(toolbar)
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)
+        self.font_button = QPushButton(self.tr("A+ Chữ lớn"), self)
+        self.font_button.setCheckable(True)
+        self.font_button.setChecked(self.prefs.large_font)
+        self.font_button.setMinimumHeight(48)
+        self.font_button.setToolTip(self.tr("Phóng to chữ toàn ứng dụng (lưu lại cho lần sau)"))
+        self.font_button.toggled.connect(self.set_large_font)
+        toolbar.addWidget(self.font_button)
         toolbar.addWidget(self.mode_button)
         self.estop_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self.estop_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)

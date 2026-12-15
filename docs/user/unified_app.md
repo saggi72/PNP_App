@@ -59,6 +59,14 @@ Thanh trên cùng luôn hiện: nút **E-STOP**, **chip trạng thái máy** l�
 Sẵn sàng, Đang chạy, Tạm dừng, Lỗi, Dừng khẩn cấp — màu theo trạng thái) và **khối vị trí trục**
 (X, Y, Z, R… chữ to, font monospace, 3 số lẻ, có dấu). Thanh trạng thái dưới đáy giữ nguyên.
 
+### Màn cảm ứng và cỡ chữ lớn
+
+- Trên các trang vận hành (Bảng điều khiển, Job, Chạy, Bảo trì, Báo cáo) mọi nút và ô nhập
+  cao tối thiểu **48 px**, khoảng cách giữa các nút 12 px (`pnp_app.ui.touch`).
+- Nút **A+ Chữ lớn** ở đầu cửa sổ nhân cỡ chữ toàn app ×1.25. Lựa chọn lưu trong
+  `%APPDATA%\MSPnPStudio\ui_prefs.yaml` (`pnp_app.prefs`) và tự áp dụng lần mở sau.
+  Các nhãn đã có cỡ chữ riêng lớn (chip, ô số liệu) giữ nguyên cỡ.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)

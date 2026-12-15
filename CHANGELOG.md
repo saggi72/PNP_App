@@ -75,3 +75,7 @@
   QPainter, màu theo nhóm.
 - Đầu cửa sổ có **chip trạng thái máy** lớn (nhãn + màu theo `STATE_LABELS`/`STATE_COLORS`, cập nhật
   theo `state_changed`) và **khối vị trí trục** chữ to monospace; thanh trạng thái giữ nguyên.
+- Tối ưu màn cảm ứng: nút/ô nhập trên trang vận hành cao ≥ 48 px, giãn khoảng cách; tùy chọn
+  **Chữ lớn** (×1.25, lưu trong `ui_prefs.yaml` qua `pnp_app.prefs`); `theme.py` tách `Palette` +
+  `build_stylesheet(palette, font_scale)`. Sửa lỗi timer dựng lại 3D của SimLab bắn khi cửa sổ
+  đang hủy.
