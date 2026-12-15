@@ -141,6 +141,28 @@ xác nhận, từ chối khi máy đang chạy/đang lỗi, tắt van, ngắt k�
 cấu hình (`MachineController.reconfigure`). App khởi động theo hồ sơ dùng lần cuối. Nếu hồ sơ mới
 có bộ trục khác, bảng trục trên giao diện cập nhật sau khi khởi động lại app.
 
+### Driver G-code (Marlin / Duet / GRBL)
+
+`GcodeMotionDriver` dùng bảng lệnh theo firmware (`pnp_studio.hal.dialects`):
+
+| | Marlin | Duet (RRF) | GRBL |
+|---|---|---|---|
+| Thông tin firmware | `M115` | `M115` | `$I` |
+| Home | `G28` | `G28` | `$H` |
+| Di chuyển | `G0 … F` | `G1 … F` | `G0 … F` |
+| Chờ chuyển động xong | `M400` | `M400` | `G4 P0` |
+| Vị trí | `M114` | `M114` | `?` (báo cáo `<…|MPos:…>`, không có `ok`) |
+| E-STOP | `M112` | `M112` | soft-reset `0x18` |
+| Dòng "đang bận" | `echo:busy` (gia hạn timeout) | `busy` | `[MSG:` |
+
+Van/bơm và cảm biến dùng lệnh trong hồ sơ (`M42`, `M106`, `M3`, `M105`…); số liệu nằm trên dòng
+`ok` (kiểu Marlin `ok T0:-55.0`) vẫn đọc được. Tùy chọn `line_numbers` gửi `M110 N0` rồi khung
+`N<n> lệnh*checksum` (Marlin/Duet; GRBL bỏ qua). Lỗi firmware ánh xạ sang mã: `ALARM` khi home →
+E203, chạm giới hạn → E202, "Home axes first" → E201, còn lại E104; hết giờ → E103; mất cổng →
+E102 (`reconnect()` mở lại). Nút **Cổng COM** ở trang Hồ sơ máy liệt kê cổng serial
+(`pnp_studio.transport.ports.list_serial_ports`). Test dùng `LoopbackTransport` + firmware giả
+`pnp_studio.testing.fake_firmware.FakeFirmware`, không bao giờ mở cổng thật.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)

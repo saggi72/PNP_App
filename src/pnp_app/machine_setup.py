@@ -35,4 +35,7 @@ def build_machine(
         return SimLabMotionDriver(context), layout_to_config(context.layout)
     cfg = profile.to_machine_config()
     transport = SerialTransport(profile.serial.port, profile.serial.baud)
-    return GcodeMotionDriver(transport, cfg), cfg
+    driver = GcodeMotionDriver(
+        transport, cfg, profile.serial.flavor, profile.serial.line_numbers
+    )
+    return driver, cfg

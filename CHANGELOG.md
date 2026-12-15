@@ -102,3 +102,7 @@
   `aux/con/nul/com1…`). Hồ sơ SimLab sinh từ layout. Trang **Hồ sơ máy** (Kỹ sư) + ô chọn hồ sơ ở
   đầu cửa sổ; `MachineController.reconfigure` tắt van, ngắt kết nối rồi đổi driver/cấu hình; nhớ
   hồ sơ cuối. Bảng lệnh firmware `pnp_studio.hal.dialects`.
+- Driver G-code hoàn thiện: 3 dialect Marlin/Duet/GRBL (home `$H`, vị trí `?` không `ok`, E-STOP
+  `0x18`), bỏ qua dòng busy, đọc dữ liệu trên dòng `ok`, đánh số dòng + checksum tùy chọn,
+  `reconnect()`, `send_raw()` + listener cho console, ánh xạ lỗi firmware → E201/E202/E203/E104;
+  liệt kê cổng COM; firmware giả cho test cả 3 dialect.

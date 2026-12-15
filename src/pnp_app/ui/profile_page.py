@@ -24,6 +24,7 @@ from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_studio.config.profile import SIMLAB_PROFILE_NAME, example_gcode_profile
 from pnp_studio.config.profile_store import ProfileStore, dump_profile, parse_profile
 from pnp_studio.core.errors import PnpError
+from pnp_studio.transport.ports import list_serial_ports
 
 AskText = Callable[[str, str, str], str | None]
 
@@ -83,6 +84,7 @@ class ProfilePage(QWidget):
         self.btn_delete = self._button(buttons, "Xóa", self.delete)
         self.btn_import = self._button(buttons, "Nhập YAML", self.import_dialog)
         self.btn_export = self._button(buttons, "Xuất YAML", self.export_dialog)
+        self.btn_ports = self._button(buttons, "Cổng COM", self.show_ports)
         buttons.addStretch(1)
         self.btn_activate = self._button(buttons, "Dùng hồ sơ này", self.activate)
         self.btn_activate.setObjectName("primary")
@@ -213,6 +215,17 @@ class ProfilePage(QWidget):
         if path:
             self.store.export_file(name, Path(path))
             QMessageBox.information(self, "Hồ sơ máy", f"Đã xuất {path}")
+
+    def show_ports(self) -> str:
+        """List the serial ports of this computer in the status line."""
+        ports = list_serial_ports()
+        text = (
+            "Cổng serial: " + "; ".join(port.label() for port in ports)
+            if ports
+            else "Không thấy cổng serial nào (cắm cáp USB của bo điều khiển rồi bấm lại)"
+        )
+        self.status.setText(text)
+        return text
 
     def activate(self) -> None:
         """Ask the window to switch to the selected profile."""
