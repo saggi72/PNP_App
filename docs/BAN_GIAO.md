@@ -495,7 +495,7 @@ Nút "Sinh mô hình 3D" → ModelGenDialog → QThread → gen_models.main()
 
 | Muốn thêm | Làm gì |
 |---|---|
-| Trang thanh bên mới | Tạo `QWidget` trong `pnp_app/ui/`, thêm vào `SIDEBAR_ITEMS` và dict `page_widgets` trong `unified_window.py` |
+| Trang thanh bên mới | Tạo `QWidget` trong `pnp_app/ui/`, thêm vào nhóm phù hợp trong `SIDEBAR_GROUPS` (`pnp_app/ui/sidebar.py`; `SIDEBAR_ITEMS` sinh tự động) và dict `page_widgets` trong `unified_window.py` |
 | Loại bộ phận SimLab mới | Pydantic model trong `components.py` + thêm vào union `Component` + nhánh dựng trong `builder.py` + mục palette |
 | Mô hình 3D mới | Module trong `tools/pnp_models/parts/`, đăng ký nhóm trong `gen_models.py`, chạy `--check` |
 | Driver mới | Implement `MotionDriver` (10 phương thức), truyền vào `MachineController` |

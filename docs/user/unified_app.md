@@ -22,6 +22,20 @@ Giao diện dùng theme sáng thân thiện dùng chung cho cả ba cửa sổ (
 thống nhất): nền xám nhạt, khung bo góc, nút chính màu xanh, E-STOP đỏ. Mỗi mục thanh
 bên có **icon** và **tooltip** mô tả chức năng.
 
+Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề (không bấm chọn được):
+
+| Nhóm | Trang |
+|---|---|
+| Vận hành | Bảng điều khiển, Job, Chạy |
+| Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
+| Bảo trì & báo cáo | Bảo trì, Báo cáo |
+| Kỹ thuật | Máy, SimLab |
+| Trợ giúp | Trợ giúp |
+
+Icon là ký hiệu trắng trên ô vuông bo góc, màu theo nhóm (vẽ bằng QPainter, không cần file
+ảnh). Ở chế độ Vận hành, nhóm không còn trang nào hiển thị (Chuẩn bị, Kỹ thuật) sẽ ẩn luôn
+tiêu đề.
+
 | Mục | Nội dung |
 |---|---|
 | **Bảng điều khiển** | Trang chào mừng: trạng thái máy, vị trí trục, thời gian mô phỏng, sự kiện gần đây, nút Kết nối/Home/**Mở SimLab**/E-STOP |

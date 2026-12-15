@@ -14,14 +14,11 @@ from PyQt6.QtWidgets import (
     QInputDialog,
     QLabel,
     QLineEdit,
-    QListWidget,
-    QListWidgetItem,
     QMainWindow,
     QMessageBox,
     QPushButton,
     QSizePolicy,
     QStackedWidget,
-    QStyle,
     QVBoxLayout,
     QWidget,
 )
@@ -38,6 +35,7 @@ from pnp_app.ui.maintenance_page import MaintenancePage
 from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
 from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
+from pnp_app.ui.sidebar import SIDEBAR_GROUPS, GroupedSidebar
 from pnp_simlab.model.config_bridge import layout_to_config
 from pnp_simlab.model.layout import Layout
 from pnp_simlab.servers.line_server import SimContext
@@ -51,35 +49,11 @@ from pnp_studio.ui.qt_bridge import QtEventBridge
 from pnp_studio.ui.theme import apply_theme
 
 SIDEBAR_ITEMS: list[tuple[str, str]] = [
-    ("Bảng điều khiển", "Trang tổng quan: trạng thái máy, tiến độ job và cảnh báo."),
-    ("Máy", "Kết nối, home, jog và điều khiển van, cảm biến."),
-    ("SimLab", "Bàn giả lập: mặt bằng 2D, view 3D, engine và server."),
-    ("Hiệu chuẩn", "Hiệu chuẩn camera, nozzle offset và hệ tọa độ."),
-    ("Thư viện", "Thư viện linh kiện, footprint và package."),
-    ("Feeder", "Cấu hình feeder, vị trí và kiểm tra băng linh kiện."),
-    ("Job", "Tạo và quản lý job gắp-đặt từ file CAD/BOM."),
-    ("Chạy", "Chạy, tạm dừng và theo dõi job."),
-    ("Bảo trì", "Lịch bảo trì, kiểm tra và nhật ký máy."),
-    ("Báo cáo", "Báo cáo năng suất và lỗi."),
-    ("Trợ giúp", "Hướng dẫn sử dụng và thông tin phiên bản."),
+    item for _group, items in SIDEBAR_GROUPS for item in items
 ]
 
-SIDEBAR_MIN_WIDTH = 170
-SIDEBAR_MAX_WIDTH = 220
-
-SIDEBAR_ICONS: dict[str, QStyle.StandardPixmap] = {
-    "Bảng điều khiển": QStyle.StandardPixmap.SP_ComputerIcon,
-    "Máy": QStyle.StandardPixmap.SP_DesktopIcon,
-    "SimLab": QStyle.StandardPixmap.SP_FileDialogContentsView,
-    "Hiệu chuẩn": QStyle.StandardPixmap.SP_FileDialogDetailedView,
-    "Thư viện": QStyle.StandardPixmap.SP_DirIcon,
-    "Feeder": QStyle.StandardPixmap.SP_FileIcon,
-    "Job": QStyle.StandardPixmap.SP_FileDialogListView,
-    "Chạy": QStyle.StandardPixmap.SP_MediaPlay,
-    "Bảo trì": QStyle.StandardPixmap.SP_FileDialogInfoView,
-    "Báo cáo": QStyle.StandardPixmap.SP_FileDialogDetailedView,
-    "Trợ giúp": QStyle.StandardPixmap.SP_DialogHelpButton,
-}
+SIDEBAR_MIN_WIDTH = 190
+SIDEBAR_MAX_WIDTH = 240
 
 
 class UnifiedWindow(QMainWindow):
@@ -118,17 +92,12 @@ class UnifiedWindow(QMainWindow):
         body = QWidget(central)
         outer.addWidget(body, 1)
         layout = QHBoxLayout(body)
-        self.sidebar = QListWidget(central)
-        self.sidebar.setObjectName("sidebar")
+        self.sidebar = GroupedSidebar(central)
         self.sidebar.setMinimumWidth(SIDEBAR_MIN_WIDTH)
         self.sidebar.setMaximumWidth(SIDEBAR_MAX_WIDTH)
-        for title, description in SIDEBAR_ITEMS:
-            item = QListWidgetItem(title)
-            item.setToolTip(description)
-            icon = SIDEBAR_ICONS.get(title)
-            if icon is not None:
-                item.setIcon(self.style().standardIcon(icon))
-            self.sidebar.addItem(item)
+        for group, items in SIDEBAR_GROUPS:
+            for title, description in items:
+                self.sidebar.add_page(title, description, group)
         self.pages = QStackedWidget(central)
         self.machine_page = MachinePage(self.controller, self.cfg, self.bridge, self.pages)
         self.simlab_page = SimLabPage(self._layout, self.pages, context=self.context)
@@ -189,6 +158,7 @@ class UnifiedWindow(QMainWindow):
         current = self.sidebar.currentItem()
         if current is None or current.isHidden():
             self.sidebar.setCurrentRow(0)
+        self.sidebar.relayout()
         self.mode_button.setText(
             self.tr("Kỹ sư — Khóa") if engineer else self.tr("Vận hành — Mở khóa")
         )

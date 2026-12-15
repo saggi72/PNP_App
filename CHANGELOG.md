@@ -69,3 +69,7 @@
   được qua `MoveComponentCommand`, đồng bộ với 2D và bảng thuộc tính, giữ nguyên camera và vật
   đang chọn khi dựng lại (`View3DWidget.rebuild(keep_view=True)`). Sửa lỗi 3D không cập nhật khi
   di chuyển trong 2D hoặc sửa thuộc tính. Trang **Chạy** có view 3D trực tiếp cạnh bảng placement.
+- Thanh bên **nhóm theo vai trò** (`pnp_app.ui.sidebar`): Vận hành / Chuẩn bị / Bảo trì & báo cáo /
+  Kỹ thuật / Trợ giúp; tiêu đề nhóm vẽ bằng delegate nên mỗi dòng vẫn đúng một trang (không phá
+  chỉ số trang), tiêu đề không chọn được và tự ẩn khi nhóm rỗng theo vai trò; icon ký hiệu vẽ bằng
+  QPainter, màu theo nhóm.
