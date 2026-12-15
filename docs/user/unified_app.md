@@ -172,7 +172,8 @@ sao lưu vào `profiles\backups`, giữ 20 bản), Xóa (không xóa được Si
 Xuất YAML, **Dùng hồ sơ này**. Ô **Máy:** ở đầu cửa sổ chọn nhanh hồ sơ (chỉ Kỹ sư). Đổi hồ sơ: hỏi
 xác nhận, từ chối khi máy đang chạy/đang lỗi, tắt van, ngắt kết nối an toàn rồi dựng lại driver và
 cấu hình (`MachineController.reconfigure`). App khởi động theo hồ sơ dùng lần cuối. Nếu hồ sơ mới
-có bộ trục khác, bảng trục trên giao diện cập nhật sau khi khởi động lại app.
+có bộ trục khác, khối trục ở đầu cửa sổ, thanh trạng thái, trang Máy và Bảng điều khiển được dựng lại
+ngay (không cần khởi động lại app).
 
 ### Driver G-code (Marlin / Duet / GRBL)
 

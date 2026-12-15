@@ -146,3 +146,5 @@
   cảnh báo khi còn PIN 1234), sao lưu/khôi phục toàn bộ dữ liệu người dùng ra .zip có manifest và
   checksum (chặn zip-slip, sao lưu dữ liệu cũ trước khi ghi đè). Giới hạn máy để ở Hồ sơ máy, có nút
   liên kết. `ui_prefs.yaml` và tệp vị trí/macro ghi nguyên tử.
+- Đổi sang hồ sơ có bộ trục khác: dựng lại ngay khối trục đầu cửa sổ, thanh trạng thái, trang Máy và
+  Bảng điều khiển; bỏ yêu cầu khởi động lại app.

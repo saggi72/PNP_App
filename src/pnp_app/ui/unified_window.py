@@ -236,12 +236,8 @@ class UnifiedWindow(QMainWindow):
         self.prep_page.navigate.connect(self.open_page)
         self.prep_page.readiness_changed.connect(self._on_readiness)
         self._on_readiness(self.prep_page.readiness)
-        self.machine_page.confirm_home = lambda: self._confirm(
-            "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
-        )
-        self.dashboard_page.open_simlab.connect(self._open_simlab_page)
-        self.dashboard_page.open_error_history.connect(self.open_error_history)
-        self.dashboard_page.open_maintenance.connect(lambda: self.open_page("Bảo trì"))
+        self._wire_machine_page()
+        self._wire_dashboard_page()
         self._maintenance_timer = QTimer(self)
         self._maintenance_timer.setInterval(MAINTENANCE_CHECK_MS)
         self._maintenance_timer.timeout.connect(self.check_maintenance)
@@ -376,7 +372,9 @@ class UnifiedWindow(QMainWindow):
         self.operation_page.refresh_profile()
         self._fill_profile_combo()
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")
-        note = "" if same_axes else " — khởi động lại app để cập nhật bảng trục"
+        if not same_axes:
+            self.rebuild_axis_ui()
+        note = "" if same_axes else " — đã dựng lại bảng trục"
         self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
         return True
 
@@ -534,11 +532,56 @@ class UnifiedWindow(QMainWindow):
         bar.addWidget(self.connection_label)
         bar.addWidget(self.state_label)
         bar.addWidget(self.message_label, 1)
-        for axis in self.cfg.axes:
+        self._add_status_positions()
+        bar.addPermanentWidget(self.sim_label)
+
+    def _add_status_positions(self) -> None:
+        bar = self.statusBar()
+        for label in self.position_labels.values():
+            bar.removeWidget(label)
+            label.deleteLater()
+        self.position_labels = {}
+        for index, axis in enumerate(self.cfg.axes):
             label = QLabel(f"{axis.name}: 0.000", bar)
             self.position_labels[axis.name] = label
-            bar.addPermanentWidget(label)
-        bar.addPermanentWidget(self.sim_label)
+            bar.insertPermanentWidget(index, label)
+
+    def _wire_machine_page(self) -> None:
+        self.machine_page.confirm_home = lambda: self._confirm(
+            "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
+        )
+
+    def _wire_dashboard_page(self) -> None:
+        self.dashboard_page.open_simlab.connect(self._open_simlab_page)
+        self.dashboard_page.open_error_history.connect(self.open_error_history)
+        self.dashboard_page.open_maintenance.connect(lambda: self.open_page("Bảo trì"))
+
+    def _replace_page(self, old: QWidget, new: QWidget) -> None:
+        index = self.pages.indexOf(old)
+        current = self.pages.currentIndex()
+        self.pages.insertWidget(index, new)
+        self.pages.removeWidget(old)
+        old.deleteLater()
+        self.pages.setCurrentIndex(current)
+
+    def rebuild_axis_ui(self) -> None:
+        """Rebuild every per-axis widget after a profile with another axis set was activated."""
+        new_block = self._build_position_block(self.header_toolbar)
+        old_action = self._position_action
+        self._position_action = self.header_toolbar.insertWidget(old_action, new_block)
+        self.header_toolbar.removeAction(old_action)
+        self._add_status_positions()
+        machine_page = MachinePage(self.controller, self.cfg, self.bridge, self.pages)
+        self._replace_page(self.machine_page, machine_page)
+        self.machine_page = machine_page
+        self._wire_machine_page()
+        dashboard = DashboardPage(self.controller, self.bridge, self.context, self.cfg, self.pages)
+        self._replace_page(self.dashboard_page, dashboard)
+        self.dashboard_page = dashboard
+        self._wire_dashboard_page()
+        make_touch_friendly(dashboard)
+        self.check_maintenance()
+        self._last_position = {}
 
     def _build_estop(self) -> None:
         self.estop_button = QPushButton(self.tr("E-STOP"), self)
@@ -556,7 +599,8 @@ class UnifiedWindow(QMainWindow):
         toolbar.setMovable(False)
         toolbar.addWidget(self.estop_button)
         toolbar.addWidget(self._build_state_chip(toolbar))
-        toolbar.addWidget(self._build_position_block(toolbar))
+        self.header_toolbar = toolbar
+        self._position_action = toolbar.addWidget(self._build_position_block(toolbar))
         spacer = QWidget(toolbar)
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)

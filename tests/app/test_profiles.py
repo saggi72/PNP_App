@@ -148,3 +148,24 @@ def test_profile_page_create_and_delete(window: UnifiedWindow) -> None:
 def test_profile_page_is_engineer_only(window: UnifiedWindow) -> None:
     assert window.access.role is Role.OPERATOR
     assert not window.access.can_open("Hồ sơ máy")
+
+
+def test_switch_to_other_axes_rebuilds_axis_ui(window: UnifiedWindow, qtbot: QtBot) -> None:
+    profile = example_gcode_profile("Ba trục")
+    profile.axes = [axis for axis in profile.axes if axis.name in ("X", "Y", "Z1", "R1")]
+    profile.nozzles = profile.nozzles[:1]
+    window.profile_store.save(profile)
+    old_machine_page = window.machine_page
+    before = set(window.header_position_labels)
+    assert window.switch_profile("Ba trục")
+    names = [axis.name for axis in window.cfg.axes]
+    assert set(window.header_position_labels) == set(names) != before
+    assert set(window.position_labels) == set(names)
+    assert window.machine_page is not old_machine_page
+    assert window.pages.indexOf(window.machine_page) >= 0
+    assert window.pages.count() == window.sidebar.count()
+    assert "dựng lại bảng trục" in window.message_label.text()
+    window._on_position_changed({"X": 5.0, "Y": 6.0, "Z1": 0.0, "R1": 0.0})
+    assert "5.000" in window.header_position_labels["X"].text()
+    window.open_page("Máy")
+    assert window.pages.currentWidget() is window.machine_page
