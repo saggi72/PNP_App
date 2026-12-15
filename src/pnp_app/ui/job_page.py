@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.ui.library_page import LibraryPage
+from pnp_app.ui.safety import Confirm, always_confirm
 from pnp_simlab.model.components import TapeFeeder
 from pnp_simlab.servers.line_server import SimContext
 from pnp_studio.config.schema import MachineConfig
@@ -105,6 +106,8 @@ class JobPage(QWidget):
         super().__init__(parent)
         self.runner = runner
         self.context = context
+        # Replaced by the unified window with a real Yes/No dialog.
+        self.confirm: Confirm = always_confirm
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -155,7 +158,7 @@ class JobPage(QWidget):
     def remove_row(self) -> None:
         """Remove the selected row."""
         row = self.table.currentRow()
-        if row >= 0:
+        if row >= 0 and self.confirm("Xóa dòng", f"Xóa dòng {row + 1} khỏi job?"):
             self.table.removeRow(row)
 
     def load_csv(self, path: Path) -> tuple[int, int]:
@@ -264,5 +267,7 @@ class JobPage(QWidget):
                 "Job",
                 "Package chưa có trong thư viện: " + ", ".join(unknown),
             )
+            return
+        if not self.confirm("Chạy job", f"Chạy job {len(steps)} bước? Máy sẽ chuyển động."):
             return
         self.runner.start(steps)

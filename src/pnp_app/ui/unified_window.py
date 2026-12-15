@@ -7,18 +7,22 @@ actuators work in-process and the 3D view follows every move.
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QCloseEvent
+from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
+    QLineEdit,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QStackedWidget,
     QStyle,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -33,6 +37,7 @@ from pnp_app.ui.library_page import LibraryPage
 from pnp_app.ui.maintenance_page import MaintenancePage
 from pnp_app.ui.reports_page import ReportsPage
 from pnp_app.ui.run_page import RunPage
+from pnp_app.ui.safety import AccessControl, EstopBanner, Role, ask_confirmation
 from pnp_simlab.model.config_bridge import layout_to_config
 from pnp_simlab.model.layout import Layout
 from pnp_simlab.servers.line_server import SimContext
@@ -96,6 +101,7 @@ class UnifiedWindow(QMainWindow):
         self.controller = MachineController(self.driver, self.cfg, self.bus)
         self.bridge = QtEventBridge(self.bus, self)
         self.job_runner = JobRunner(self.controller, self.context, self.cfg, self)
+        self.access = AccessControl(Role.OPERATOR, self)
         self._build_ui()
         self.controller.start()
         self.bridge.state_changed.connect(self._on_state_changed)
@@ -104,7 +110,14 @@ class UnifiedWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         central = QWidget(self)
-        layout = QHBoxLayout(central)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.estop_banner = EstopBanner(central)
+        self.estop_banner.reset_requested.connect(self.controller.reset)
+        outer.addWidget(self.estop_banner)
+        body = QWidget(central)
+        outer.addWidget(body, 1)
+        layout = QHBoxLayout(body)
         self.sidebar = QListWidget(central)
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setMinimumWidth(SIDEBAR_MIN_WIDTH)
@@ -146,7 +159,11 @@ class UnifiedWindow(QMainWindow):
         for title, _ in SIDEBAR_ITEMS:
             self.pages.addWidget(page_widgets[title])
         self.sidebar.currentRowChanged.connect(self.pages.setCurrentIndex)
-        self.sidebar.setCurrentRow(1)
+        self.sidebar.setCurrentRow(0)
+        self.job_page.confirm = self._confirm
+        self.machine_page.confirm_home = lambda: self._confirm(
+            "Home", "Home máy? Các trục sẽ chuyển động về điểm gốc."
+        )
         self.dashboard_page.open_simlab.connect(self._open_simlab_page)
         layout.addWidget(self.sidebar, 1)
         layout.addWidget(self.pages, 9)
@@ -155,6 +172,40 @@ class UnifiedWindow(QMainWindow):
         self._build_estop()
         self.simlab_page.status_message.connect(self.message_label.setText)
         self.simlab_page.sim_status.connect(self.sim_label.setText)
+        self.access.role_changed.connect(self._apply_role)
+        self._apply_role(self.access.role)
+
+    def _confirm(self, title: str, text: str) -> bool:
+        return ask_confirmation(self, title, text)
+
+    def _apply_role(self, role: Role) -> None:
+        """Show only the pages the current role may open."""
+        engineer = role is Role.ENGINEER
+        for row in range(self.sidebar.count()):
+            item = self.sidebar.item(row)
+            item.setHidden(not self.access.can_open(item.text()))
+        current = self.sidebar.currentItem()
+        if current is None or current.isHidden():
+            self.sidebar.setCurrentRow(0)
+        self.mode_button.setText(
+            self.tr("Kỹ sư — Khóa") if engineer else self.tr("Vận hành — Mở khóa")
+        )
+        self.mode_button.setToolTip(
+            self.tr("Quay về chế độ vận hành") if engineer else self.tr("Nhập PIN để vào chế độ kỹ sư")
+        )
+
+    def _on_mode_clicked(self) -> None:
+        if self.access.role is Role.ENGINEER:
+            self.access.lock()
+            return
+        pin, ok = QInputDialog.getText(
+            self,
+            self.tr("Chế độ kỹ sư"),
+            self.tr("Nhập PIN:"),
+            QLineEdit.EchoMode.Password,
+        )
+        if ok and not self.access.unlock(pin):
+            QMessageBox.warning(self, self.tr("Chế độ kỹ sư"), self.tr("PIN không đúng"))
 
     def _build_status_bar(self) -> None:
         bar = self.statusBar()
@@ -175,11 +226,25 @@ class UnifiedWindow(QMainWindow):
     def _build_estop(self) -> None:
         self.estop_button = QPushButton(self.tr("E-STOP"), self)
         self.estop_button.setObjectName("danger")
-        self.estop_button.setToolTip(self.tr("Dừng khẩn cấp: chốt trạng thái và tắt mọi van"))
+        self.estop_button.setToolTip(
+            self.tr("Dừng khẩn cấp (Esc): chốt trạng thái và tắt mọi van")
+        )
+        self.estop_button.setMinimumSize(180, 56)
+        self.estop_button.setStyleSheet("font-size: 20px;")
         self.estop_button.clicked.connect(self._on_estop)
+        self.mode_button = QPushButton(self)
+        self.mode_button.setMinimumHeight(48)
+        self.mode_button.clicked.connect(self._on_mode_clicked)
         toolbar = self.addToolBar(self.tr("An toàn"))
         toolbar.setMovable(False)
         toolbar.addWidget(self.estop_button)
+        spacer = QWidget(toolbar)
+        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        toolbar.addWidget(spacer)
+        toolbar.addWidget(self.mode_button)
+        self.estop_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
+        self.estop_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+        self.estop_shortcut.activated.connect(self._on_estop)
 
     def _open_simlab_page(self) -> None:
         """Switch the sidebar to the SimLab page."""
@@ -190,6 +255,7 @@ class UnifiedWindow(QMainWindow):
         self.controller.estop()
 
     def _on_state_changed(self, state: str) -> None:
+        self.estop_banner.set_state(state)
         label = STATE_LABELS.get(state, state)
         self.state_label.setText(f"{label} ({state})")
         color = STATE_COLORS.get(state, "#888888")

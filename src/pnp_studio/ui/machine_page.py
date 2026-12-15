@@ -44,6 +44,8 @@ class MachinePage(QWidget):
         self._cfg = cfg
         self._bridge = bridge
         self._state = "DISCONNECTED"
+        # Hosts may set a callback that vetoes Home (e.g. a confirmation dialog).
+        self.confirm_home: Callable[[], bool] | None = None
         self._build_ui()
         bridge.state_changed.connect(self._on_state)
         bridge.position_changed.connect(self._on_position)
@@ -225,6 +227,8 @@ class MachinePage(QWidget):
         self._controller.disconnect()
 
     def _on_home(self) -> None:
+        if self.confirm_home is not None and not self.confirm_home():
+            return
         self._controller.home()
 
     def _on_reset(self) -> None:

@@ -80,3 +80,13 @@ nên jog trên trang Máy làm đầu máy chuyển động ngay trong tab 3D.
   (`SimLabPage`); `MainWindow` của SimLab chỉ còn là vỏ mỏng.
 - `src/pnp_app/ui/unified_window.py` — cửa sổ thống nhất: thanh bên, `MachinePage`
   (dùng lại từ Studio), `SimLabPage`, E-STOP, thanh trạng thái.
+
+## An toàn vận hành
+
+- **E-STOP**: nút đỏ lớn góc trên trái, hoặc bấm phím **Esc** ở bất kỳ trang nào. Khi máy dừng
+  khẩn cấp, một banner đỏ hiện trên đầu cửa sổ; bấm **Reset** để thoát trạng thái ESTOP.
+- **Chế độ Vận hành** (mặc định): chỉ hiện Bảng điều khiển, Job, Chạy, Bảo trì, Báo cáo, Trợ giúp.
+- **Chế độ Kỹ sư**: bấm nút ở góc trên phải, nhập PIN (mặc định `1234`; đặt PIN riêng bằng
+  biến môi trường `PNP_ENGINEER_PIN`) để thấy đủ các trang Máy, SimLab, Hiệu chuẩn, Thư viện, Feeder.
+  Bấm lại nút đó để quay về chế độ Vận hành.
+- Có hộp xác nhận trước khi **Home**, **Chạy job** và **Xóa dòng** trong job.

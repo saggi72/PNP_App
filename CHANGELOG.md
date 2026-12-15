@@ -54,3 +54,9 @@
   trong `results_view.py` (đổi sang `stepMode="center"`).
 - Tài liệu: README, kiến trúc, hướng dẫn nhanh, hướng dẫn vận hành; SimLab:
   `docs/user/simlab.md`, `docs/user/simlab_3d.md`, `docs/dev/simlab_architecture.md`.
+- An toàn vận hành (`pnp_app.ui.safety`): nút **E-STOP** lớn (180×56) kèm phím tắt **Esc**
+  toàn ứng dụng; banner đỏ toàn chiều rộng khi ở trạng thái ESTOP có nút **Reset**;
+  hai chế độ **Vận hành** (chỉ thấy Bảng điều khiển, Job, Chạy, Bảo trì, Báo cáo, Trợ giúp)
+  và **Kỹ sư** (đủ 11 trang, vào bằng PIN, mặc định `1234`, đổi bằng biến môi trường
+  `PNP_ENGINEER_PIN`); hỏi xác nhận trước khi Home, Chạy job và Xóa dòng job.
+  App luôn khởi động ở chế độ Vận hành. +12 test (459 test đạt).
