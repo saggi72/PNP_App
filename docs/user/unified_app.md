@@ -96,7 +96,7 @@ Sẵn sàng, Đang chạy, Tạm dừng, Lỗi, Dừng khẩn cấp — màu the
 
 - Trên các trang vận hành (Bảng điều khiển, Job, Chạy, Bảo trì, Báo cáo) mọi nút và ô nhập
   cao tối thiểu **48 px**, khoảng cách giữa các nút 12 px (`pnp_app.ui.touch`).
-- Nút **A+ Chữ lớn** ở đầu cửa sổ nhân cỡ chữ toàn app ×1.25. Lựa chọn lưu trong
+- Nút **A+** (Chữ lớn) ở đầu cửa sổ nhân cỡ chữ toàn app ×1.25. Lựa chọn lưu trong
   `%APPDATA%\MSPnPStudio\ui_prefs.yaml` (`pnp_app.prefs`) và tự áp dụng lần mở sau.
   Các nhãn đã có cỡ chữ riêng lớn (chip, ô số liệu) giữ nguyên cỡ.
 

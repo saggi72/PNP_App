@@ -131,6 +131,7 @@ QListWidget#sidebar {{
     border: 1px solid {p.border};
     border-radius: 8px;
     padding: 6px;
+    outline: 0;
     font-size: {px(14)}px;
 }}
 QListWidget#sidebar::item {{
@@ -174,9 +175,9 @@ QLabel#dro {{
     background: {p.canvas};
     color: {p.dro};
     font-family: Consolas, "Courier New", monospace;
-    font-size: {px(22)}px;
+    font-size: {px(18)}px;
     font-weight: bold;
-    padding: 4px 8px;
+    padding: 2px 8px;
     border: 1px solid {p.border};
 }}
 QLabel#hmiBadgeOk {{

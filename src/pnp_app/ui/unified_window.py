@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from PyQt6 import sip
-from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtCore import QSize, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QStackedWidget,
     QVBoxLayout,
@@ -70,15 +71,37 @@ SIDEBAR_ITEMS: list[tuple[str, str]] = [
 
 MAINTENANCE_CHECK_MS = 60_000
 REAL_MACHINE_SPEED_LIMIT = 0.2
+HEADER_AXES_PER_ROW = 3
 PROFILE_SWITCH_TIMEOUT_S = 10.0
 
 SIDEBAR_MIN_WIDTH = 190
 SIDEBAR_MAX_WIDTH = 240
+SIDEBAR_MIN_WIDTH = 210
 
 
 def format_position(value: float) -> str:
     """Axis position for the header: fixed width, sign kept, 3 decimals."""
     return f"{value:+9.3f}"
+
+
+class CurrentPageStack(QStackedWidget):
+    """Stack whose size hints follow the visible page only.
+
+    A plain QStackedWidget asks for the largest page; inside the page scroll
+    area that made every page (even the operation screen) scroll sideways.
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.currentChanged.connect(lambda _i: self.updateGeometry())
+
+    def sizeHint(self) -> QSize:
+        page = self.currentWidget()
+        return page.sizeHint() if page is not None else super().sizeHint()
+
+    def minimumSizeHint(self) -> QSize:
+        page = self.currentWidget()
+        return page.minimumSizeHint() if page is not None else super().minimumSizeHint()
 
 
 class UnifiedWindow(QMainWindow):
@@ -130,10 +153,11 @@ class UnifiedWindow(QMainWindow):
         self.sidebar = GroupedSidebar(central)
         self.sidebar.setMinimumWidth(SIDEBAR_MIN_WIDTH)
         self.sidebar.setMaximumWidth(SIDEBAR_MAX_WIDTH)
+        self.sidebar.setMinimumWidth(SIDEBAR_MIN_WIDTH)
         for group, items in SIDEBAR_GROUPS:
             for title, description in items:
                 self.sidebar.add_page(title, description, group)
-        self.pages = QStackedWidget(central)
+        self.pages = CurrentPageStack(central)
         self.machine_page = MachinePage(self.controller, self.cfg, self.bridge, self.pages)
         self.simlab_page = SimLabPage(self._layout, self.pages, context=self.context)
         self.dashboard_page = DashboardPage(
@@ -216,7 +240,12 @@ class UnifiedWindow(QMainWindow):
         for page in self.operator_pages():
             make_touch_friendly(page)
         layout.addWidget(self.sidebar, 1)
-        layout.addWidget(self.pages, 9)
+        # Pages larger than a 1366x768 screen scroll instead of growing the window.
+        self.page_scroll = QScrollArea(central)
+        self.page_scroll.setWidgetResizable(True)
+        self.page_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.page_scroll.setWidget(self.pages)
+        layout.addWidget(self.page_scroll, 9)
         self.setCentralWidget(central)
         self._build_status_bar()
         self._build_estop()
@@ -457,7 +486,7 @@ class UnifiedWindow(QMainWindow):
             self.sidebar.setCurrentRow(0)
         self.sidebar.relayout()
         self.mode_button.setText(
-            self.tr("Kỹ sư — Khóa") if engineer else self.tr("Vận hành — Mở khóa")
+            self.tr("Kỹ sư · Khóa") if engineer else self.tr("Mở khóa Kỹ sư")
         )
         self.mode_button.setToolTip(
             self.tr("Quay về chế độ vận hành") if engineer else self.tr("Nhập PIN để vào chế độ kỹ sư")
@@ -513,7 +542,7 @@ class UnifiedWindow(QMainWindow):
         spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
         toolbar.addWidget(spacer)
         self.profile_combo = QComboBox(self)
-        self.profile_combo.setMinimumSize(180, 48)
+        self.profile_combo.setMinimumSize(140, 48)
         self.profile_combo.setToolTip(self.tr("Hồ sơ máy đang dùng (Kỹ sư mới đổi được)"))
         self._fill_profile_combo()
         self.profile_combo.activated.connect(
@@ -521,16 +550,15 @@ class UnifiedWindow(QMainWindow):
         )
         toolbar.addWidget(QLabel(self.tr("Máy:"), self))
         toolbar.addWidget(self.profile_combo)
-        operator_label = QLabel(self.tr("Người vận hành:"), self)
         self.operator_edit = QLineEdit(self.prefs.operator_name, self)
-        self.operator_edit.setPlaceholderText(self.tr("Nhập tên"))
+        self.operator_edit.setPlaceholderText(self.tr("Người vận hành"))
         self.operator_edit.setMaxLength(40)
-        self.operator_edit.setMinimumSize(160, 48)
+        self.operator_edit.setMinimumSize(130, 48)
+        self.operator_edit.setMaximumWidth(170)
         self.operator_edit.setToolTip(self.tr("Tên ghi vào nhật ký ca cho mỗi job"))
         self.operator_edit.editingFinished.connect(self._save_operator)
-        toolbar.addWidget(operator_label)
         toolbar.addWidget(self.operator_edit)
-        self.font_button = QPushButton(self.tr("A+ Chữ lớn"), self)
+        self.font_button = QPushButton(self.tr("A+"), self)
         self.font_button.setCheckable(True)
         self.font_button.setChecked(self.prefs.large_font)
         self.font_button.setMinimumHeight(48)
@@ -560,7 +588,7 @@ class UnifiedWindow(QMainWindow):
         self.state_chip = QLabel(parent)
         self.state_chip.setObjectName("stateChip")
         self.state_chip.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.state_chip.setMinimumSize(220, 56)
+        self.state_chip.setMinimumSize(170, 56)
         self._set_state_chip("DISCONNECTED")
         return self.state_chip
 
@@ -579,7 +607,7 @@ class UnifiedWindow(QMainWindow):
         block.setObjectName("positionBlock")
         grid = QGridLayout(block)
         grid.setContentsMargins(12, 2, 12, 2)
-        grid.setHorizontalSpacing(18)
+        grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(0)
         self.header_position_labels: dict[str, QLabel] = {}
         for column, axis in enumerate(self.cfg.axes):
@@ -589,14 +617,15 @@ class UnifiedWindow(QMainWindow):
             value = QLabel(format_position(0.0), block)
             value.setObjectName("axisValue")
             value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            value.setMinimumWidth(96)
-            grid.addWidget(name, 0, column)
-            grid.addWidget(value, 1, column)
+            value.setMinimumWidth(84)
+            row, pair = divmod(column, HEADER_AXES_PER_ROW)
+            grid.addWidget(name, row, pair * 2)
+            grid.addWidget(value, row, pair * 2 + 1)
             self.header_position_labels[axis.name] = value
         block.setStyleSheet(
             "#positionBlock QLabel#axisName { font-size: 12px; font-weight: bold; }"
             "#positionBlock QLabel#axisValue { font-family: Consolas, 'Courier New', monospace;"
-            " font-size: 20px; font-weight: bold; }"
+            " font-size: 17px; font-weight: bold; }"
         )
         block.setToolTip("Vị trí các trục (mm)")
         return block

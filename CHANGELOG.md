@@ -128,3 +128,9 @@
   thật" + giới hạn 20 % tốc độ + chạy khô mặc định lần kết nối đầu; danh sách lệnh chặn cấu hình
   được; mất kết nối giữa job dừng ngay, tắt van. Chọn **từ chối** thay vì kẹp tọa độ: kẹp im lặng
   đưa máy tới vị trí không ai định.
+- Kiểm tra trực quan (ảnh chụp mọi trang, sáng/tối, chữ thường/lớn, 1366×768): trang lớn hơn màn hình
+  nay cuộn trong vùng trang thay vì phình cửa sổ (`CurrentPageStack` chỉ lấy kích thước trang đang
+  xem); đầu cửa sổ gọn một hàng (khối trục 3 cột × 2 hàng, nút A+, ô tên người vận hành); trang Vận
+  hành vừa 1366×768 không cuộn (DRO 2×2, nhãn dài co lại, nút chạy 2×2); hàng nút 3D nhúng ở trang Chạy
+  cuộn ngang; thanh bên rộng tối thiểu 210 px, không thanh cuộn ngang, bỏ khung focus. Test hồi quy
+  `tests/app/test_screen_fit.py`.

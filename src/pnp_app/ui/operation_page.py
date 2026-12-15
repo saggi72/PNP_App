@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QHeaderView,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
@@ -73,8 +74,19 @@ def _panel(parent: QWidget, title: str) -> tuple[QFrame, QVBoxLayout, QLabel]:
     layout.setSpacing(6)
     header = QLabel(title, frame)
     header.setObjectName("hmiHeader")
+    header.setMinimumWidth(0)
+    header.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
     layout.addWidget(header)
     return frame, layout, header
+
+
+def _compact(button: QPushButton) -> None:
+    """Let a long label shrink with the column instead of widening the page."""
+    button.setMinimumWidth(0)
+    policy = button.sizePolicy()
+    policy.setHorizontalPolicy(QSizePolicy.Policy.Ignored)
+    button.setSizePolicy(policy)
+    button.setToolTip(button.toolTip() or button.text())
 
 
 def _set_flag(button: QPushButton, name: str, value: bool) -> None:
@@ -91,7 +103,7 @@ class MachineMap(QWidget):
     def __init__(self, page: OperationPage) -> None:
         super().__init__(page)
         self.page = page
-        self.setMinimumSize(320, 240)
+        self.setMinimumSize(240, 150)
         self.head = (0.0, 0.0)
         self.vacuum_on = False
         self.carrying = ""
@@ -256,7 +268,7 @@ class OperationPage(QWidget):
         bar = QHBoxLayout()
         bar.addWidget(QLabel("Cổng:", self))
         self.port_combo = QComboBox(self)
-        self.port_combo.setMinimumWidth(170)
+        self.port_combo.setMinimumWidth(140)
         self.port_combo.setEditable(True)
         bar.addWidget(self.port_combo)
         self.btn_ports = QPushButton("↻", self)
@@ -291,15 +303,18 @@ class OperationPage(QWidget):
         self.canvas = MachineMap(self)
         self.canvas.clicked.connect(self.move_to_point)
         layout.addWidget(self.canvas, 1)
-        buttons = QHBoxLayout()
+        buttons = QGridLayout()
         self.btn_cam_down = QPushButton("Camera Nhìn Xuống", frame)
         self.btn_cam_up = QPushButton("Camera Nhìn Lên", frame)
         self.btn_scan_fid = QPushButton("Quét Fiducial", frame)
         self.btn_cam_down.clicked.connect(lambda: self.set_camera_mode("DOWN CAM"))
         self.btn_cam_up.clicked.connect(lambda: self.set_camera_mode("UP CAM"))
         self.btn_scan_fid.clicked.connect(self.scan_fiducial)
+        buttons.addWidget(self.btn_cam_down, 0, 0)
+        buttons.addWidget(self.btn_cam_up, 0, 1)
+        buttons.addWidget(self.btn_scan_fid, 0, 2)
         for button in (self.btn_cam_down, self.btn_cam_up, self.btn_scan_fid):
-            buttons.addWidget(button)
+            _compact(button)
         layout.addLayout(buttons)
         column.addWidget(frame, 3)
         log_frame, log_layout, _ = _panel(self, "Nhật ký G-code & Hệ thống")
@@ -331,12 +346,15 @@ class OperationPage(QWidget):
         self.btn_reset = QPushButton("Đặt lại trạng thái", frame)
         self.btn_reset.clicked.connect(self.reset_states)
         for button in (self.btn_load, self.btn_sample, self.btn_reset):
+            _compact(button)
             tools.addWidget(button)
         layout.addLayout(tools)
         self.table = QTableWidget(0, len(TABLE_COLUMNS), frame)
         self.table.setObjectName("hmiTable")
         self.table.setHorizontalHeaderLabels(TABLE_COLUMNS)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setMinimumSectionSize(30)
+        self.table.setMinimumWidth(240)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -344,7 +362,7 @@ class OperationPage(QWidget):
         self.table.currentCellChanged.connect(lambda *_a: self.canvas.update())
         self.table.cellDoubleClicked.connect(lambda row, _c: self.move_to_row(row))
         layout.addWidget(self.table, 1)
-        run = QHBoxLayout()
+        run = QGridLayout()
         self.btn_auto = QPushButton("Chạy tự động", frame)
         self.btn_auto.setObjectName("primary")
         self.btn_auto.clicked.connect(lambda: self.start(step_mode=False))
@@ -354,9 +372,11 @@ class OperationPage(QWidget):
         self.btn_pause.clicked.connect(self.toggle_pause)
         self.btn_stop = QPushButton("Dừng", frame)
         self.btn_stop.clicked.connect(self.runner.stop)
-        for button in (self.btn_auto, self.btn_step, self.btn_pause, self.btn_stop):
-            button.setMinimumHeight(44)
-            run.addWidget(button)
+        for index, button in enumerate(
+            (self.btn_auto, self.btn_step, self.btn_pause, self.btn_stop)
+        ):
+            button.setMinimumHeight(40)
+            run.addWidget(button, index // 2, index % 2)
         layout.addLayout(run)
         return frame
 
@@ -373,8 +393,9 @@ class OperationPage(QWidget):
             value = QLabel("0.000", dro_frame)
             value.setObjectName("dro")
             value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            grid.addWidget(caption, index, 0)
-            grid.addWidget(value, index, 1)
+            row, pair = divmod(index, 2)
+            grid.addWidget(caption, row, pair * 2)
+            grid.addWidget(value, row, pair * 2 + 1)
             self.dro[name] = value
         dro_layout.addLayout(grid)
         column.addWidget(dro_frame)
@@ -400,7 +421,7 @@ class OperationPage(QWidget):
         labels = {"C-": f"C- {JOG_ROTATION_DEG:g}°", "C+": f"C+ {JOG_ROTATION_DEG:g}°"}
         for key, (row, col) in layout_cells.items():
             button = QPushButton(labels.get(key, key), jog_frame)
-            button.setMinimumHeight(48)
+            button.setMinimumHeight(40)
             if key == "HOME":
                 button.clicked.connect(self.home)
             else:
@@ -418,7 +439,7 @@ class OperationPage(QWidget):
         self.btn_led = QPushButton("Đèn LED camera: OFF", io_frame)
         self.btn_led.clicked.connect(self.toggle_led)
         for button in (self.btn_vacuum, self.btn_blow, self.btn_led):
-            button.setMinimumHeight(44)
+            button.setMinimumHeight(36)
             io_layout.addWidget(button)
         column.addWidget(io_frame)
         column.addStretch(1)

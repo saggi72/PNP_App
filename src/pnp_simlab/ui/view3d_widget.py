@@ -20,9 +20,11 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -45,6 +47,7 @@ from pnp_simlab.view3d.materials import material_kwargs
 from pnp_simlab.view3d.recorder import FRAME_RATE, Recorder
 from pnp_simlab.view3d.scene import PLACED_NODE, Layer, translation
 
+COMPACT_BAR_HEIGHT = 72  # touch-sized buttons plus the scroll bar
 VIEW_PRESETS = (
     ("Trước", "front"),
     ("Trên", "top"),
@@ -186,7 +189,20 @@ class View3DWidget(QWidget):
             box.setChecked(True)
             box.toggled.connect(lambda checked, layer=layer: self.set_layer_visible(layer, checked))
             bar.addWidget(box)
-        layout.addLayout(bar)
+        if self.compact:
+            # Embedded views (Run page) scroll the button row instead of widening the page.
+            holder = QWidget()
+            bar.setContentsMargins(0, 0, 0, 0)
+            holder.setLayout(bar)
+            bar_scroll = QScrollArea()
+            bar_scroll.setWidget(holder)
+            bar_scroll.setWidgetResizable(True)
+            bar_scroll.setFrameShape(QFrame.Shape.NoFrame)
+            bar_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            bar_scroll.setFixedHeight(COMPACT_BAR_HEIGHT)
+            layout.addWidget(bar_scroll)
+        else:
+            layout.addLayout(bar)
 
         tools = QHBoxLayout()
         self.cover_box = QCheckBox("Vỏ trong suốt")

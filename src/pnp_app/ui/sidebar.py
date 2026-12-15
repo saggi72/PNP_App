@@ -11,6 +11,7 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QMouseEvent, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
+    QStyle,
     QStyledItemDelegate,
     QStyleOptionViewItem,
     QWidget,
@@ -122,7 +123,9 @@ class _GroupDelegate(QStyledItemDelegate):
     def paint(self, painter: QPainter, option: QStyleOptionViewItem, index: QModelIndex) -> None:
         heading = self._sidebar.heading_for_row(index.row())
         if not heading:
-            super().paint(painter, option, index)
+            plain = QStyleOptionViewItem(option)
+            plain.state &= ~QStyle.StateFlag.State_HasFocus
+            super().paint(painter, plain, index)
             return
         rect = QRect(option.rect)
         head = QRect(rect.left() + 6, rect.top(), rect.width() - 6, HEADER_HEIGHT)
@@ -140,6 +143,7 @@ class _GroupDelegate(QStyledItemDelegate):
         item_option.rect = QRect(
             rect.left(), rect.top() + HEADER_HEIGHT, rect.width(), rect.height() - HEADER_HEIGHT
         )
+        item_option.state &= ~QStyle.StateFlag.State_HasFocus
         super().paint(painter, item_option, index)
 
 
@@ -152,6 +156,8 @@ class GroupedSidebar(QListWidget):
         self.heading_color = "#4b5563"
         self.setIconSize(QSize(ICON_SIZE, ICON_SIZE))
         self.setItemDelegate(_GroupDelegate(self))
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setTextElideMode(Qt.TextElideMode.ElideRight)  # full title stays in the tooltip
 
     def add_page(self, title: str, tooltip: str, group: str) -> QListWidgetItem:
         """Append one page item belonging to ``group``."""
