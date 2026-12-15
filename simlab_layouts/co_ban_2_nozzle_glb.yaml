@@ -78,8 +78,8 @@ components:
   - id: pump
     kind: vacuum_pump
     model_source:
-      file: aux/vacuum_pump.glb
+      file: auxiliary/vacuum_pump.glb
   - id: safety
     kind: safety
     model_source:
-      file: aux/estop_button.glb
+      file: auxiliary/estop_button.glb

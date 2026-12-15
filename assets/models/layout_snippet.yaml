@@ -1,5 +1,5 @@
-aux/calib_plate:
-  file: aux/calib_plate.glb
+auxiliary/calib_plate:
+  file: auxiliary/calib_plate.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -9,8 +9,8 @@ aux/calib_plate:
   - 0.0
   - 0.0
   - 0.0
-aux/control_box:
-  file: aux/control_box.glb
+auxiliary/control_box:
+  file: auxiliary/control_box.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -20,8 +20,8 @@ aux/control_box:
   - 0.0
   - 0.0
   - 0.0
-aux/drag_chain_link:
-  file: aux/drag_chain_link.glb
+auxiliary/drag_chain_link:
+  file: auxiliary/drag_chain_link.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -31,8 +31,8 @@ aux/drag_chain_link:
   - 0.0
   - 0.0
   - 0.0
-aux/enclosure:
-  file: aux/enclosure.glb
+auxiliary/enclosure:
+  file: auxiliary/enclosure.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -42,8 +42,8 @@ aux/enclosure:
   - 0.0
   - 0.0
   - 0.0
-aux/estop_button:
-  file: aux/estop_button.glb
+auxiliary/estop_button:
+  file: auxiliary/estop_button.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -53,8 +53,8 @@ aux/estop_button:
   - 0.0
   - 0.0
   - 0.0
-aux/nozzle_changer_6:
-  file: aux/nozzle_changer_6.glb
+auxiliary/nozzle_changer_6:
+  file: auxiliary/nozzle_changer_6.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -64,8 +64,8 @@ aux/nozzle_changer_6:
   - 0.0
   - 0.0
   - 0.0
-aux/pressure_sensor:
-  file: aux/pressure_sensor.glb
+auxiliary/pressure_sensor:
+  file: auxiliary/pressure_sensor.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -75,8 +75,8 @@ aux/pressure_sensor:
   - 0.0
   - 0.0
   - 0.0
-aux/reject_bin:
-  file: aux/reject_bin.glb
+auxiliary/reject_bin:
+  file: auxiliary/reject_bin.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -86,8 +86,8 @@ aux/reject_bin:
   - 0.0
   - 0.0
   - 0.0
-aux/solenoid_valve:
-  file: aux/solenoid_valve.glb
+auxiliary/solenoid_valve:
+  file: auxiliary/solenoid_valve.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -97,8 +97,8 @@ aux/solenoid_valve:
   - 0.0
   - 0.0
   - 0.0
-aux/vacuum_filter:
-  file: aux/vacuum_filter.glb
+auxiliary/vacuum_filter:
+  file: auxiliary/vacuum_filter.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -108,8 +108,8 @@ aux/vacuum_filter:
   - 0.0
   - 0.0
   - 0.0
-aux/vacuum_pump:
-  file: aux/vacuum_pump.glb
+auxiliary/vacuum_pump:
+  file: auxiliary/vacuum_pump.glb
   scale: 1.0
   offset_mm:
   - 0.0
@@ -119,8 +119,8 @@ aux/vacuum_pump:
   - 0.0
   - 0.0
   - 0.0
-aux/vacuum_reservoir:
-  file: aux/vacuum_reservoir.glb
+auxiliary/vacuum_reservoir:
+  file: auxiliary/vacuum_reservoir.glb
   scale: 1.0
   offset_mm:
   - 0.0

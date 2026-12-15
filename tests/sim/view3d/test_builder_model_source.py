@@ -10,7 +10,7 @@ from pnp_simlab.model.layout import Layout
 from pnp_simlab.view3d.builder import build_scene
 
 TOOL_MODELS = Path(__file__).resolve().parents[3] / "assets" / "models"
-TOOL_PUMP = TOOL_MODELS / "aux" / "vacuum_pump.glb"
+TOOL_PUMP = TOOL_MODELS / "auxiliary" / "vacuum_pump.glb"
 
 
 def _layout_with_pump(model_source: object) -> Layout:
@@ -84,7 +84,7 @@ def test_model_source_missing_file_raises() -> None:
 @pytest.mark.skipif(not TOOL_PUMP.exists(), reason="chưa sinh mô hình tools/pnp_models")
 def test_tool_glb_replaces_pump_with_its_materials() -> None:
     """GLB thật của tools/pnp_models nạp được và giữ vật liệu từng phần."""
-    layout = _layout_with_pump({"file": "aux/vacuum_pump.glb"})
+    layout = _layout_with_pump({"file": "auxiliary/vacuum_pump.glb"})
     graph = build_scene(layout)
     meshes = graph.node("pump").meshes
     assert len(meshes) >= 2

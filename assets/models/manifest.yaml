@@ -1,17 +1,17 @@
 models:
-- id: aux/calib_plate
+- id: auxiliary/calib_plate
   ten: Tấm hiệu chuẩn
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/calib_plate.glb
-    glb_hd: aux/calib_plate_hd.glb
-    stl: aux/calib_plate.stl
+    glb: auxiliary/calib_plate.glb
+    glb_hd: auxiliary/calib_plate_hd.glb
+    stl: auxiliary/calib_plate.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -50.0
@@ -48,7 +48,7 @@ models:
     chuan: 60
     hd: 316
   model_source:
-    file: aux/calib_plate.glb
+    file: auxiliary/calib_plate.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -58,19 +58,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/control_box
+- id: auxiliary/control_box
   ten: Hộp điện
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/control_box.glb
-    glb_hd: aux/control_box_hd.glb
-    stl: aux/control_box.stl
+    glb: auxiliary/control_box.glb
+    glb_hd: auxiliary/control_box_hd.glb
+    stl: auxiliary/control_box.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -200.0
@@ -101,7 +101,7 @@ models:
     chuan: 60
     hd: 348
   model_source:
-    file: aux/control_box.glb
+    file: auxiliary/control_box.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -111,19 +111,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/drag_chain_link
+- id: auxiliary/drag_chain_link
   ten: Mắt xích dẫn cáp
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/drag_chain_link.glb
-    glb_hd: aux/drag_chain_link_hd.glb
-    stl: aux/drag_chain_link.stl
+    glb: auxiliary/drag_chain_link.glb
+    glb_hd: auxiliary/drag_chain_link_hd.glb
+    stl: auxiliary/drag_chain_link.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -15.0
@@ -164,7 +164,7 @@ models:
     chuan: 60
     hd: 276
   model_source:
-    file: aux/drag_chain_link.glb
+    file: auxiliary/drag_chain_link.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -174,14 +174,14 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/enclosure
+- id: auxiliary/enclosure
   ten: Vỏ máy
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/enclosure.glb
-    glb_hd: aux/enclosure_hd.glb
-    stl: aux/enclosure.stl
+    glb: auxiliary/enclosure.glb
+    glb_hd: auxiliary/enclosure_hd.glb
+    stl: auxiliary/enclosure.stl
   kieu_goc: may_home
   goc: Gốc vùng làm việc trên mặt tấm đế
   truc: Z hướng lên
@@ -215,7 +215,7 @@ models:
     chuan: 540
     hd: 720
   model_source:
-    file: aux/enclosure.glb
+    file: auxiliary/enclosure.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -225,19 +225,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/estop_button
+- id: auxiliary/estop_button
   ten: Nút dừng khẩn
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/estop_button.glb
-    glb_hd: aux/estop_button_hd.glb
-    stl: aux/estop_button.stl
+    glb: auxiliary/estop_button.glb
+    glb_hd: auxiliary/estop_button_hd.glb
+    stl: auxiliary/estop_button.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -20.0
@@ -266,7 +266,7 @@ models:
     chuan: 252
     hd: 380
   model_source:
-    file: aux/estop_button.glb
+    file: auxiliary/estop_button.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -276,19 +276,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/nozzle_changer_6
+- id: auxiliary/nozzle_changer_6
   ten: Trạm thay nozzle 6 ô
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/nozzle_changer_6.glb
-    glb_hd: aux/nozzle_changer_6_hd.glb
-    stl: aux/nozzle_changer_6.stl
+    glb: auxiliary/nozzle_changer_6.glb
+    glb_hd: auxiliary/nozzle_changer_6_hd.glb
+    stl: auxiliary/nozzle_changer_6.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -10.0
@@ -366,7 +366,7 @@ models:
     chuan: 60
     hd: 660
   model_source:
-    file: aux/nozzle_changer_6.glb
+    file: auxiliary/nozzle_changer_6.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -376,19 +376,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/pressure_sensor
+- id: auxiliary/pressure_sensor
   ten: Cảm biến áp suất
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/pressure_sensor.glb
-    glb_hd: aux/pressure_sensor_hd.glb
-    stl: aux/pressure_sensor.stl
+    glb: auxiliary/pressure_sensor.glb
+    glb_hd: auxiliary/pressure_sensor_hd.glb
+    stl: auxiliary/pressure_sensor.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -15.0
@@ -419,7 +419,7 @@ models:
     chuan: 60
     hd: 124
   model_source:
-    file: aux/pressure_sensor.glb
+    file: auxiliary/pressure_sensor.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -429,19 +429,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/reject_bin
+- id: auxiliary/reject_bin
   ten: Thùng phế
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/reject_bin.glb
-    glb_hd: aux/reject_bin_hd.glb
-    stl: aux/reject_bin.stl
+    glb: auxiliary/reject_bin.glb
+    glb_hd: auxiliary/reject_bin_hd.glb
+    stl: auxiliary/reject_bin.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -20.0
@@ -472,7 +472,7 @@ models:
     chuan: 60
     hd: 124
   model_source:
-    file: aux/reject_bin.glb
+    file: auxiliary/reject_bin.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -482,19 +482,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/solenoid_valve
+- id: auxiliary/solenoid_valve
   ten: Van điện từ
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/solenoid_valve.glb
-    glb_hd: aux/solenoid_valve_hd.glb
-    stl: aux/solenoid_valve.stl
+    glb: auxiliary/solenoid_valve.glb
+    glb_hd: auxiliary/solenoid_valve_hd.glb
+    stl: auxiliary/solenoid_valve.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -30.0
@@ -525,7 +525,7 @@ models:
     chuan: 60
     hd: 188
   model_source:
-    file: aux/solenoid_valve.glb
+    file: auxiliary/solenoid_valve.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -535,19 +535,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/vacuum_filter
+- id: auxiliary/vacuum_filter
   ten: Bộ lọc chân không
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/vacuum_filter.glb
-    glb_hd: aux/vacuum_filter_hd.glb
-    stl: aux/vacuum_filter.stl
+    glb: auxiliary/vacuum_filter.glb
+    glb_hd: auxiliary/vacuum_filter_hd.glb
+    stl: auxiliary/vacuum_filter.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -25.0
@@ -576,7 +576,7 @@ models:
     chuan: 128
     hd: 124
   model_source:
-    file: aux/vacuum_filter.glb
+    file: auxiliary/vacuum_filter.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -586,19 +586,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/vacuum_pump
+- id: auxiliary/vacuum_pump
   ten: Bơm chân không màng DC
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/vacuum_pump.glb
-    glb_hd: aux/vacuum_pump_hd.glb
-    stl: aux/vacuum_pump.stl
+    glb: auxiliary/vacuum_pump.glb
+    glb_hd: auxiliary/vacuum_pump_hd.glb
+    stl: auxiliary/vacuum_pump.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -60.0
@@ -630,7 +630,7 @@ models:
     chuan: 188
     hd: 316
   model_source:
-    file: aux/vacuum_pump.glb
+    file: auxiliary/vacuum_pump.glb
     scale: 1.0
     offset_mm:
     - 0.0
@@ -640,19 +640,19 @@ models:
     - 0.0
     - 0.0
     - 0.0
-- id: aux/vacuum_reservoir
+- id: auxiliary/vacuum_reservoir
   ten: Bình tích chân không
   dot: G6
-  nhom: aux
+  nhom: auxiliary
   files:
-    glb: aux/vacuum_reservoir.glb
-    glb_hd: aux/vacuum_reservoir_hd.glb
-    stl: aux/vacuum_reservoir.stl
+    glb: auxiliary/vacuum_reservoir.glb
+    glb_hd: auxiliary/vacuum_reservoir_hd.glb
+    stl: auxiliary/vacuum_reservoir.stl
   kieu_goc: cuc_bo
   goc: Tâm mặt đáy
   truc: +Z hướng lên
   chuyen_dong: none
-  simlab_node: aux
+  simlab_node: auxiliary
   bbox_mm:
     min:
     - -50.0
@@ -681,7 +681,7 @@ models:
     chuan: 160
     hd: 796
   model_source:
-    file: aux/vacuum_reservoir.glb
+    file: auxiliary/vacuum_reservoir.glb
     scale: 1.0
     offset_mm:
     - 0.0

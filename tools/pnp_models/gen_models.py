@@ -25,7 +25,7 @@ import yaml
 from tools.pnp_models.lib import checks, export, preview
 from tools.pnp_models.parts import (
     assembly,
-    aux,
+    auxiliary,
     feeder,
     fixture,
     frame,
@@ -41,8 +41,8 @@ GroupBuilder = Callable[[dict[str, Any]], list[export.ModelSpec]]
 
 
 def build_g6(cfg: dict[str, Any]) -> list[export.ModelSpec]:
-    """Đợt G6 gồm cả fixture và aux."""
-    return fixture.build_all(cfg) + aux.build_all(cfg)
+    """Đợt G6 gồm cả fixture và auxiliary."""
+    return fixture.build_all(cfg) + auxiliary.build_all(cfg)
 
 
 GROUP_BUILDERS: dict[str, GroupBuilder] = {
@@ -64,7 +64,7 @@ GROUP_PREFIX = {
     "vision/": "G4",
     "feeder/": "G5",
     "fixture/": "G6",
-    "aux/": "G6",
+    "auxiliary/": "G6",
     "preview/": "G7",
 }
 

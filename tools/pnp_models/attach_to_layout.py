@@ -27,10 +27,10 @@ KIND_MODELS = {
     "strip_feeder": "feeder/strip_feeder.glb",
     "ic_tray": "feeder/tray_jedec.glb",
     "pcb_table": "fixture/pcb_clamp_table.glb",
-    "nozzle_changer": "aux/nozzle_changer_6.glb",
-    "reject_bin": "aux/reject_bin.glb",
-    "vacuum_pump": "aux/vacuum_pump.glb",
-    "safety": "aux/estop_button.glb",
+    "nozzle_changer": "auxiliary/nozzle_changer_6.glb",
+    "reject_bin": "auxiliary/reject_bin.glb",
+    "vacuum_pump": "auxiliary/vacuum_pump.glb",
+    "safety": "auxiliary/estop_button.glb",
 }
 
 # Bề rộng băng có mô hình feeder riêng.

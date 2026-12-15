@@ -84,9 +84,9 @@ tools/pnp_models/
 ├── config/pnp_models_config.yaml
 ├── lib/                   # primitives, materials, export, checks, preview
 └── parts/                 # helper, frame, motion, motors, head, vision,
-                           # feeder, fixture, aux, assembly
+                           # feeder, fixture, auxiliary, assembly
 assets/models/
-├── helper/ frame/ motion/ head/ vision/ feeder/ fixture/ aux/ preview/
+├── helper/ frame/ motion/ head/ vision/ feeder/ fixture/ auxiliary/ preview/
 ├── manifest.yaml
 ├── layout_snippet.yaml
 └── preview/               # ảnh iso từng mô hình + contact sheet từng đợt

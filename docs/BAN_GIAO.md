@@ -378,7 +378,7 @@ Tùy chọn: `--group G0..G7|ALL`, `--only <id>`, `--lod chuan,hd`, `--check`, `
 ### 5.3 `parts/`
 
 Mỗi module một nhóm, hàm `build_all(cfg) -> list[ModelSpec]`:
-`frame, motion, motors, head, vision, feeder, fixture, aux, assembly, helper`.
+`frame, motion, motors, head, vision, feeder, fixture, auxiliary, assembly, helper`.
 
 ### 5.4 `config/pnp_models_config.yaml`
 

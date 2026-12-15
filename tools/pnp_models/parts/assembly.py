@@ -7,7 +7,7 @@ import numpy as np
 
 from tools.pnp_models.lib import primitives
 from tools.pnp_models.lib.export import ModelSpec, PartNode
-from tools.pnp_models.parts import aux, feeder, fixture, frame, head, motion, vision
+from tools.pnp_models.parts import auxiliary, feeder, fixture, frame, head, motion, vision
 
 
 def _translated(nodes: list[PartNode], offset: tuple[float, float, float], prefix: str) -> list[PartNode]:
@@ -45,9 +45,9 @@ def _machine_nodes(cfg: dict[str, Any]) -> list[PartNode]:
     nodes.extend(_translated(feeder_8.standard, (0.0, 340.0, 28.0), "feeder_8"))
     table = fixture.build_pcb_clamp_table(cfg)
     nodes.extend(_translated(table.standard, (100.0, 100.0, 0.0), "table"))
-    changer = aux.build_nozzle_changer(cfg)
+    changer = auxiliary.build_nozzle_changer(cfg)
     nodes.extend(_translated(changer.standard, (300.0, 300.0, 0.0), "changer"))
-    enclosure = aux.build_enclosure(cfg)
+    enclosure = auxiliary.build_enclosure(cfg)
     nodes.extend(_translated(enclosure.standard, (0.0, 0.0, 0.0), "enclosure"))
     return nodes
 
@@ -112,7 +112,7 @@ def _fixed_parts(cfg: dict[str, Any]) -> dict[str, tuple[np.ndarray, np.ndarray]
     table = fixture.build_pcb_clamp_table(cfg)
     low, high = primitives.bbox_of([part.mesh for part in table.standard])
     parts["pcb_clamp_table"] = (np.array(low) + [100.0, 100.0, 0.0], np.array(high) + [100.0, 100.0, 0.0])
-    changer = aux.build_nozzle_changer(cfg)
+    changer = auxiliary.build_nozzle_changer(cfg)
     low, high = primitives.bbox_of([part.mesh for part in changer.standard])
     parts["nozzle_changer"] = (np.array(low) + [300.0, 300.0, 0.0], np.array(high) + [300.0, 300.0, 0.0])
     return parts
