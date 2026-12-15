@@ -106,3 +106,8 @@
   `0x18`), bỏ qua dòng busy, đọc dữ liệu trên dòng `ok`, đánh số dòng + checksum tùy chọn,
   `reconnect()`, `send_raw()` + listener cho console, ánh xạ lỗi firmware → E201/E202/E203/E104;
   liệt kê cổng COM; firmware giả cho test cả 3 dialect.
+- Bộ **model 3D + layout từ hồ sơ máy** (`tools/pnp_models/profile_models.py`, CLI + nút ở trang Hồ sơ
+  máy): khung/đầu máy/dàn feeder tham số theo hành trình, số nozzle, khung, số feeder; layout mẫu
+  `simlab_layouts/may_pnp_moi.yaml` dùng GLB. View 3D cho phép `work_area` có `model_source` (thay khung
+  thủ tục). Lý do không dùng `gen_models.py`: shapely trong `.venv` (Python 3.13) chỉ có bản build
+  cp312 nên không import được; generator mới chỉ dùng trimesh.

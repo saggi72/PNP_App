@@ -149,6 +149,10 @@ def _build_frame(graph: SceneGraph, layout: Layout) -> None:
         local_matrix=translation(origin_x, origin_y, 0.0),
         layer=Layer.FRAME,
     )
+    # A machine-profile frame model (tools/pnp_models/profile_models.py) replaces
+    # the procedural table, posts and beams.
+    if area is not None and _add_model_source(graph, area, node.name, "aluminum_raw"):
+        return
     graph.add_mesh(node.name, table, "aluminum_raw")
 
     post = extrusion_bar(ExtrusionParams(width_mm=FRAME_PROFILE_MM, length_mm=FRAME_HEIGHT_MM))

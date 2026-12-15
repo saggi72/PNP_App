@@ -1,8 +1,11 @@
 """Machine profile page (engineer): list, edit as YAML, create, duplicate, delete, import, export."""
 from __future__ import annotations
 
+import importlib
+import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QFont
@@ -27,6 +30,15 @@ from pnp_studio.core.errors import PnpError
 from pnp_studio.transport.ports import list_serial_ports
 
 AskText = Callable[[str, str, str], str | None]
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _profile_models_module() -> Any:
+    """Import tools/pnp_models/profile_models from the repository checkout."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    return importlib.import_module("tools.pnp_models.profile_models")
 
 
 def _ask_text(parent: QWidget) -> AskText:
@@ -85,6 +97,7 @@ class ProfilePage(QWidget):
         self.btn_import = self._button(buttons, "Nhập YAML", self.import_dialog)
         self.btn_export = self._button(buttons, "Xuất YAML", self.export_dialog)
         self.btn_ports = self._button(buttons, "Cổng COM", self.show_ports)
+        self.btn_models = self._button(buttons, "Sinh model 3D từ hồ sơ", self.generate_models)
         buttons.addStretch(1)
         self.btn_activate = self._button(buttons, "Dùng hồ sơ này", self.activate)
         self.btn_activate.setObjectName("primary")
@@ -226,6 +239,26 @@ class ProfilePage(QWidget):
         )
         self.status.setText(text)
         return text
+
+    def generate_models(
+        self, out_dir: Path | None = None, layout_path: Path | None = None
+    ) -> Path | None:
+        """Build the 3D model set and SimLab layout of the selected profile."""
+        name = self.selected()
+        if not name:
+            return None
+        try:
+            profile = self.store.load(name)
+            profile_models = _profile_models_module()
+            files, layout = profile_models.generate(profile, out_dir, layout_path)
+        except Exception as exc:  # noqa: BLE001 - shown to the engineer
+            self.status.setText(f"Không sinh được model: {exc}")
+            return None
+        self.status.setText(
+            f"Đã sinh {len(files)} model ({', '.join(files)}) và layout {layout} — "
+            "mở layout này trong SimLab để xem."
+        )
+        return layout
 
     def activate(self) -> None:
         """Ask the window to switch to the selected profile."""

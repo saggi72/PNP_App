@@ -163,6 +163,21 @@ E102 (`reconnect()` mở lại). Nút **Cổng COM** ở trang Hồ sơ máy li�
 (`pnp_studio.transport.ports.list_serial_ports`). Test dùng `LoopbackTransport` + firmware giả
 `pnp_studio.testing.fake_firmware.FakeFirmware`, không bao giờ mở cổng thật.
 
+### Bộ model 3D theo hồ sơ máy
+
+`tools/pnp_models/profile_models.py` sinh bộ model tham số hóa theo hồ sơ: **khung** (tấm đế theo
+`frame.size_*`, 4 trụ, 2 ray Y dài theo hành trình Y), **đầu máy** (N nozzle theo offset), **dàn
+feeder** (theo `frame.feeder_count`) và layout SimLab dùng GLB (khung gắn vào `work_area`, dàn feeder
+vào `feeder_rail`, camera/bàn PCB dùng model sẵn có). Chỉ cần trimesh (không cần shapely).
+
+```bat
+python tools\pnp_models\profile_models.py --profile "Máy PnP thật"
+python tools\pnp_models\profile_models.py --profile-file may.yaml --out assets\models\may\x --layout simlab_layouts\x.yaml
+```
+
+Mặc định ghi vào `assets\models\may\<tên hồ sơ an toàn>\` và `simlab_layouts\may_pnp_moi.yaml`
+(đã sinh sẵn từ hồ sơ mẫu "Máy PnP thật"). Trang **Hồ sơ máy** có nút **Sinh model 3D từ hồ sơ**.
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
