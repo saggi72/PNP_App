@@ -100,4 +100,5 @@ Ghi chú:
 | R2.7 | Tốc độ test 11 phút → 2 phút 40 (thứ tự xáo trộn vẫn đạt) | ĐẠT | `dffbbaf` |
 | R2.3 | Quản lý nozzle tip (bảng tip, tip đang gắn, thay theo vị trí đã lưu, nhật ký, chặn job) | ĐẠT | `6b7cca7` |
 | R2.4 | Trang Cài đặt: PIN băm, sao lưu/khôi phục zip an toàn, ngưỡng bảo trì, giao diện | ĐẠT | `d28f5dc` |
-| R2.6 | Dựng lại bảng trục ngay khi đổi hồ sơ khác bộ trục | ĐẠT | R2.6 |
+| R2.6 | Dựng lại bảng trục ngay khi đổi hồ sơ khác bộ trục | ĐẠT | `6117ece` |
+| R2.5 | Camera: nguồn SimLab/USB/ảnh tĩnh, xem trực tiếp luồng nền, quét fiducial bằng ảnh | ĐẠT | R2.5 |

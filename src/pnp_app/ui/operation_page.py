@@ -7,12 +7,14 @@ table, so this page, the Job page and the Run page show the same job.
 from __future__ import annotations
 
 import html
+import threading
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
+from PyQt6.QtGui import QColor, QFont, QImage, QMouseEvent, QPainter, QPaintEvent, QPen, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -24,6 +26,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QSizePolicy,
+    QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
@@ -31,6 +34,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.camera import CameraSource, find_bright_blob
 from pnp_app.hmi import (
     JOG_ROTATION_DEG,
     JOG_STEPS_MM,
@@ -56,6 +60,8 @@ from pnp_studio.ui.theme import Palette, current_palette
 TABLE_COLUMNS = ("Ký hiệu", "Giá trị", "Footprint", "Feeder", "X", "Y", "Góc", "Trạng thái")
 BAUD_RATES = ("115200", "250000", "57600", "38400", "19200", "9600")
 MAX_LOG_LINES = 1000
+CAMERA_FPS = 4
+SCAN_MOVE_TIMEOUT_S = 60.0
 MOTION_STATES = frozenset({"CONNECTED", "IDLE"})
 JOG_STATES = frozenset({"IDLE"})
 SAMPLE_PCB = (
@@ -203,6 +209,9 @@ class OperationPage(QWidget):
     estop_requested = pyqtSignal()
     port_changed = pyqtSignal(str, int)
     log_signal = pyqtSignal(str, str)
+    camera_frame = pyqtSignal(QImage)
+    camera_error = pyqtSignal(str)
+    fiducial_scanned = pyqtSignal(int, float, float, float, float)
 
     def __init__(
         self,
@@ -229,7 +238,15 @@ class OperationPage(QWidget):
         self._running = False
         self._outputs: dict[str, bool] = {}
         self._driver: GcodeMotionDriver | None = None
+        self.camera_source: CameraSource | None = None
+        self.last_frame: QImage | None = None
+        self._camera_stop = threading.Event()
+        self._camera_thread: threading.Thread | None = None
         self._build_ui()
+        self.camera_frame.connect(self._show_frame)
+        self.camera_error.connect(self.camera_label.setText)
+        self.fiducial_scanned.connect(self._on_fiducial_scanned)
+        self.set_camera_source(None)
         self.log_signal.connect(self._append_log)
         bridge.state_changed.connect(self._on_state)
         bridge.position_changed.connect(self._on_position)
@@ -302,7 +319,15 @@ class OperationPage(QWidget):
         self.camera_mode = "DOWN CAM"
         self.canvas = MachineMap(self)
         self.canvas.clicked.connect(self.move_to_point)
-        layout.addWidget(self.canvas, 1)
+        self.camera_label = QLabel("Camera chưa có hình", frame)
+        self.camera_label.setObjectName("hmiLog")
+        self.camera_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.camera_label.setMinimumSize(240, 150)
+        self.camera_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
+        self.map_stack = QStackedWidget(frame)
+        self.map_stack.addWidget(self.canvas)
+        self.map_stack.addWidget(self.camera_label)
+        layout.addWidget(self.map_stack, 1)
         buttons = QGridLayout()
         self.btn_cam_down = QPushButton("Camera Nhìn Xuống", frame)
         self.btn_cam_up = QPushButton("Camera Nhìn Lên", frame)
@@ -313,7 +338,11 @@ class OperationPage(QWidget):
         buttons.addWidget(self.btn_cam_down, 0, 0)
         buttons.addWidget(self.btn_cam_up, 0, 1)
         buttons.addWidget(self.btn_scan_fid, 0, 2)
-        for button in (self.btn_cam_down, self.btn_cam_up, self.btn_scan_fid):
+        self.btn_camera_live = QPushButton("Camera trực tiếp", frame)
+        self.btn_camera_live.setCheckable(True)
+        self.btn_camera_live.toggled.connect(self.toggle_camera)
+        buttons.addWidget(self.btn_camera_live, 0, 3)
+        for button in (self.btn_cam_down, self.btn_cam_up, self.btn_scan_fid, self.btn_camera_live):
             _compact(button)
         layout.addLayout(buttons)
         column.addWidget(frame, 3)
@@ -494,7 +523,8 @@ class OperationPage(QWidget):
             self._driver.listeners.append(self._on_driver_line)
 
     def detach(self) -> None:
-        """Stop listening to the driver (window closing)."""
+        """Stop the camera and stop listening to the driver (window closing)."""
+        self.stop_camera()
         if self._driver is not None and self._on_driver_line in self._driver.listeners:
             self._driver.listeners.remove(self._on_driver_line)
         self._driver = None
@@ -556,21 +586,27 @@ class OperationPage(QWidget):
             result.append((feeder.id, feeder.part_code, x0 / 2.0, y))
         return result
 
-    def pcb_rect(self) -> tuple[float, float, float, float] | None:
-        table = next(
+    def _table(self) -> PcbTable | None:
+        return next(
             (c for c in self.context.layout.components if isinstance(c, PcbTable)), None
         )
+
+    def pcb_rect(self) -> tuple[float, float, float, float] | None:
+        """Board outline (centred on the PCB table like the SimLab renderer)."""
+        table = self._table()
         if table is None:
             return None
-        return table.bounds()
+        x0 = table.x_mm + (table.footprint_x_mm - table.board_width_mm) / 2.0
+        y0 = table.y_mm + (table.footprint_y_mm - table.board_height_mm) / 2.0
+        return x0, y0, x0 + table.board_width_mm, y0 + table.board_height_mm
 
     def fiducials(self) -> list[tuple[float, float]]:
-        table = next(
-            (c for c in self.context.layout.components if isinstance(c, PcbTable)), None
-        )
-        if table is None:
+        """Fiducials in machine coordinates."""
+        table = self._table()
+        board = self.pcb_rect()
+        if table is None or board is None:
             return []
-        return [(table.x_mm + f.x_mm, table.y_mm + f.y_mm) for f in table.fiducials]
+        return [(board[0] + f.x_mm, board[1] + f.y_mm) for f in table.fiducials]
 
     def placements(self) -> list[tuple[float, float, float, str]]:
         result = []
@@ -815,12 +851,128 @@ class OperationPage(QWidget):
         _set_flag(self.btn_cam_up, "active", mode == "UP CAM")
 
     def scan_fiducial(self) -> bool:
-        """Move to the first board fiducial so it can be measured (Job page alignment)."""
+        """Visit the board fiducials; with a camera, measure each and fill the Job alignment table.
+
+        Without a camera the head only moves to the first fiducial (measure by hand).
+        """
         points = self.fiducials()
         if not points:
             self.log("!", "Bàn PCB chưa có fiducial")
             return False
-        return self.move_to_point(*points[0])
+        if self.camera_source is None:
+            return self.move_to_point(*points[0])
+        if self._state not in JOG_STATES or self.runner.running():
+            return False
+        if self._real_machine() and not self.confirm(
+            "Quét fiducial", f"Đưa đầu máy qua {len(points)} fiducial và chụp camera trên?"
+        ):
+            return False
+        source = self.camera_source
+        rows = points[: self.job_page.fid_table.rowCount()]
+        threading.Thread(target=self._scan_worker, args=(source, rows), daemon=True).start()
+        return True
+
+    def _scan_worker(self, source: CameraSource, points: list[tuple[float, float]]) -> None:
+        offset = getattr(source, "mount_offset", lambda _c: (0.0, 0.0))("top")
+        found = 0
+        for row, (x, y) in enumerate(points):
+            try:
+                # The top camera, not the nozzle, must be over the fiducial.
+                target = {"X": x - offset[0], "Y": y - offset[1]}
+                self.controller.move_to(target).result(timeout=SCAN_MOVE_TIMEOUT_S)
+                image = source.grab("top")
+            except Exception as exc:  # noqa: BLE001 - report and stop the scan
+                self.log_signal.emit("!", f"Quét fiducial dừng: {exc}")
+                return
+            blob = find_bright_blob(image, source.um_per_px("top"))
+            if blob is None:
+                self.log_signal.emit("!", f"Không thấy fiducial {row + 1} tại ({x:.2f}, {y:.2f})")
+                continue
+            measured = (x + blob.dx_mm, y + blob.dy_mm)
+            self.fiducial_scanned.emit(row, x, y, measured[0], measured[1])
+            found += 1
+        self.log_signal.emit("i", f"Quét fiducial xong: {found}/{len(points)} điểm")
+
+    def _on_fiducial_scanned(self, row: int, x: float, y: float, mx: float, my: float) -> None:
+        self.job_page.set_fiducial(row, (x, y), (mx, my))
+        self.log("i", f"Fiducial {row + 1}: thiết kế ({x:.3f}, {y:.3f}) → đo ({mx:.3f}, {my:.3f})")
+
+    # -- live camera ------------------------------------------------------------------
+    def set_camera_source(self, source: CameraSource | None) -> None:
+        """Camera used for the live view and the fiducial scan (None disables them)."""
+        self.stop_camera()
+        if self.camera_source is not None and self.camera_source is not source:
+            self.camera_source.close()
+        self.camera_source = source
+        has = source is not None
+        self.btn_camera_live.setEnabled(has)
+        self.btn_camera_live.setToolTip(
+            f"Xem camera {source.name} trực tiếp (~{CAMERA_FPS} hình/giây)" if source is not None
+            else "Hồ sơ máy không có nguồn camera (SimLab hoặc camera USB)"
+        )
+        self.btn_scan_fid.setToolTip(
+            "Đi qua các fiducial, chụp camera trên và điền bảng căn chỉnh ở trang Job"
+            if has else "Không có camera: chỉ đưa đầu máy tới fiducial đầu tiên để đo tay"
+        )
+
+    def camera_id(self) -> str:
+        return "bottom" if self.camera_mode == "UP CAM" else "top"
+
+    def toggle_camera(self, on: bool) -> None:
+        if on:
+            self.start_camera()
+        else:
+            self.stop_camera()
+
+    def start_camera(self) -> bool:
+        """Grab frames in a background thread and show them instead of the map."""
+        if self.camera_source is None:
+            return False
+        self.stop_camera()
+        self._camera_stop = threading.Event()
+        self._camera_thread = threading.Thread(
+            target=self._camera_loop, args=(self.camera_source, self._camera_stop), daemon=True
+        )
+        self._camera_thread.start()
+        self.map_stack.setCurrentWidget(self.camera_label)
+        self._set_live_checked(True)
+        return True
+
+    def _set_live_checked(self, on: bool) -> None:
+        self.btn_camera_live.blockSignals(True)
+        self.btn_camera_live.setChecked(on)
+        self.btn_camera_live.blockSignals(False)
+
+    def stop_camera(self) -> None:
+        self._camera_stop.set()
+        if self._camera_thread is not None:
+            self._camera_thread.join(timeout=2.0)
+            self._camera_thread = None
+        self.map_stack.setCurrentWidget(self.canvas)
+        self._set_live_checked(False)
+
+    def _camera_loop(self, source: CameraSource, stop: threading.Event) -> None:
+        while not stop.is_set():
+            try:
+                frame = source.grab(self.camera_id())
+            except Exception as exc:  # noqa: BLE001 - show and keep trying slowly
+                self.camera_error.emit(str(exc))
+                stop.wait(1.0)
+                continue
+            height, width = frame.shape[:2]
+            rgb = np.ascontiguousarray(frame[:, :, 2::-1])
+            image = QImage(rgb.data, width, height, 3 * width, QImage.Format.Format_RGB888).copy()
+            self.camera_frame.emit(image)
+            stop.wait(1.0 / CAMERA_FPS)
+
+    def _show_frame(self, image: QImage) -> None:
+        self.last_frame = image
+        pixmap = QPixmap.fromImage(image).scaled(
+            self.camera_label.size(),
+            Qt.AspectRatioMode.KeepAspectRatio,
+            Qt.TransformationMode.FastTransformation,
+        )
+        self.camera_label.setPixmap(pixmap)
 
     def vacuum_output(self) -> str:
         cfg = self.cfg()

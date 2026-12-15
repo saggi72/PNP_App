@@ -70,6 +70,13 @@ theme sáng/tối (bộ tối: nền #181a1f, panel #1e2229, DRO #58a6ff, font C
   **Quét Fiducial** (đưa đầu máy tới fiducial đầu tiên; đo và tính căn chỉnh ở trang Job). Dưới là
   **Nhật ký G-code & Hệ thống**: mốc `[HH:MM:SS]`, màu lệnh gửi/phản hồi/lỗi, tối đa 1000 dòng,
   Xóa/Xuất.
+- **Camera**: nguồn camera theo hồ sơ — SimLab vẽ ảnh từ thế giới giả lập; máy thật dùng camera USB
+  qua OpenCV khi hồ sơ khai `camera.top_usb_index`/`bottom_usb_index` (≥ 0) và `top_um_per_px`; không
+  có thì nút camera tắt kèm giải thích. **Camera trực tiếp** thay bản đồ bằng ảnh camera (~4 hình/giây,
+  chụp ở luồng nền, DOWN CAM = camera trên, UP CAM = camera dưới). **Quét Fiducial** khi có camera:
+  đưa camera trên lần lượt tới từng fiducial, tìm đốm sáng, điền cột "Đo được" của bảng căn chỉnh
+  trang Job (rồi bấm **Tính căn chỉnh**). Không có camera: chỉ đưa đầu máy tới fiducial đầu.
+  Logic thuần: `pnp_app.camera` (`SimLabCamera`, `UsbCamera`, `StillCamera`, `find_bright_blob`).
 - **Cột giữa**: danh sách placement — cùng dữ liệu với trang Job (một nguồn sự thật) và cùng
   `JobRunner` với trang Chạy. Bộ đếm "N / M đã gắp"; **Nạp file .CSV / .POS** (KiCad .pos hoặc CSV
   job; feeder gán theo package, không xoay vòng), **Tải mẫu PCB**, **Đặt lại trạng thái**; bảng Ký

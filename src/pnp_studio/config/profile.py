@@ -109,6 +109,10 @@ class CameraSpec(BaseModel):
     bottom: bool = True
     bottom_x_mm: float = 0.0
     bottom_y_mm: float = 0.0
+    # USB cameras opened through OpenCV (-1 = none) and the top camera scale.
+    top_usb_index: int = -1
+    bottom_usb_index: int = -1
+    top_um_per_px: Annotated[float, Field(gt=0)] = 20.0
 
 
 class FrameSpec(BaseModel):

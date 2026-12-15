@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from pnp_app.camera import make_source
 from pnp_app.error_history import ErrorHistory
 from pnp_app.machine_setup import build_machine, ensure_simlab_profile
 from pnp_app.maintenance_schedule import reminder_text
@@ -199,6 +200,7 @@ class UnifiedWindow(QMainWindow):
             self.pages,
         )
         self.operation_page.estop_requested.connect(self._on_estop)
+        self.operation_page.set_camera_source(make_source(self.profile, self.context))
         self.operation_page.port_changed.connect(self.set_serial_port)
         self.profile_page.set_active(self.profile.name)
         self.settings_page = SettingsPage(self.prefs, self.pages)
@@ -370,6 +372,7 @@ class UnifiedWindow(QMainWindow):
         self.tools_page.set_profile(name)
         self.tools_page.set_tips([n.id for n in profile.nozzles], profile.tips)
         self.operation_page.refresh_profile()
+        self.operation_page.set_camera_source(make_source(profile, self.context))
         self._fill_profile_combo()
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")
         if not same_axes:

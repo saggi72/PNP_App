@@ -148,3 +148,8 @@
   liên kết. `ui_prefs.yaml` và tệp vị trí/macro ghi nguyên tử.
 - Đổi sang hồ sơ có bộ trục khác: dựng lại ngay khối trục đầu cửa sổ, thanh trạng thái, trang Máy và
   Bảng điều khiển; bỏ yêu cầu khởi động lại app.
+- Camera: nguồn camera trừu tượng (SimLab, USB qua OpenCV nạp lười, ảnh tĩnh), xem trực tiếp trên
+  trang Vận hành ở luồng nền ~4 hình/giây, Quét Fiducial chụp ảnh thật và điền bảng căn chỉnh.
+  Sửa vị trí fiducial/khung PCB trên bản đồ (bo mạch nằm giữa bàn PCB như SimLab vẽ). Hồ sơ máy thêm
+  `camera.top_usb_index`, `bottom_usb_index`, `top_um_per_px`. Với camera USB chưa có hiệu chuẩn
+  hướng ảnh: quy ước ảnh +x = máy +X, ảnh +y = máy +Y như SimLab.
