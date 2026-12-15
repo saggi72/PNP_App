@@ -43,6 +43,7 @@ from pnp_app.ui.job_page import JobPage, JobRunner
 from pnp_app.ui.labels import CONNECTED_STATES, STATE_COLORS, STATE_LABELS
 from pnp_app.ui.library_page import LibraryPage
 from pnp_app.ui.maintenance_page import MaintenancePage
+from pnp_app.ui.operation_page import OperationPage
 from pnp_app.ui.prep_page import PrepPage
 from pnp_app.ui.profile_page import ProfilePage
 from pnp_app.ui.reports_page import ReportsPage
@@ -153,8 +154,20 @@ class UnifiedWindow(QMainWindow):
         self._last_position: dict[str, float] = {}
         self.tools_page.current_position = lambda: dict(self._last_position)
         self.job_page.head_position = lambda: dict(self._last_position)
+        self.operation_page = OperationPage(
+            self.controller,
+            self.bridge,
+            self.context,
+            self.job_page,
+            self.job_runner,
+            lambda: self.profile,
+            self.pages,
+        )
+        self.operation_page.estop_requested.connect(self._on_estop)
+        self.operation_page.port_changed.connect(self.set_serial_port)
         self.profile_page.set_active(self.profile.name)
         page_widgets = {
+            "Vận hành": self.operation_page,
             "Bảng điều khiển": self.dashboard_page,
             "Chuẩn bị chạy": self.prep_page,
             "Máy": self.machine_page,
@@ -179,6 +192,7 @@ class UnifiedWindow(QMainWindow):
         self.run_page.confirm = self._confirm
         self.profile_page.confirm = self._confirm
         self.tools_page.confirm = self._confirm
+        self.operation_page.confirm = self._confirm
         self.profile_page.activate_requested.connect(self.request_profile)
         self.profile_page.profiles_changed.connect(self._fill_profile_combo)
         self.prep_page.navigate.connect(self.open_page)
@@ -308,10 +322,35 @@ class UnifiedWindow(QMainWindow):
         save_prefs(self.prefs)
         self.profile_page.set_active(name)
         self.tools_page.set_profile(name)
+        self.operation_page.refresh_profile()
         self._fill_profile_combo()
         self.connection_label.setText(f"Driver: {profile.driver} · {name}")
         note = "" if same_axes else " — khởi động lại app để cập nhật bảng trục"
         self.message_label.setText(f"Đang dùng hồ sơ {name}{note}")
+        return True
+
+    def set_serial_port(self, port: str, baud: int) -> bool:
+        """Store a new port/baud in the active G-code profile and rebuild the driver."""
+        if self.profile.driver != "gcode" or self.controller.state.value != "DISCONNECTED":
+            return False
+        serial = self.profile.serial.model_copy(update={"port": port, "baud": baud})
+        profile = self.profile.model_copy(update={"serial": serial})
+        try:
+            self.profile_store.save(profile)
+        except PnpError as exc:
+            self.message_label.setText(str(exc))
+            return False
+        driver, cfg = build_machine(profile, self.context)
+        try:
+            self.controller.reconfigure(driver, cfg).result(timeout=PROFILE_SWITCH_TIMEOUT_S)
+        except Exception as exc:  # noqa: BLE001 - keep the old driver
+            self.message_label.setText(f"Không đổi được cổng: {exc}")
+            return False
+        self.profile, self.driver, self.cfg = profile, driver, cfg
+        self.job_runner.cfg = cfg
+        self.operation_page.refresh_profile()
+        self.tools_page.set_profile(profile.name)
+        self.message_label.setText(f"Cổng {port} @ {baud} đã lưu vào hồ sơ {profile.name}")
         return True
 
     def _save_operator(self) -> None:
@@ -359,6 +398,7 @@ class UnifiedWindow(QMainWindow):
     def _on_readiness(self, readiness: Readiness) -> None:
         reason = "; ".join(f"{s.title}: {s.detail}" for s in readiness.blocking())
         self.run_page.set_checks(readiness.ready, reason)
+        self.operation_page.set_checks(readiness.ready, reason)
 
     def _confirm(self, title: str, text: str) -> bool:
         return ask_confirmation(self, title, text)
@@ -602,6 +642,7 @@ class UnifiedWindow(QMainWindow):
         self.run_page.stop()
         self.prep_page.stop()
         self.tools_page.detach()
+        self.operation_page.detach()
         self._maintenance_timer.stop()
         self.bridge.close()
         super().closeEvent(event)

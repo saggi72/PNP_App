@@ -42,6 +42,13 @@ class Palette:
     hover: str
     grid: str
     on_accent: str = "#ffffff"
+    # Operator HMI extras (OpenPnP-like dense panels).
+    card: str = "#eef1f5"
+    button: str = "#ffffff"
+    button_hover: str = "#e3f2fd"
+    warn: str = "#b45309"
+    dro: str = "#1565c0"
+    canvas: str = "#fafbfc"
 
     @property
     def dark(self) -> bool:
@@ -65,17 +72,23 @@ LIGHT = Palette(
 
 DARK = Palette(
     name="dark",
-    accent="#1e88e5",
-    accent_hover="#42a5f5",
-    bg="#16191d",
-    surface="#22262c",
-    text="#e6e9ee",
-    muted="#a3acb9",
-    border="#3a414b",
-    danger="#d32f2f",
-    ok="#66bb6a",
-    hover="#2b3a4d",
-    grid="#2c323a",
+    accent="#2f81f7",
+    accent_hover="#58a6ff",
+    bg="#181a1f",
+    surface="#1e2229",
+    text="#e6e8ed",
+    muted="#9aa2b1",
+    border="#343b48",
+    danger="#da3633",
+    ok="#2ea043",
+    hover="#38404f",
+    grid="#242933",
+    card="#242933",
+    button="#2d333f",
+    button_hover="#38404f",
+    warn="#d29922",
+    dro="#58a6ff",
+    canvas="#111317",
 )
 
 PALETTES = {LIGHT.name: LIGHT, DARK.name: DARK}
@@ -133,7 +146,7 @@ QListWidget#sidebar::item:hover {{
     background: {p.hover};
 }}
 QPushButton {{
-    background: {p.surface};
+    background: {p.button};
     border: 1px solid {p.border};
     border-radius: 6px;
     padding: 6px 14px;
@@ -144,6 +157,51 @@ QPushButton:hover {{
 }}
 QPushButton:pressed {{
     background: {p.hover};
+}}
+QFrame#hmiPanel {{
+    background: {p.surface};
+    border: 1px solid {p.border};
+    border-radius: 0px;
+}}
+QLabel#hmiHeader {{
+    background: {p.card};
+    color: {p.text};
+    font-weight: bold;
+    padding: 4px 8px;
+    border-bottom: 1px solid {p.border};
+}}
+QLabel#dro {{
+    background: {p.canvas};
+    color: {p.dro};
+    font-family: Consolas, "Courier New", monospace;
+    font-size: {px(22)}px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border: 1px solid {p.border};
+}}
+QLabel#hmiBadgeOk {{
+    color: {p.ok};
+    font-family: Consolas, monospace;
+    font-weight: bold;
+}}
+QLabel#hmiBadgeBad {{
+    color: {p.danger};
+    font-family: Consolas, monospace;
+    font-weight: bold;
+}}
+QPlainTextEdit#hmiLog, QTextEdit#hmiLog, QTableWidget#hmiTable {{
+    background: {p.canvas};
+    font-family: Consolas, "Courier New", monospace;
+}}
+QPushButton[active="true"] {{
+    background: {p.accent};
+    color: {p.on_accent};
+    border-color: {p.accent};
+}}
+QPushButton[on="true"] {{
+    background: {p.ok};
+    color: {p.on_accent};
+    border-color: {p.ok};
 }}
 QPushButton#primary {{
     background: {p.accent};

@@ -118,3 +118,8 @@
   tối thiểu, hiện sai số); bước job mang cột xoay.
 - Chạy job nâng cao (`RunOptions`): chạy khô, từng bước, chạy lại từ dòng N, kiểm tra chân không có
   thử lại + hộp bỏ lỗi, xoay theo cột Xoay, tốc độ theo package; điều khiển trên trang Chạy.
+- Trang **Vận hành** — màn hình vận hành chính kiểu HMI (3 cột: bản đồ bàn máy + nhật ký G-code;
+  danh sách placement dùng chung job/runner; DRO, bước nhảy, jog, bơm hút/thổi/đèn). Theme tối mang
+  bộ màu HMI (#181a1f…) và `Palette` thêm `card/button/warn/dro/canvas`; hồ sơ máy thêm
+  `blow_pulse_ms`. Đặt sau Bảng điều khiển trong nhóm Vận hành (trang mở đầu vẫn là Bảng điều khiển
+  để giữ thói quen và test cũ).

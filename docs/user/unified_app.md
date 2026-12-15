@@ -26,7 +26,7 @@ Thanh bên chia thành các **nhóm theo vai trò**, mỗi nhóm có tiêu đề
 
 | Nhóm | Trang |
 |---|---|
-| Vận hành | Bảng điều khiển, Chuẩn bị chạy, Job, Chạy |
+| Vận hành | Bảng điều khiển, Vận hành, Chuẩn bị chạy, Job, Chạy |
 | Chuẩn bị | Feeder, Hiệu chuẩn, Thư viện |
 | Bảo trì & báo cáo | Bảo trì, Báo cáo |
 | Kỹ thuật | Máy, Hồ sơ máy, Console & vị trí, SimLab |
@@ -52,6 +52,39 @@ tiêu đề.
 
 Dữ liệu người dùng nằm trong `%APPDATA%\MSPnPStudio` (đổi bằng biến môi trường
 `PNP_STUDIO_HOME`).
+
+### Vận hành PnP — màn hình vận hành chính
+
+Trang **Vận hành** (nhóm Vận hành, Operator và Kỹ sư đều thấy) là **màn hình vận hành chính của máy
+PnP**; SimLab chỉ là một driver. Kiểu HMI công nghiệp phẳng, mật độ cao (giống OpenPnP), màu theo
+theme sáng/tối (bộ tối: nền #181a1f, panel #1e2229, DRO #58a6ff, font Consolas — khai báo trong
+`Palette` của `pnp_studio.ui.theme`, không rải màu cứng).
+
+- **Thanh trên**: cổng COM (quét cổng thật bằng pyserial, nút ↻), baudrate, **Kết nối/Ngắt kết nối**
+  (cổng/baud mới được lưu vào hồ sơ G-code đang dùng rồi dựng lại driver), huy hiệu trạng thái,
+  nút **E-STOP** — dùng chung đường E-STOP của cửa sổ (nút đầu cửa sổ, phím Esc, banner).
+- **Cột trái**: bản đồ bàn máy (lưới 10 mm theo hành trình thật của hồ sơ, bank feeder F1..Fn bên
+  trái X<0, khung PCB, fiducial vàng, linh kiện tô theo trạng thái và xoay theo góc, tâm ngắm đầu hút
+  đỏ khi đang hút / xanh khi không, nhãn linh kiện đang mang). Bấm lên bản đồ = đưa đầu máy tới (máy
+  thật phải xác nhận). Nút Camera Nhìn Xuống/Nhìn Lên (tắt kèm tooltip nếu hồ sơ không có camera),
+  **Quét Fiducial** (đưa đầu máy tới fiducial đầu tiên; đo và tính căn chỉnh ở trang Job). Dưới là
+  **Nhật ký G-code & Hệ thống**: mốc `[HH:MM:SS]`, màu lệnh gửi/phản hồi/lỗi, tối đa 1000 dòng,
+  Xóa/Xuất.
+- **Cột giữa**: danh sách placement — cùng dữ liệu với trang Job (một nguồn sự thật) và cùng
+  `JobRunner` với trang Chạy. Bộ đếm "N / M đã gắp"; **Nạp file .CSV / .POS** (KiCad .pos hoặc CSV
+  job; feeder gán theo package, không xoay vòng), **Tải mẫu PCB**, **Đặt lại trạng thái**; bảng Ký
+  hiệu/Giá trị/Footprint/Feeder/X/Y/Góc/Trạng thái (PENDING/ĐANG GẮP/DONE/ERROR/SKIP); chọn dòng tô
+  vàng trên bản đồ, nhấp đúp = đưa đầu hút tới. Nút **Chạy tự động**, **Gắp từng con (Step)**
+  (lần đầu bắt đầu ở chế độ từng bước, các lần sau làm con kế), **Tạm dừng/Tiếp tục**, **Dừng** —
+  khóa theo wizard Chuẩn bị chạy như trang Chạy.
+- **Cột phải (330 px)**: DRO X/Y/Z/C (Z, C là trục Z và xoay của nozzle 1), bước nhảy 0.1/1/10/25,
+  jog X±/Y±/Z±/C±15° và HOME (hỏi xác nhận), **Bơm hút** ON/OFF (bật cả `pump` nếu hồ sơ có),
+  **Thổi nhả** (xung `blow_pulse_ms` của hồ sơ, mặc định 100 ms), **Đèn LED camera** (đầu ra tên
+  `led`/`light`/`camera_led` của hồ sơ, nếu không có thì tắt). Lệnh thật do driver dịch theo dialect
+  và bảng đầu ra của hồ sơ; giao diện chỉ gọi `MachineController` (không chặn UI).
+- Jog/van chỉ bật ở IDLE (HOME từ CONNECTED/IDLE), tắt khi ESTOP/ERROR hoặc khi job chạy.
+- Logic thuần (test không cần Qt): `pnp_app.hmi` — `CanvasMapper` (máy ↔ canvas), `machine_area`,
+  `grid_lines`, `part_state`, `placed_count`, `log_line`.
 
 ### Đầu cửa sổ
 

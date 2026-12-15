@@ -125,6 +125,7 @@ class MachineProfile(BaseModel):
     camera: CameraSpec = Field(default_factory=CameraSpec)
     frame: FrameSpec = Field(default_factory=FrameSpec)
     speed_factor: Annotated[float, Field(gt=0, le=1.0)] = 1.0
+    blow_pulse_ms: Annotated[int, Field(ge=10, le=5000)] = 100
 
     @model_validator(mode="after")
     def _check_references(self) -> MachineProfile:

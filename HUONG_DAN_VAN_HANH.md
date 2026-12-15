@@ -50,6 +50,13 @@ Các lần sau mở thẳng giao diện.
 
 ---
 
+### Màn hình vận hành chính (trang "Vận hành")
+
+Trong app thống nhất, trang **Vận hành** là nơi người vận hành làm việc hằng ngày: chọn cổng COM và
+bấm **Kết nối**, **HOME**, nạp file .pos/.csv, xem bản đồ bàn máy, jog bằng các nút X±/Y±/Z±/C± với
+bước 0.1–25 mm, bật/tắt bơm hút, thổi nhả, đèn camera, rồi **Chạy tự động** hoặc **Gắp từng con**.
+Nút E-STOP đỏ ở góc phải (hoặc phím Esc) dừng khẩn cấp. Chi tiết: `docs/user/unified_app.md`.
+
 ## 3. Quy trình vận hành chuẩn
 
 ### Bước 1 — Kết nối

@@ -26,6 +26,7 @@ SIDEBAR_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
         "Vận hành",
         [
             ("Bảng điều khiển", "Trang tổng quan: trạng thái máy, tiến độ job và cảnh báo."),
+            ("Vận hành", "Màn hình vận hành chính: bản đồ máy, danh sách linh kiện, DRO, jog."),
             ("Chuẩn bị chạy", "Các bước trước khi chạy: kết nối, home, feeder, hiệu chuẩn, job."),
             ("Job", "Tạo và quản lý job gắp-đặt từ file CAD/BOM."),
             ("Chạy", "Chạy, tạm dừng và theo dõi job."),
@@ -61,6 +62,7 @@ SIDEBAR_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
 # One glyph per page; drawn on a coloured rounded square (no image assets).
 SIDEBAR_GLYPHS: dict[str, str] = {
     "Bảng điều khiển": "⌂",
+    "Vận hành": "✥",
     "Chuẩn bị chạy": "✓",
     "Job": "≡",
     "Chạy": "▶",

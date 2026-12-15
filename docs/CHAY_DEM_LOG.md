@@ -66,3 +66,27 @@ Ghi chú:
 - **P4.1:** test bấm Home phải thay `confirm` (hộp thoại modal chặn test offscreen).
 - Thời gian chạy test tăng (~5 phút) do nhiều test dựng `UnifiedWindow` (VTK).
 
+
+## P5 — Máy PnP thật / P6 — Màn hình vận hành HMI
+
+| Task | Nội dung | Kết quả | Commit |
+|---|---|---|---|
+| P5.1 | Hồ sơ máy (ProfileStore, trang Hồ sơ máy, đổi hồ sơ an toàn) | ĐẠT | `484aea7` |
+| P5.2 | Driver G-code 3 dialect Marlin/Duet/GRBL, FakeFirmware | ĐẠT | `1717241` |
+| P5.3 | Bộ model 3D + layout SimLab sinh từ hồ sơ | ĐẠT | `df68d6e` |
+| P5.4 a,b,c,d,e,g | Console + macro, vị trí đã lưu, căn chỉnh fiducial, chạy nâng cao, panel, nhập KiCad | ĐẠT | `b2f820c` |
+| P5.4 f | Quản lý nozzle (đổi đầu hút tự động) | BỎ QUA | — |
+| P5.4 h | Trang Cài đặt (giới hạn, sao lưu zip, nhật ký thao tác) | BỎ QUA | — |
+| P5.4 i | Camera trực tiếp | BỎ QUA | — |
+| P6 | Trang Vận hành (HMI 3 cột) — màn hình vận hành chính | ĐẠT | (xem git log) |
+
+Ghi chú:
+
+- **P5.3:** `tools/pnp_models/gen_models.py` cần shapely, bản trong `.venv` là cp312 không nạp được trên
+  Python 3.13 → viết bộ sinh chỉ dùng trimesh (`tools/pnp_models/profile_models.py`).
+- **P5.4 a+c+d+e+g gộp một commit** vì cùng sửa `job_page.py`/`unified_window.py` và đã kiểm tra chung.
+- **P5.4 f/h/i bỏ qua** vì hết thời gian và rủi ro: đổi nozzle tự động cần trình tự cơ khí riêng
+  từng máy (chưa có dữ liệu thật); camera cần OpenCV + thiết bị; trang Cài đặt đè lên Hồ sơ máy
+  (giới hạn mềm đã nằm trong hồ sơ). Nút camera trên trang Vận hành chỉ đổi chế độ hiển thị.
+- **P6:** trang Vận hành đặt sau Bảng điều khiển (giữ trang mở đầu cũ). Đổi cổng/baud khi chưa kết
+  nối sẽ lưu vào hồ sơ G-code và dựng lại driver. Chưa vẽ ảnh camera trên bản đồ.
