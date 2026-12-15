@@ -31,7 +31,7 @@ bên có **icon** và **tooltip** mô tả chức năng.
 | **Thư viện** | Bảng footprint package (0201…QFP-32), thêm/xóa/sửa, lưu vào `library.yaml` |
 | **Feeder** | Danh sách feeder và thanh gá của layout hiện tại |
 | **Job** | Bảng gắp-đặt (linh kiện, feeder, đích X/Y, xoay); nút Chạy job |
-| **Chạy** | Tiến trình job: thanh phần trăm, nhật ký từng bước, nút Dừng |
+| **Chạy** | Màn hình vận hành: đèn trạng thái, nút Bắt đầu/Tạm dừng/Tiếp tục/Dừng, số liệu (đã đặt, thời gian, còn lại, CPH, lỗi) và bảng từng placement; khi một placement lỗi chọn Thử lại / Bỏ qua / Hủy job |
 | **Bảo trì** | Bộ đếm mô phỏng (thời gian, linh kiện, lỗi) + nhật ký bảo trì lưu vào `maintenance.yaml` |
 | **Báo cáo** | Kết quả đặt linh kiện của mô phỏng, xuất CSV vào `reports\` |
 | **Trợ giúp** | Phiên bản, phím tắt, luồng cơ bản, danh sách tài liệu |

@@ -60,3 +60,7 @@
   và **Kỹ sư** (đủ 11 trang, vào bằng PIN, mặc định `1234`, đổi bằng biến môi trường
   `PNP_ENGINEER_PIN`); hỏi xác nhận trước khi Home, Chạy job và Xóa dòng job.
   App luôn khởi động ở chế độ Vận hành. +12 test (459 test đạt).
+- Trang **Chạy** thành màn hình vận hành: đèn trạng thái, nút Bắt đầu / Tạm dừng / Tiếp tục / Dừng
+  (cao 56 px), ô số liệu lớn (đã đặt, thời gian, còn lại, CPH, lỗi), bảng placement có trạng thái
+  màu; `JobRunner` thêm tạm dừng/tiếp tục giữa các placement và, khi một placement lỗi, chờ
+  chọn **Thử lại / Bỏ qua / Hủy job** thay vì hủy cả job (tắt van sau lỗi). +9 test (468 test đạt).
