@@ -79,3 +79,6 @@
   **Chữ lớn** (×1.25, lưu trong `ui_prefs.yaml` qua `pnp_app.prefs`); `theme.py` tách `Palette` +
   `build_stylesheet(palette, font_scale)`. Sửa lỗi timer dựng lại 3D của SimLab bắn khi cửa sổ
   đang hủy.
+- **Chế độ tối**: `theme.DARK` + công tắc ở đầu cửa sổ, lưu trong `ui_prefs.yaml`; áp cả QPalette;
+  màu trạng thái cứng trong `run_page` (`STEP_COLORS` → `step_color` theo theme), Bảng điều khiển
+  (chip trạng thái) và `STATE_COLORS` chỉnh lại cho đủ tương phản; test kiểm tra tỉ lệ tương phản.

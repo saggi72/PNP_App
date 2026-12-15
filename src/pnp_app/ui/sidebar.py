@@ -142,7 +142,7 @@ class GroupedSidebar(QListWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setObjectName("sidebar")
-        self.heading_color = "#6b7280"
+        self.heading_color = "#4b5563"
         self.setIconSize(QSize(ICON_SIZE, ICON_SIZE))
         self.setItemDelegate(_GroupDelegate(self))
 

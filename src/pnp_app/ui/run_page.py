@@ -22,8 +22,10 @@ from PyQt6.QtWidgets import (
 )
 
 from pnp_app.ui.job_page import JobRunner
+from pnp_app.ui.labels import text_color
 from pnp_simlab.servers.line_server import SimContext
 from pnp_simlab.ui.view3d_widget import View3DWidget
+from pnp_studio.ui.theme import current_palette
 
 SECONDS_PER_HOUR = 3600.0
 BUTTON_HEIGHT = 56
@@ -39,19 +41,26 @@ STEP_LABELS = {
     "error": "Lỗi",
     "skipped": "Bỏ qua",
 }
-STEP_COLORS = {
-    "pending": "#888888",
-    "running": "#1e88e5",
-    "done": "#43a047",
-    "error": "#e53935",
-    "skipped": "#fb8c00",
+# Step state -> status kind; the colour comes from the active theme (labels.text_color).
+STEP_KINDS = {
+    "pending": "muted",
+    "running": "info",
+    "done": "ok",
+    "error": "error",
+    "skipped": "warn",
 }
+
+
+def step_color(state: str, theme: str | None = None) -> str:
+    """Foreground colour of a step state for the given (default: active) theme."""
+    name = theme if theme is not None else current_palette().name
+    return text_color(STEP_KINDS.get(state, "muted"), name)
 
 # Run-state chip: text and colour.
 CHIPS = {
-    "idle": ("Chờ", "#888888"),
+    "idle": ("Chờ", "#6b7280"),
     "running": ("Đang chạy", "#43a047"),
-    "paused": ("Tạm dừng", "#fb8c00"),
+    "paused": ("Tạm dừng", "#e65100"),
     "error": ("Lỗi — chọn xử lý", "#e53935"),
     "done": ("Hoàn thành", "#1e88e5"),
     "stopped": ("Đã dừng", "#e53935"),
@@ -277,7 +286,16 @@ class RunPage(QWidget):
         if item is None:
             return
         item.setText(STEP_LABELS.get(state, state))
-        item.setForeground(QColor(STEP_COLORS.get(state, "#888888")))
+        item.setData(Qt.ItemDataRole.UserRole, state)
+        item.setForeground(QColor(step_color(state)))
+
+    def refresh_theme(self) -> None:
+        """Recolour the step cells after the theme changed."""
+        column = len(COLUMNS) - 1
+        for row in range(self.table.rowCount()):
+            item = self.table.item(row, column)
+            if item is not None and item.data(Qt.ItemDataRole.UserRole):
+                item.setForeground(QColor(step_color(str(item.data(Qt.ItemDataRole.UserRole)))))
 
     def _on_step_state(self, row: int, state: str) -> None:
         if 0 <= row < self.table.rowCount():

@@ -64,14 +64,14 @@ class DashboardPage(QWidget):
         title.setStyleSheet("font-size: 22px; font-weight: bold;")
         hint = QLabel(WELCOME_HINT, self)
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #6b7280;")
+        hint.setObjectName("muted")
         layout.addWidget(title)
         layout.addWidget(hint)
 
         state_box = QGroupBox("Trạng thái máy", self)
         state_layout = QGridLayout(state_box)
         self.state_label = QLabel("Chưa kết nối", state_box)
-        self.state_label.setStyleSheet("font-size: 20px; font-weight: bold; color: #888888;")
+        self._style_state("DISCONNECTED")
         self.sim_label = QLabel("t=0.00s · 1×", state_box)
         self.cph_label = QLabel("--", state_box)
         self.error_rate_label = QLabel("--", state_box)
@@ -131,10 +131,15 @@ class DashboardPage(QWidget):
     def _on_state(self, state: str) -> None:
         label = STATE_LABELS.get(state, state)
         self.state_label.setText(f"{label} ({state})")
-        self.state_label.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {STATE_COLORS.get(state, '#888888')};"
-        )
+        self._style_state(state)
         self._add_event(f"Trạng thái: {label}")
+
+    def _style_state(self, state: str) -> None:
+        """State as a coloured chip with white text (readable on both themes)."""
+        self.state_label.setStyleSheet(
+            f"font-size: 20px; font-weight: bold; color: white; border-radius: 6px;"
+            f" padding: 4px 12px; background: {STATE_COLORS.get(state, '#6b7280')};"
+        )
 
     def _on_position(self, position: dict[str, float]) -> None:
         for name, label in self.position_labels.items():

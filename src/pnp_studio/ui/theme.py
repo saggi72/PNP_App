@@ -63,6 +63,23 @@ LIGHT = Palette(
     grid="#eef1f5",
 )
 
+DARK = Palette(
+    name="dark",
+    accent="#1e88e5",
+    accent_hover="#42a5f5",
+    bg="#16191d",
+    surface="#22262c",
+    text="#e6e9ee",
+    muted="#a3acb9",
+    border="#3a414b",
+    danger="#d32f2f",
+    ok="#66bb6a",
+    hover="#2b3a4d",
+    grid="#2c323a",
+)
+
+PALETTES = {LIGHT.name: LIGHT, DARK.name: DARK}
+
 _current: list[Palette] = [LIGHT]
 _scale: list[float] = [1.0]
 

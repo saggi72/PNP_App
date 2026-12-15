@@ -50,7 +50,7 @@ from pnp_studio.core.events import EventBus
 from pnp_studio.services.machine_controller import MachineController
 from pnp_studio.ui.machine_page import MachinePage
 from pnp_studio.ui.qt_bridge import QtEventBridge
-from pnp_studio.ui.theme import LIGHT, apply_theme
+from pnp_studio.ui.theme import DARK, LIGHT, apply_theme, current_palette
 
 SIDEBAR_ITEMS: list[tuple[str, str]] = [
     item for _group, items in SIDEBAR_GROUPS for item in items
@@ -157,6 +157,7 @@ class UnifiedWindow(QMainWindow):
         self.simlab_page.sim_status.connect(self.sim_label.setText)
         self.access.role_changed.connect(self._apply_role)
         self._apply_role(self.access.role)
+        self.sidebar.heading_color = current_palette().muted
 
     def operator_pages(self) -> list[QWidget]:
         """Pages used on the shop floor; sized for touch screens."""
@@ -169,7 +170,25 @@ class UnifiedWindow(QMainWindow):
         ]
 
     def _apply_prefs_theme(self) -> None:
-        apply_theme(QApplication.instance(), LIGHT, self.prefs.font_scale)
+        palette = DARK if self.prefs.dark_theme else LIGHT
+        apply_theme(QApplication.instance(), palette, self.prefs.font_scale)
+        sidebar = getattr(self, "sidebar", None)
+        if sidebar is not None:
+            sidebar.heading_color = palette.muted
+            sidebar.viewport().update()
+        run_page = getattr(self, "run_page", None)
+        if run_page is not None:
+            run_page.refresh_theme()
+
+    def set_dark_theme(self, enabled: bool) -> None:
+        """Switch between the light and dark theme and remember it."""
+        if self.prefs.dark_theme != enabled:
+            self.prefs.dark_theme = enabled
+            save_prefs(self.prefs)
+            self._apply_prefs_theme()
+        if self.theme_button.isChecked() != enabled:
+            self.theme_button.setChecked(enabled)
+        self.theme_button.setText(self.tr("☀ Sáng") if enabled else self.tr("☾ Tối"))
 
     def set_large_font(self, enabled: bool) -> None:
         """Switch the app-wide large text on or off and remember it."""
@@ -257,6 +276,13 @@ class UnifiedWindow(QMainWindow):
         self.font_button.setToolTip(self.tr("Phóng to chữ toàn ứng dụng (lưu lại cho lần sau)"))
         self.font_button.toggled.connect(self.set_large_font)
         toolbar.addWidget(self.font_button)
+        self.theme_button = QPushButton(self)
+        self.theme_button.setCheckable(True)
+        self.theme_button.setMinimumHeight(48)
+        self.theme_button.setToolTip(self.tr("Chuyển giao diện sáng / tối (lưu lại cho lần sau)"))
+        self.theme_button.toggled.connect(self.set_dark_theme)
+        toolbar.addWidget(self.theme_button)
+        self.set_dark_theme(self.prefs.dark_theme)
         toolbar.addWidget(self.mode_button)
         self.estop_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         self.estop_shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)

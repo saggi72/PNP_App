@@ -67,6 +67,14 @@ Sẵn sàng, Đang chạy, Tạm dừng, Lỗi, Dừng khẩn cấp — màu the
   `%APPDATA%\MSPnPStudio\ui_prefs.yaml` (`pnp_app.prefs`) và tự áp dụng lần mở sau.
   Các nhãn đã có cỡ chữ riêng lớn (chip, ô số liệu) giữ nguyên cỡ.
 
+### Chế độ sáng / tối
+
+Nút **☾ Tối / ☀ Sáng** ở đầu cửa sổ đổi theme cho toàn app (stylesheet + QPalette, nên cả
+ô văn bản Trợ giúp, bảng, tooltip cũng đổi). Lựa chọn lưu trong `ui_prefs.yaml`. Màu chữ trạng
+thái trong bảng placement (Chờ/Đang chạy/Xong/Lỗi/Bỏ qua) lấy theo theme (`labels.text_color`),
+đạt tương phản ≥ 4.5:1; chip trạng thái dùng nền màu + chữ trắng đậm, tương phản ≥ 3:1 trên cả
+hai theme (cam đổi sang `#e65100`, xám sang `#6b7280` để đủ đọc).
+
 ## 3. Trang Máy
 
 1. **Kết nối** — nối vào world của SimLab (driver `sim`, hiện `SimLab direct`)
