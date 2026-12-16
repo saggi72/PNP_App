@@ -172,3 +172,8 @@
   tăng ~2 MB sau 3 job liên tiếp; không cần ảo hóa bảng. Bảng nhật ký ca chỉ hiện 500 job mới nhất
   (file và CSV xuất vẫn đủ). Log console (1000/2000 dòng), sự kiện bảng điều khiển (100) và lịch sử
   lỗi (200) đã có giới hạn. Test hiệu năng ngưỡng rộng: `tests/app/test_performance.py`.
+- Tài liệu (vòng 3): viết lại `HUONG_DAN_VAN_HANH.md` theo luồng một ca (mở app → hồ sơ → kết nối →
+  Home → nạp job → fiducial → chạy khô → chạy thật → xử lý lỗi → kết ca) kèm bảng mã lỗi và FAQ; thêm
+  `docs/user/dua_may_that_vao_su_dung.md` (10 bước đưa máy thật vào dùng, bảng lệnh theo dialect,
+  cách khai báo lệnh vào/ra trong hồ sơ). Test giữ bảng mã lỗi và bảng lệnh khớp với mã nguồn. Không
+  kèm ảnh chụp: chế độ offscreen vẽ chữ sai (ô vuông) nên ảnh không dùng được.

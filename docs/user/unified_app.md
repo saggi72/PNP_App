@@ -358,3 +358,6 @@ nên jog trên trang Máy làm đầu máy chuyển động ngay trong tab 3D.
   biến môi trường `PNP_ENGINEER_PIN`) để thấy đủ các trang Máy, SimLab, Hiệu chuẩn, Thư viện, Feeder.
   Bấm lại nút đó để quay về chế độ Vận hành.
 - Có hộp xác nhận trước khi **Home**, **Chạy job** và **Xóa dòng** trong job.
+
+Xem thêm: quy trình ca làm việc ở `HUONG_DAN_VAN_HANH.md`; đưa máy thật vào dùng lần đầu ở
+`docs/user/dua_may_that_vao_su_dung.md` (kiểm tra, cấu hình hồ sơ, bảng lệnh theo dialect).
