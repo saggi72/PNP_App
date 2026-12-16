@@ -130,7 +130,7 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 
 | Task | Nội dung | Kết quả | Commit |
 |---|---|---|---|
-| R3.5 | Nghiệm thu cuối, rà bảo mật, sửa chèn công thức CSV | ĐẠT | (commit này) |
+| R3.5 | Nghiệm thu cuối, rà bảo mật, sửa chèn công thức CSV | ĐẠT | `13cdd72` |
 | R3.4 | Viết lại hướng dẫn vận hành, tài liệu đưa máy thật vào dùng, bảng mã lỗi, FAQ | ĐẠT (không ảnh) | `495900a` |
 | R3.3 | Đo tải 1000 placement, giới hạn bảng nhật ký ca, test hiệu năng | ĐẠT | `78d04a4` |
 | R3.2 | Test hồi quy kịch bản lỗi thực tế, kiểm feeder hết băng, đóng cửa sổ khi đang chạy | ĐẠT | `6fc4f41` |
