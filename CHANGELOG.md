@@ -177,3 +177,6 @@
   `docs/user/dua_may_that_vao_su_dung.md` (10 bước đưa máy thật vào dùng, bảng lệnh theo dialect,
   cách khai báo lệnh vào/ra trong hồ sơ). Test giữ bảng mã lỗi và bảng lệnh khớp với mã nguồn. Không
   kèm ảnh chụp: chế độ offscreen vẽ chữ sai (ô vuông) nên ảnh không dùng được.
+- Nghiệm thu vòng 3: 741 test đạt (1 skip) cả thứ tự thường và xáo; ruff, mypy sạch; app thật mở/đóng
+  sau 23 s, thoát mã 0, không còn luồng nền. Xuất CSV (nhật ký ca, báo cáo, nhật ký thay nozzle) chặn
+  chèn công thức bảng tính: ô bắt đầu bằng `= + - @` (trừ số) được thêm dấu `'`.

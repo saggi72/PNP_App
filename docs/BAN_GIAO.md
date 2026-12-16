@@ -3,7 +3,7 @@
 Tài liệu bàn giao cho dev: mô tả kiến trúc, API từng gói, hợp đồng dữ liệu, luồng chính,
 điểm mở rộng và các bẫy kỹ thuật. Đọc kèm mã nguồn; mọi đường dẫn tính từ gốc repo.
 
-Cập nhật: 2026-12-15 · 698 test đạt (1 skip, ~3 phút) · ruff sạch · mypy sạch (139 file).
+Cập nhật: 2026-12-16 · 741 test đạt (1 skip, ~3 phút 15 s; cả thứ tự xáo `PNP_TEST_SHUFFLE=1`) · ruff sạch · mypy sạch (139 file).
 
 ---
 
@@ -170,6 +170,28 @@ start(steps) / stop() / running()
 Mỗi bước: `move_to(feeder_x, feeder_y)` → `set_actuator(vacuum, True)` →
 `move_to(target_x, target_y)` → `set_actuator(vacuum, False)`. Van hút lấy từ
 `cfg.nozzles[0].vacuum_actuator`. Timeout: move 30 s, IO 5 s.
+
+Bổ sung vòng 3 (2026-12-16):
+
+- `feeder_remaining: Callable[[str], int | None]` — số linh kiện còn trong feeder (mặc định đọc thế
+  giới SimLab, `None` = không biết). Hết thì `FeederEmptyError` (`run_options.py`) trước khi nhặt.
+- `held_at_gate: threading.Event` — luồng job đang đứng ở cổng tạm dừng (dùng cho test, không chờ cố
+  định). `join(timeout_s)` — chờ có giới hạn; `closeEvent` gọi sau `controller.stop()`.
+- `MachineController._submit` sau `stop()` trả Future lỗi `INVALID_STATE` ngay (không treo).
+
+### 2.7 An toàn G-code và đổi hồ sơ (vòng 3)
+
+- `GcodeMotionDriver.send_raw` theo dõi `G90/G91` (`_relative`), kiểm đích G0–G3/`$J=` theo vị trí
+  hiện tại khi tương đối; chặn `G92`, `G20`. `move()` gửi `G90` trước nếu console để `G91`.
+- Timeout đặt `_needs_sync`; lệnh sau gọi `_resync()`: đọc bỏ tới khi im 0,2 s, gửi `G4 P0`, chờ `ok`,
+  xả phần đến muộn. Lý do: `SerialTransport.read_line(0)` không đọc gì nên `_drain()` không đủ trên cổng
+  thật. `FakeFirmware.late_next` giả lập trả lời muộn.
+- `UnifiedWindow.switch_profile/set_serial_port` không chặn UI: `_start_reconfigure` gắn callback vào
+  Future của controller, phát `_reconfigured` về luồng UI; `profile_switching`, `cancel_profile_switch()`,
+  tín hiệu `profile_switched(bool)`. Tắt camera không `join` trên luồng UI.
+- `shift_log.csv_cell` chống chèn công thức (CSV injection) khi xuất CSV.
+- Test mới: `test_console_modes.py`, `test_failure_scenarios.py`, `test_performance.py`,
+  `test_operator_docs.py`.
 
 ---
 

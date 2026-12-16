@@ -90,3 +90,14 @@ def test_export_shift_log_from_reports(window: UnifiedWindow, monkeypatch: pytes
     path = window.reports_page.export_shift_log()
     assert path.is_file()
     assert "An" in path.read_text(encoding="utf-8-sig")
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [("=HYPERLINK(1)", "'=HYPERLINK(1)"), ("+1+1", "'+1+1"), ("@SUM", "'@SUM"),
+     ("-2.5", "-2.5"), ("Dũng", "Dũng"), ("", "")],
+)
+def test_csv_cells_cannot_inject_formulas(value: str, expected: str) -> None:
+    from pnp_app.shift_log import csv_cell
+
+    assert csv_cell(value) == expected

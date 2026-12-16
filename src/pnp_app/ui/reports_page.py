@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from pnp_app.shift_log import HEADERS_VI, JobRecord, export_csv, load_records
+from pnp_app.shift_log import HEADERS_VI, JobRecord, csv_cell, export_csv, load_records
 from pnp_simlab.servers.line_server import SimContext
 from pnp_studio.core.paths import user_data_dir
 
@@ -161,7 +161,7 @@ class ReportsPage(QWidget):
             for row in range(self.table.rowCount()):
                 writer.writerow(
                     [
-                        self.table.item(row, column).text()
+                        csv_cell(self.table.item(row, column).text())
                         if self.table.item(row, column) is not None
                         else ""
                         for column in range(len(COLUMNS))

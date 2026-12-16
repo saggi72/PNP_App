@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from pnp_app.shift_log import csv_cell
 from pnp_studio.config.profile import NozzleTip
 from pnp_studio.core.paths import user_data_dir
 
@@ -69,7 +70,9 @@ def append_change(
         if new_file:
             writer.writerow(LOG_FIELDS)
         stamp = (when or datetime.now()).isoformat(timespec="seconds")
-        writer.writerow((stamp, profile, nozzle, old_tip, new_tip, operator))
+        writer.writerow(
+            [csv_cell(str(value)) for value in (stamp, profile, nozzle, old_tip, new_tip, operator)]
+        )
     return target
 
 

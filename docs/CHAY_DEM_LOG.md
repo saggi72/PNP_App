@@ -130,7 +130,8 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 
 | Task | Nội dung | Kết quả | Commit |
 |---|---|---|---|
-| R3.4 | Viết lại hướng dẫn vận hành, tài liệu đưa máy thật vào dùng, bảng mã lỗi, FAQ | ĐẠT (không ảnh) | R3.4 |
+| R3.5 | Nghiệm thu cuối, rà bảo mật, sửa chèn công thức CSV | ĐẠT | (commit này) |
+| R3.4 | Viết lại hướng dẫn vận hành, tài liệu đưa máy thật vào dùng, bảng mã lỗi, FAQ | ĐẠT (không ảnh) | `495900a` |
 | R3.3 | Đo tải 1000 placement, giới hạn bảng nhật ký ca, test hiệu năng | ĐẠT | `78d04a4` |
 | R3.2 | Test hồi quy kịch bản lỗi thực tế, kiểm feeder hết băng, đóng cửa sổ khi đang chạy | ĐẠT | `6fc4f41` |
 | R3.1 | G90/G91 ở console, chặn G92/G20, đồng bộ lại sau timeout, đổi hồ sơ không chặn UI, bỏ chờ cố định | ĐẠT | `fd4555d` |
@@ -151,3 +152,17 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 - **R3.4:** bỏ phần ảnh minh họa: `QWidget.grab()` ở offscreen cho chữ hiển thị thành ô vuông, còn
   chụp ở nền Windows thật thì phụ thuộc màn hình và DPI, ảnh to — không đạt yêu cầu "nhỏ gọn". Có test
   `tests/app/test_operator_docs.py` để bảng mã lỗi/bảng lệnh không lệch với mã nguồn.
+- **R3.5 nghiệm thu:** suite thường 741 đạt / 1 skip, 195 s; suite xáo (`PNP_TEST_SHUFFLE=1`) 741 / 1,
+  195 s; ruff sạch; mypy sạch 139 file. Chạy `python -m pnp_app` trên nền Windows thật 20 s rồi đóng:
+  thoát mã 0 sau 23,2 s, chỉ còn MainThread.
+- **Rà bảo mật nhẹ:**
+  - Secret: không có mật khẩu/khóa trong mã; PIN Kỹ sư lưu băm PBKDF2 (200k vòng); PIN xưởng `1234`
+    chỉ là mặc định và app nhắc đổi.
+  - Đường dẫn người dùng: không có đường dẫn cá nhân trong mã/tài liệu; dữ liệu nằm ở
+    `%APPDATA%\MSPnPStudio` hoặc `PNP_STUDIO_HOME`.
+  - Zip sao lưu: đã chặn zip-slip, giới hạn 512 MB, kiểm manifest (từ vòng 2).
+  - CSV/.pos đầu vào: giới hạn 20 MB, lỗi định dạng báo rõ, không thực thi nội dung.
+  - CSV đầu ra: **đã sửa** chèn công thức (`shift_log.csv_cell`), có test.
+  - Lệnh serial: console kiểm giới hạn mềm (cả `G91`), chặn `G92/G20` và danh sách lệnh cấm, lệnh nguy
+    hiểm phải xác nhận; dòng gửi đi không ghép chuỗi từ dữ liệu file job (toạ độ đi qua `float`).
+  - `subprocess`: chỉ `recorder.py` gọi `ffmpeg` bằng danh sách tham số (không qua shell).

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import re
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime
 from pathlib import Path
@@ -133,11 +134,21 @@ def load_records(path: Path | None = None) -> list[JobRecord]:
     return records
 
 
+_NUMBER = re.compile(r"^[-+]?\d+(?:[.,]\d+)?$")
+
+
+def csv_cell(value: str) -> str:
+    """Neutralise spreadsheet formulas (CSV injection) in text a user typed (name, part code)."""
+    if value and value[0] in "=+-@\t\r" and not _NUMBER.match(value):
+        return "'" + value
+    return value
+
+
 def export_csv(records: list[JobRecord], path: Path) -> Path:
     """Write records with Vietnamese headers (UTF-8 with BOM so Excel reads the accents)."""
     with path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
         writer.writerow(HEADERS_VI)
         for record in records:
-            writer.writerow(record.row())
+            writer.writerow([csv_cell(value) for value in record.row()])
     return path
