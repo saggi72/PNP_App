@@ -130,7 +130,8 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 
 | Task | Nội dung | Kết quả | Commit |
 |---|---|---|---|
-| R3.2 | Test hồi quy kịch bản lỗi thực tế, kiểm feeder hết băng, đóng cửa sổ khi đang chạy | ĐẠT | R3.2 |
+| R3.3 | Đo tải 1000 placement, giới hạn bảng nhật ký ca, test hiệu năng | ĐẠT | R3.3 |
+| R3.2 | Test hồi quy kịch bản lỗi thực tế, kiểm feeder hết băng, đóng cửa sổ khi đang chạy | ĐẠT | `6fc4f41` |
 | R3.1 | G90/G91 ở console, chặn G92/G20, đồng bộ lại sau timeout, đổi hồ sơ không chặn UI, bỏ chờ cố định | ĐẠT | `fd4555d` |
 
 - **R3.1a:** chọn **theo dõi** G90/G91 (không chặn), vì jog tương đối là thao tác thường dùng; chọn
@@ -144,3 +145,5 @@ Ghi chú rà soát R2.8 (đã sửa / ghi lại):
 - **R3.2:** `tests/app/test_failure_scenarios.py`. Hết băng chỉ phát hiện được khi biết số lượng
   (SimLab; `JobRunner.feeder_remaining` có thể nối với dữ liệu feeder máy thật sau). Phát hiện khi viết
   test: sau `controller.stop()` lệnh mới bị treo tới timeout → nay thất bại ngay.
+- **R3.3:** số đo (offscreen, máy dev): dựng 1000 dòng 0,06 s; khựng UI lớn nhất 255 ms khi job 1000
+  dòng phát tín hiệu; +1,9 MB sau 3 job. Ngưỡng test: 20 s / 1,5 s / 30 MB.

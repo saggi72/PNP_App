@@ -168,3 +168,7 @@
   controller đã dừng thì lệnh mới thất bại ngay; đóng cửa sổ chờ luồng job tối đa 2 s. Thêm 11 test
   hồi quy (mất kết nối, E-STOP lúc nhặt/đặt rồi chạy lại từ dòng N, hút hụt liên tiếp, Dừng khi Tạm
   dừng, đóng cửa sổ khi đang chạy, đổi hồ sơ khi đang chạy).
+- Tải (vòng 3): đo job 1000 placement — dựng bảng ~0,1 s, UI khựng tối đa ~0,25 s khi chạy, bộ nhớ
+  tăng ~2 MB sau 3 job liên tiếp; không cần ảo hóa bảng. Bảng nhật ký ca chỉ hiện 500 job mới nhất
+  (file và CSV xuất vẫn đủ). Log console (1000/2000 dòng), sự kiện bảng điều khiển (100) và lịch sử
+  lỗi (200) đã có giới hạn. Test hiệu năng ngưỡng rộng: `tests/app/test_performance.py`.

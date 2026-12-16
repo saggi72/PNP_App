@@ -25,6 +25,7 @@ from pnp_studio.core.paths import user_data_dir
 
 COLUMNS = ("Linh kiện", "Đích X", "Đích Y", "Thực X", "Thực Y", "Sai số (mm)")
 SECONDS_PER_HOUR = 3600.0
+MAX_SHIFT_ROWS = 500  # newest jobs shown; the CSV export always holds every record
 
 
 def reports_dir() -> Path:
@@ -134,7 +135,7 @@ class ReportsPage(QWidget):
         """Reload the shift log table from the user data directory."""
         records = load_records()
         self.shift_table.setRowCount(0)
-        for row, record in enumerate(reversed(records)):
+        for row, record in enumerate(list(reversed(records))[:MAX_SHIFT_ROWS]):
             self.shift_table.insertRow(row)
             for column, value in enumerate(record.row()):
                 self.shift_table.setItem(row, column, QTableWidgetItem(value))
